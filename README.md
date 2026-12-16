@@ -1,0 +1,82 @@
+# PetanqueManager 2
+
+Réécriture en TypeScript (Electron + React) de PetanqueManager, logiciel de gestion de concours de pétanque.
+L'interface reprend la structure de l'ancienne version Java/JavaFX : barre latérale de 300 px, assistant de création
+en 4 étapes, barre d'outils du concours, gestion des équipes, tableau des tours, écrans publics.
+
+## Périmètre de la v1
+
+- Parcours « nombre de parties non défini », composition « équipe formée » (tête-à-tête, doublette, triplette).
+  Les autres déroulements et compositions restent visibles, grisés, dans l'assistant.
+- Score fixe : le gagnant marque 13, le perdant de 0 à 12.
+- Simulation d'équipes, annuler / rétablir, écrans publics (parties lancées, classement) avec F11,
+  impression et PDF (rencontres, classement par équipes, classement par joueurs).
+- Export / import d'un concours au format `.pmjson`. Les anciens fichiers `.pm` ne sont pas repris.
+- Retirés : licence, notation, statistiques, recherche de licenciés, base de joueurs, rapport de bug,
+  liens externes, extensions, console développeur. Le logiciel fonctionne entièrement hors ligne.
+
+## Commandes
+
+```bash
+npm install
+npm run dev          # application en mode développement
+npm test             # tests unitaires du moteur et du stockage (Vitest)
+npm run typecheck    # vérification des types
+npm run build        # compilation dans out/
+npm run test:e2e     # compile puis lance le parcours complet dans Electron (Playwright)
+npm run dist         # installeurs (electron-builder) dans dist/
+```
+
+`PM_SCREENSHOTS=/un/dossier npm run test:e2e` enregistre une capture de chaque écran du parcours.
+
+### Linux : bac à sable Chromium
+
+Sur Ubuntu 23.10 et suivants, Electron s'arrête au démarrage avec
+« The SUID sandbox helper binary was found, but is not configured correctly ». Pour garder le bac à sable,
+après chaque `npm install` :
+
+```bash
+sudo chown root:root node_modules/electron/dist/chrome-sandbox
+sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+```
+
+Le paquet `.deb` produit par `npm run dist` règle ces droits à l'installation.
+
+## Organisation du code
+
+| Dossier | Rôle |
+| --- | --- |
+| `src/engine` | Règles du concours, sans dépendance : inscriptions, tirage, tours, résultats, classement. |
+| `src/main` | Processus principal : fenêtres, stockage des concours, impression, échanges avec l'interface. |
+| `src/preload` | Pont sécurisé entre l'interface et le processus principal (`window.pm`). |
+| `src/renderer` | Interface React. |
+| `src/shared` | Libellés français, schémas de validation, contrat des échanges, journal de bord. |
+| `tests/engine` | Tests unitaires. |
+| `tests/e2e` | Parcours complet dans Electron. |
+
+### Données
+
+Chaque concours est un fichier JSON dans le dossier de données de l'application
+(`~/.config/PetanqueManager/contests` sous Linux, `%APPDATA%\PetanqueManager\contests` sous Windows ;
+le chemin exact est affiché dans les Paramètres).
+
+Le fichier contient la configuration et l'historique des actions (inscriptions, démarrage, résultats…).
+L'état du concours est recalculé en rejouant cet historique : annuler retire la dernière action, rétablir la rejoue.
+Chaque tirage au sort conserve sa graine dans l'action, si bien qu'un historique rejoué donne toujours le même résultat.
+Les écritures passent par un fichier temporaire puis un renommage, pour qu'un arrêt brutal ne corrompe jamais un concours.
+
+### Règles du parcours
+
+- Le concours peut être lancé à partir de 4 équipes ; l'ordre de départ est tiré au sort.
+- À chaque tour, les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…).
+- Si le nombre d'équipes est impair, une équipe est exemptée et gagne 13 à 6. Elle est tirée au sort parmi
+  celles qui ont été exemptées le moins souvent.
+- Classement : points de parcours (un par partie jouée ou exemption), puis victoires, puis différence de points.
+- Le tour suivant est créé dès que toutes les parties du tour en cours ont un résultat.
+- « Terminer le concours » retire le dernier tour s'il n'a pas commencé.
+
+### Corrections par rapport à l'ancienne version
+
+- Tirage au sort équitable : l'ancien mélange ne plaçait jamais le dernier élément tiré.
+- L'équipe exemptée n'est plus aussi appariée dans le même tour, et ce n'est plus toujours la même.
+- Les données sont dans le dossier utilisateur et non plus à côté du programme. Aucune donnée n'est envoyée sur internet.

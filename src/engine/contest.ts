@@ -1,0 +1,303 @@
+import { FORMATION_SIZE, validateConfiguration, type ContestConfiguration } from './configuration'
+import { generatePlayerName } from './names'
+import { computeTeamStats, teamRanking, WINNER_POINTS } from './ranking'
+import { MINIMUM_TEAMS } from './rules'
+import { createRng, randomInt, shuffle, type Rng } from './rng'
+import {
+  CONTEST_FILE_FORMAT,
+  CONTEST_FILE_VERSION,
+  ContestError,
+  type ContestAction,
+  type ContestFile,
+  type ContestState,
+  type ContestStatus,
+  type Party,
+  type Round,
+  type Team
+} from './types'
+
+export const MAX_SIMULATED_TEAMS = 512
+
+export function isEditable(status: ContestStatus): boolean {
+  return status === 'WAITING' || status === 'READY'
+}
+
+export function isInProgress(status: ContestStatus): boolean {
+  return status === 'START'
+}
+
+// ---------------------------------------------------------------------------
+// Fichier de concours
+// ---------------------------------------------------------------------------
+
+export function createContestFile(params: {
+  id: string
+  name: string
+  configuration: ContestConfiguration
+  now: Date
+}): ContestFile {
+  const name = params.name.trim()
+  if (name.length === 0) throw new ContestError('contest_name_not_defined')
+  const error = validateConfiguration(params.configuration)
+  if (error) throw new ContestError(error)
+  const timestamp = params.now.toISOString()
+  return {
+    format: CONTEST_FILE_FORMAT,
+    version: CONTEST_FILE_VERSION,
+    id: params.id,
+    name,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    configuration: { ...params.configuration },
+    actions: [],
+    redo: []
+  }
+}
+
+export function initialState(file: ContestFile): ContestState {
+  return {
+    id: file.id,
+    name: file.name,
+    configuration: file.configuration,
+    status: 'WAITING',
+    teams: [],
+    nextTeamId: 1,
+    startOrder: [],
+    rounds: []
+  }
+}
+
+/** Recalcule l'état du concours en rejouant toutes ses actions. */
+export function replay(file: ContestFile): ContestState {
+  return file.actions.reduce(applyAction, initialState(file))
+}
+
+/** Ajoute une action à l'historique après l'avoir validée ; vide la pile « rétablir ». */
+export function dispatch(file: ContestFile, action: ContestAction, now: Date): ContestFile {
+  applyAction(replay(file), action)
+  return { ...file, actions: [...file.actions, action], redo: [], updatedAt: now.toISOString() }
+}
+
+export function canUndo(file: ContestFile): boolean {
+  return file.actions.length > 0
+}
+
+export function canRedo(file: ContestFile): boolean {
+  return file.redo.length > 0
+}
+
+export function undo(file: ContestFile, now: Date): ContestFile {
+  const last = file.actions.at(-1)
+  if (!last) return file
+  return {
+    ...file,
+    actions: file.actions.slice(0, -1),
+    redo: [...file.redo, last],
+    updatedAt: now.toISOString()
+  }
+}
+
+export function redo(file: ContestFile, now: Date): ContestFile {
+  const next = file.redo.at(-1)
+  if (!next) return file
+  return {
+    ...file,
+    actions: [...file.actions, next],
+    redo: file.redo.slice(0, -1),
+    updatedAt: now.toISOString()
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Application d'une action
+// ---------------------------------------------------------------------------
+
+export function applyAction(state: ContestState, action: ContestAction): ContestState {
+  switch (action.type) {
+    case 'addTeam':
+      return addTeam(state, action.players)
+    case 'removeTeam':
+      return removeTeam(state, action.teamId)
+    case 'simulate':
+      return simulate(state, action.count, createRng(action.seed))
+    case 'start':
+      return start(state, createRng(action.seed))
+    case 'setResult':
+      return setResult(state, action.partyId, action.winner, action.loserScore, createRng(action.seed))
+    case 'finish':
+      return finish(state)
+  }
+}
+
+function statusForTeams(teamCount: number): ContestStatus {
+  return teamCount >= MINIMUM_TEAMS ? 'READY' : 'WAITING'
+}
+
+function assertEditable(state: ContestState): void {
+  if (!isEditable(state.status)) throw new ContestError('contest_not_editable')
+}
+
+function addTeam(state: ContestState, rawPlayers: readonly string[]): ContestState {
+  assertEditable(state)
+  // Comme dans l'ancienne version, une équipe peut être inscrite incomplète :
+  // de 1 joueur jusqu'au nombre prévu par la formation. Les champs vides sont ignorés.
+  const size = FORMATION_SIZE[state.configuration.formation]
+  const players = rawPlayers.map((name) => name.trim()).filter((name) => name.length > 0)
+  if (players.length === 0 || players.length > size) {
+    throw new ContestError('complete_form')
+  }
+  const inTeam = new Set<string>()
+  for (const name of players) {
+    const key = name.toLowerCase()
+    if (inTeam.has(key)) throw new ContestError('contest_add_player_exception_username_already_used', { name })
+    inTeam.add(key)
+  }
+  const taken = new Set(state.teams.flatMap((team) => team.players.map((p) => p.toLowerCase())))
+  const duplicate = players.find((name) => taken.has(name.toLowerCase()))
+  if (duplicate) {
+    throw new ContestError('contest_add_team_exception_players_already_in_list', { username: duplicate })
+  }
+  const teams = [...state.teams, { id: state.nextTeamId, players }]
+  return { ...state, teams, nextTeamId: state.nextTeamId + 1, status: statusForTeams(teams.length) }
+}
+
+function removeTeam(state: ContestState, teamId: number): ContestState {
+  assertEditable(state)
+  if (!state.teams.some((team) => team.id === teamId)) throw new ContestError('contest_team_not_found')
+  const teams = state.teams.filter((team) => team.id !== teamId)
+  return { ...state, teams, status: statusForTeams(teams.length) }
+}
+
+function simulate(state: ContestState, count: number, rng: Rng): ContestState {
+  assertEditable(state)
+  if (!Number.isInteger(count) || count < 1 || count > MAX_SIMULATED_TEAMS) {
+    throw new ContestError('simulate_invalid_count', { max: String(MAX_SIMULATED_TEAMS) })
+  }
+  const size = FORMATION_SIZE[state.configuration.formation]
+  const taken = new Set(state.teams.flatMap((team) => team.players.map((p) => p.toLowerCase())))
+  let next = state
+  for (let i = 0; i < count; i++) {
+    const players: string[] = []
+    for (let p = 0; p < size; p++) {
+      const name = generatePlayerName(rng, taken)
+      taken.add(name.toLowerCase())
+      players.push(name)
+    }
+    next = addTeam(next, players)
+  }
+  return next
+}
+
+function start(state: ContestState, rng: Rng): ContestState {
+  if (state.status !== 'READY') throw new ContestError('contest_not_ready')
+  const startOrder = shuffle(
+    state.teams.map((team) => team.id),
+    rng
+  )
+  const started: ContestState = { ...state, status: 'START', startOrder, rounds: [] }
+  return { ...started, rounds: [generateRound(started, 1, rng)] }
+}
+
+/**
+ * Tour suivant du parcours « nombre de parties non défini » en équipes formées :
+ * les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…).
+ * Si leur nombre est impair, une équipe est exemptée et gagne 13 à 6 : elle est tirée
+ * au sort parmi celles qui ont eu le moins d'exemptions.
+ */
+export function generateRound(state: ContestState, number: number, rng: Rng): Round {
+  let order = teamRanking(state).map((rank) => rank.team.id)
+  let bye: number | null = null
+  if (order.length % 2 !== 0) {
+    const stats = computeTeamStats(state)
+    const byes = (id: number): number => stats.get(id)?.byes ?? 0
+    const fewest = Math.min(...order.map(byes))
+    const candidates = order.filter((id) => byes(id) === fewest)
+    bye = candidates[randomInt(rng, candidates.length)] ?? null
+    order = order.filter((id) => id !== bye)
+  }
+  const parties: Party[] = []
+  for (let i = 0; i + 1 < order.length; i += 2) {
+    parties.push({
+      id: `r${number}-p${parties.length + 1}`,
+      round: number,
+      teamA: order[i] as number,
+      teamB: order[i + 1] as number,
+      winner: null,
+      pointsA: null,
+      pointsB: null
+    })
+  }
+  return { number, parties, bye }
+}
+
+function setResult(
+  state: ContestState,
+  partyId: string,
+  winner: number,
+  loserScore: number,
+  rng: Rng
+): ContestState {
+  if (state.status !== 'START') throw new ContestError('contest_not_in_progress')
+  const current = state.rounds.at(-1)
+  const party = current?.parties.find((p) => p.id === partyId)
+  if (!current || !party) throw new ContestError('contest_party_not_found')
+  if (party.winner !== null) throw new ContestError('contest_party_already_finished')
+  if (winner !== party.teamA && winner !== party.teamB) throw new ContestError('contest_party_invalid_winner')
+  if (!Number.isInteger(loserScore) || loserScore < 0 || loserScore >= WINNER_POINTS) {
+    throw new ContestError('contest_party_invalid_score')
+  }
+  const finished: Party = {
+    ...party,
+    winner,
+    pointsA: winner === party.teamA ? WINNER_POINTS : loserScore,
+    pointsB: winner === party.teamB ? WINNER_POINTS : loserScore
+  }
+  const round: Round = {
+    ...current,
+    parties: current.parties.map((p) => (p.id === partyId ? finished : p))
+  }
+  const updated: ContestState = { ...state, rounds: [...state.rounds.slice(0, -1), round] }
+  const roundComplete = round.parties.every((p) => p.winner !== null)
+  if (!roundComplete) return updated
+  return { ...updated, rounds: [...updated.rounds, generateRound(updated, round.number + 1, rng)] }
+}
+
+/** Termine le concours ; un dernier tour où aucune partie n'a été jouée est retiré. */
+function finish(state: ContestState): ContestState {
+  if (state.status !== 'START') throw new ContestError('contest_not_in_progress')
+  const last = state.rounds.at(-1)
+  const rounds =
+    last && last.parties.every((party) => party.winner === null) ? state.rounds.slice(0, -1) : state.rounds
+  return { ...state, status: 'FINISH', rounds }
+}
+
+// ---------------------------------------------------------------------------
+// Lectures
+// ---------------------------------------------------------------------------
+
+export function findTeam(state: ContestState, teamId: number): Team | undefined {
+  return state.teams.find((team) => team.id === teamId)
+}
+
+/** Parties du tour en cours qui n'ont pas encore de résultat. */
+export function partiesInProgress(state: ContestState): Party[] {
+  if (state.status !== 'START') return []
+  return state.rounds.at(-1)?.parties.filter((party) => party.winner === null) ?? []
+}
+
+/** Partie en cours de l'équipe, s'il y en a une. */
+export function currentPartyOf(state: ContestState, teamId: number): Party | undefined {
+  return partiesInProgress(state).find((party) => party.teamA === teamId || party.teamB === teamId)
+}
+
+/** Équipes dans l'ordre d'affichage : ordre du tirage une fois le concours lancé. */
+export function displayedTeams(state: ContestState): Team[] {
+  if (state.startOrder.length === 0) return state.teams
+  return state.startOrder
+    .map((id) => findTeam(state, id))
+    .filter((team): team is Team => team !== undefined)
+}
+
+export function playerCount(state: ContestState): number {
+  return state.teams.reduce((sum, team) => sum + team.players.length, 0)
+}
