@@ -1,8 +1,9 @@
+import { faTrashCan } from '@fortawesome/free-solid-svg-icons'
 import { isEditable, type ContestState, type Team } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { ICONS } from '../lib/icons'
+import { Icon, Num } from './ui'
 
 interface TeamCardProps {
   state: ContestState
@@ -11,7 +12,7 @@ interface TeamCardProps {
   onSelect?: () => void
 }
 
-/** Carte d'équipe (TeamComponent) : numéro, joueurs et corbeille tant que les inscriptions sont ouvertes. */
+/** Carte d'équipe (TeamComponent) : numéro sur une boule, joueurs, corbeille tant que les inscriptions sont ouvertes. */
 export function TeamCard({ state, team, selected = false, onSelect }: TeamCardProps) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
@@ -27,9 +28,10 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
 
   return (
     <div
-      className={`team-pane${selected ? ' selected' : ''}`}
+      className={`team-pane card${selected ? ' selected' : ''}`}
       role={onSelect ? 'button' : undefined}
       tabIndex={onSelect ? 0 : undefined}
+      aria-pressed={onSelect ? selected : undefined}
       onClick={onSelect}
       onKeyDown={(event) => {
         if (onSelect && (event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
@@ -38,16 +40,19 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
         }
       }}
     >
-      <div className="name">{t('team', { id: team.id })}</div>
-      {team.players.map((player) => (
-        <div key={player} className="player">
-          {player}
-        </div>
-      ))}
+      <Num value={team.id} />
+      <div>
+        <div className="name">{t('team', { id: team.id })}</div>
+        {team.players.map((player) => (
+          <div key={player} className="player">
+            {player}
+          </div>
+        ))}
+      </div>
       {editable && (
         <button
           type="button"
-          className="icon-button delete"
+          className="icon-btn delete"
           title={t('delete')}
           aria-label={`${t('delete')} ${t('team', { id: team.id })}`}
           onClick={(event) => {
@@ -55,7 +60,7 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
             void remove()
           }}
         >
-          <img src={ICONS.trash} alt="" />
+          <Icon icon={faTrashCan} />
         </button>
       )}
     </div>

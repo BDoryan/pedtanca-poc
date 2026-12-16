@@ -1,16 +1,23 @@
 import { useState } from 'react'
+import {
+  faMagnifyingGlassMinus,
+  faMagnifyingGlassPlus,
+  faPlay,
+  faPrint,
+  faRotateLeft,
+  faRotateRight,
+  faTableCellsLarge,
+  faUsers
+} from '@fortawesome/free-solid-svg-icons'
 import { canRedo, canUndo, checkStart, isEditable, newSeed, type ContestFile, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { ICONS } from '../lib/icons'
+import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
 import { ContestBoard } from './ContestBoard'
 import { TeamsManagerPage } from './TeamsManagerPage'
-
-const ZOOM_STEP = 0.05
-const ZOOM_MIN = 0.3
-const ZOOM_MAX = 2
+import { Icon } from './ui'
 
 interface ContestContainerProps {
   file: ContestFile
@@ -18,8 +25,8 @@ interface ContestContainerProps {
 }
 
 /**
- * Écran d'un concours (ContestContainer) : barre d'outils de 60 px en haut, puis la gestion
- * des équipes ou le tableau du concours.
+ * Écran d'un concours (ContestContainer) : barre d'outils en haut, dans le même ordre que l'ancienne
+ * version, puis la gestion des équipes ou le tableau des rencontres.
  */
 export function ContestContainer({ file, state }: ContestContainerProps) {
   const dialogs = useDialogs()
@@ -44,9 +51,12 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
         'warning',
         t('rule_dialog_title_condition'),
         conditions.map((rule) => t(rule.key, rule.params)),
-        [{ label: t('continue'), style: 'success' }, { label: t('cancel'), style: 'error' }]
+        [
+          { label: t('cancel'), style: 'flat' },
+          { label: t('continue'), style: 'success' }
+        ]
       )
-      if (choice !== 0) return
+      if (choice !== 1) return
     }
     const next = dialogs.check(await window.pm.dispatch(state.id, { type: 'start', seed: newSeed() }))
     if (next) {
@@ -70,7 +80,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
         { label: t('print_ranking_per_players'), style: 'info' },
         { label: t('print_confrontation'), style: 'info' },
         { label: t('print_ranking_per_teams'), style: 'info' },
-        { label: t('print_ranking_cancel'), style: 'error' }
+        { label: t('print_ranking_cancel'), style: 'flat' }
       ]
     )
     const kind = kinds[choice]
@@ -82,81 +92,90 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
   return (
     <div className="contest-container">
       <nav className="navbar" aria-label={state.name}>
-        <label className="pm-checkbox">
-          <input type="checkbox" checked={showPlayers} onChange={(event) => setShowPlayers(event.target.checked)} />
+        <label className="form-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={showPlayers}
+            onChange={(event) => setShowPlayers(event.target.checked)}
+          />
           {t('show_username_players')}
         </label>
 
         {started ? (
-          <button
-            type="button"
-            className="pm-button big square"
-            onClick={() => setPanel(panel === 'board' ? 'teams' : 'board')}
-          >
+          <button type="button" className="btn" onClick={() => setPanel(panel === 'board' ? 'teams' : 'board')}>
+            <Icon icon={panel === 'board' ? faUsers : faTableCellsLarge} />
             {panel === 'board' ? t('hide_the_contest_table') : t('display_the_contest_table')}
           </button>
         ) : (
-          <button
-            type="button"
-            className="pm-button success big"
-            disabled={state.status === 'WAITING'}
-            onClick={() => void start()}
-          >
+          <button type="button" className="btn" disabled={state.status === 'WAITING'} onClick={() => void start()}>
+            <Icon icon={faPlay} />
             {t('start_contest')}
           </button>
         )}
 
+        <span className="divider" aria-hidden="true" />
+
+        <div className="zoom-group" role="group" aria-label={t('navbar_zoom')}>
+          <button
+            type="button"
+            className="tool"
+            title={t('zoom_in')}
+            aria-label={t('zoom_in')}
+            disabled={zoom >= ZOOM_MAX}
+            onClick={() => setZoom((value) => clampZoom(value + ZOOM_STEP))}
+          >
+            <Icon icon={faMagnifyingGlassPlus} size={19} />
+          </button>
+          <span className="zoom-label">{Math.round(zoom * 100)}%</span>
+          <button
+            type="button"
+            className="tool"
+            title={t('zoom_out')}
+            aria-label={t('zoom_out')}
+            disabled={zoom <= ZOOM_MIN}
+            onClick={() => setZoom((value) => clampZoom(value - ZOOM_STEP))}
+          >
+            <Icon icon={faMagnifyingGlassMinus} size={19} />
+          </button>
+        </div>
+
+        <span className="divider" aria-hidden="true" />
+
         <button
           type="button"
-          className="icon-button"
-          title={t('zoom_in')}
-          aria-label={t('zoom_in')}
-          disabled={zoom >= ZOOM_MAX}
-          onClick={() => setZoom((value) => Math.min(ZOOM_MAX, Math.round((value + ZOOM_STEP) * 100) / 100))}
-        >
-          <img src={ICONS.more} alt="" />
-        </button>
-        <span className="zoom-label" title={t('navbar_zoom')}>
-          {Math.round(zoom * 100)}%
-        </span>
-        <button
-          type="button"
-          className="icon-button"
-          title={t('zoom_out')}
-          aria-label={t('zoom_out')}
-          disabled={zoom <= ZOOM_MIN}
-          onClick={() => setZoom((value) => Math.max(ZOOM_MIN, Math.round((value - ZOOM_STEP) * 100) / 100))}
-        >
-          <img src={ICONS.less} alt="" />
-        </button>
-        <button
-          type="button"
-          className="icon-button"
+          className="tool"
           title={t('undo')}
           aria-label={t('undo')}
           disabled={!canUndo(file)}
           onClick={() => void history('undo')}
         >
-          <img src={ICONS.undo} alt="" />
+          <Icon icon={faRotateLeft} size={19} />
+          <span className="tool-label">{t('undo_short')}</span>
         </button>
         <button
           type="button"
-          className="icon-button"
+          className="tool"
           title={t('redo')}
           aria-label={t('redo')}
           disabled={!canRedo(file)}
           onClick={() => void history('redo')}
         >
-          <img src={ICONS.redo} alt="" />
+          <Icon icon={faRotateRight} size={19} />
+          <span className="tool-label">{t('redo_short')}</span>
         </button>
-        <button type="button" className="icon-button" title={t('print')} aria-label={t('print')} onClick={() => void print()}>
-          <img src={ICONS.printing} alt="" />
+
+        <span className="divider" aria-hidden="true" />
+
+        <button type="button" className="tool" title={t('print')} aria-label={t('print')} onClick={() => void print()}>
+          <Icon icon={faPrint} size={19} />
+          <span className="tool-label">{t('print_short')}</span>
         </button>
       </nav>
 
       <div className="contest-body">
         {started && panel === 'board' ? (
-          <ContestBoard state={state} showPlayers={showPlayers} zoom={zoom} />
+          <ContestBoard state={state} showPlayers={showPlayers} zoom={zoom} setZoom={setZoom} />
         ) : (
           <TeamsManagerPage state={state} />
         )}

@@ -5,7 +5,14 @@ import { DialogProvider } from './lib/dialogs'
 import { Dashboard } from './pages/Dashboard'
 import { PrintPreview } from './pages/PrintPreview'
 import { PublicPartiesWindow, PublicRankingWindow } from './pages/PublicWindows'
+import { config } from '@fortawesome/fontawesome-svg-core'
+import '@fortawesome/fontawesome-svg-core/styles.css'
+import '@fontsource-variable/inter/index.css'
+import '@fontsource/bevan/400.css'
 import './styles/app.css'
+
+// Les styles des icônes sont fournis par la feuille importée ci-dessus.
+config.autoAddCss = false
 
 /** Chaque fenêtre est ouverte sur sa propre adresse (#/, #/public/…, #/print/…). */
 function route(hash: string): ReactNode {

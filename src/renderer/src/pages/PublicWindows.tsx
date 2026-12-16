@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { partiesInProgress, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
+import { Num } from '../components/ui'
 import { RankingTable } from '../components/RankingTable'
 import { useContest } from '../lib/contests'
 
@@ -42,20 +43,52 @@ function useAutoScroll(ref: React.RefObject<HTMLDivElement | null>): void {
   }, [ref])
 }
 
+function Clock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10_000)
+    return () => clearInterval(timer)
+  }, [])
+  return <span className="clock">{now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
+}
+
+function PublicHeader({ state, subtitle }: { state: ContestState | undefined; subtitle: string }) {
+  const round = state?.rounds.at(-1)?.number
+  return (
+    <header className="public-header">
+      <div>
+        <h1>{state?.name}</h1>
+        <div className="public-subtitle">
+          {subtitle}
+          {round !== undefined && state?.status === 'START' && ` · ${t('turn', { round })}`}
+        </div>
+      </div>
+      <Clock />
+    </header>
+  )
+}
+
 function Confrontation({ state, teamA, teamB }: { state: ContestState; teamA: number; teamB: number }) {
   const players = (id: number) => state.teams.find((team) => team.id === id)?.players.join(', ') ?? ''
+  const side = (id: number) => (
+    <div className="side">
+      <Num value={id} size={68} />
+      <div>
+        <div className="team-id">{t('team', { id })}</div>
+        <div className="team-players">{players(id)}</div>
+      </div>
+    </div>
+  )
   return (
     <div className="confrontation">
-      <div className="team-id">{t('team', { id: teamA })}</div>
-      <div className="team-players">{players(teamA)}</div>
+      {side(teamA)}
       <div className="versus">{t('versus')}</div>
-      <div className="team-id">{t('team', { id: teamB })}</div>
-      <div className="team-players">{players(teamB)}</div>
+      {side(teamB)}
     </div>
   )
 }
 
-/** Écran public des parties lancées (ContestPartiesWindow). */
+/** Écran public des parties lancées (ContestPartiesWindow), lisible de loin. */
 export function PublicPartiesWindow({ contestId }: { contestId: string }) {
   const { state } = useContest(contestId)
   const ref = useRef<HTMLDivElement>(null)
@@ -63,16 +96,14 @@ export function PublicPartiesWindow({ contestId }: { contestId: string }) {
   const parties = state ? partiesInProgress(state) : []
   return (
     <div className="public-window">
+      <PublicHeader state={state} subtitle={t('public_parties_title')} />
       <div className="scroll-area" ref={ref}>
-        {state && <h1 className="public-title">{state.name.toUpperCase()}</h1>}
         {parties.length === 0 ? (
           <div className="empty">{t('no_parties_in_progress')}</div>
         ) : (
           <div className="confrontations">
             {state &&
-              parties.map((party) => (
-                <Confrontation key={party.id} state={state} teamA={party.teamA} teamB={party.teamB} />
-              ))}
+              parties.map((party) => <Confrontation key={party.id} state={state} teamA={party.teamA} teamB={party.teamB} />)}
           </div>
         )}
       </div>
@@ -87,12 +118,12 @@ export function PublicRankingWindow({ contestId }: { contestId: string }) {
   useAutoScroll(ref)
   return (
     <div className="public-window">
+      <PublicHeader state={state} subtitle={t('public_ranking_title')} />
       <div className="scroll-area" ref={ref}>
         {state && (
-          <>
-            <h1 className="public-title">{state.name.toUpperCase()}</h1>
+          <div className="ranking-card card">
             <RankingTable state={state} big />
-          </>
+          </div>
         )}
       </div>
     </div>

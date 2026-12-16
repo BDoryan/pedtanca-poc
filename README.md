@@ -3,6 +3,11 @@
 Réécriture en TypeScript (Electron + React) de PetanqueManager, logiciel de gestion de concours de pétanque.
 L'interface reprend la structure de l'ancienne version Java/JavaFX : barre latérale de 300 px, assistant de création
 en 4 étapes, barre d'outils du concours, gestion des équipes, tableau des tours, écrans publics.
+Le visuel suit la charte de demo.pedtanca.fr : bordeaux, brun chocolat et or, titres en Bevan, texte en Inter,
+icônes Font Awesome. Polices et icônes sont embarquées : rien n'est chargé depuis Internet.
+
+Le tableau des rencontres garde chaque tour sur une seule ligne. On s'y déplace comme sur un diagramme :
+glisser avec la souris pour aller en X et en Y, Ctrl + molette pour zoomer, « Recentrer » pour revenir au début.
 
 ## Périmètre de la v1
 
@@ -11,9 +16,10 @@ en 4 étapes, barre d'outils du concours, gestion des équipes, tableau des tour
 - Score fixe : le gagnant marque 13, le perdant de 0 à 12.
 - Simulation d'équipes, annuler / rétablir, écrans publics (parties lancées, classement) avec F11,
   impression et PDF (rencontres, classement par équipes, classement par joueurs).
-- Export / import d'un concours au format `.pmjson`. Les anciens fichiers `.pm` ne sont pas repris.
-- Retirés : licence, notation, statistiques, recherche de licenciés, base de joueurs, rapport de bug,
-  liens externes, extensions, console développeur. Le logiciel fonctionne entièrement hors ligne.
+- Les anciens fichiers `.pm` ne sont pas repris.
+- Retirés : import / export de concours, page des paramètres, journal de bord, crédits, licence, notation,
+  statistiques, recherche de licenciés, base de joueurs, rapport de bug, liens externes, extensions,
+  console développeur. Le logiciel fonctionne entièrement hors ligne.
 
 ## Commandes
 
@@ -50,15 +56,15 @@ Le paquet `.deb` produit par `npm run dist` règle ces droits à l'installation.
 | `src/main` | Processus principal : fenêtres, stockage des concours, impression, échanges avec l'interface. |
 | `src/preload` | Pont sécurisé entre l'interface et le processus principal (`window.pm`). |
 | `src/renderer` | Interface React. |
-| `src/shared` | Libellés français, schémas de validation, contrat des échanges, journal de bord. |
+| `src/shared` | Libellés français, schémas de validation, contrat des échanges. |
 | `tests/engine` | Tests unitaires. |
 | `tests/e2e` | Parcours complet dans Electron. |
 
 ### Données
 
 Chaque concours est un fichier JSON dans le dossier de données de l'application
-(`~/.config/PetanqueManager/contests` sous Linux, `%APPDATA%\PetanqueManager\contests` sous Windows ;
-le chemin exact est affiché dans les Paramètres).
+(`~/.config/PetanqueManager/contests` sous Linux, `%APPDATA%\PetanqueManager\contests` sous Windows,
+`~/Library/Application Support/PetanqueManager/contests` sous macOS).
 
 Le fichier contient la configuration et l'historique des actions (inscriptions, démarrage, résultats…).
 L'état du concours est recalculé en rejouant cet historique : annuler retire la dernière action, rétablir la rejoue.

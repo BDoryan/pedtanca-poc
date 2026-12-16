@@ -35,10 +35,3 @@ export const contestFileSchema = z.object({
   actions: z.array(contestActionSchema),
   redo: z.array(contestActionSchema)
 }) satisfies z.ZodType<ContestFile>
-
-export const settingsSchema = z.object({
-  language: z.literal('fr'),
-  lastSeenVersion: z.string().nullable()
-})
-export type Settings = z.infer<typeof settingsSchema>
-export const DEFAULT_SETTINGS: Settings = { language: 'fr', lastSeenVersion: null }

@@ -57,31 +57,32 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
   try {
     let { app, page } = await launch(userData)
 
-    // Journal de bord au premier lancement.
-    await expect(page.getByRole('dialog', { name: 'Mise à jour (Journal de bord)' })).toBeVisible()
-    await okay(page)
+    // Accueil : plus de journal de bord, ni d'import, ni de paramètres.
+    await expect(page.getByRole('heading', { name: 'Bienvenue sur PetanqueManager' })).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
     await shot(page, '01-accueil')
 
     // Assistant : 4 étapes, options hors v1 grisées.
-    await page.getByRole('button', { name: 'Créer un concours' }).click()
+    await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
     await expect(page.getByRole('heading', { name: 'Création de votre concours' })).toBeVisible()
     const next = page.getByRole('button', { name: 'Suivant' })
     await expect(next).toBeDisabled()
     await page.getByLabel('Nom de votre concours').fill('Concours du dimanche')
     await shot(page, '02-assistant-etape1')
     await next.click()
-    await expect(page.locator('select option[disabled]')).toHaveCount(5)
-    await expect(page.getByLabel('Sélectionner le déroulement')).toHaveValue('FRAMING_NO_LIMIT')
+    await expect(page.locator('input[name=course]:disabled')).toHaveCount(5)
+    await expect(page.locator('input[name=course]:checked')).toHaveValue('FRAMING_NO_LIMIT')
     await shot(page, '03-assistant-etape2')
     await next.click()
-    await expect(page.locator('select option[disabled]')).toHaveCount(2)
+    await expect(page.locator('input[name=composition]:disabled')).toHaveCount(2)
     await next.click()
-    await page.getByLabel('Sélectionner une formation').selectOption('DOUBLETS')
+    await page.locator('input[name=formation][value=DOUBLETS]').check()
     await page.getByRole('button', { name: 'Terminer la création' }).click()
 
     // Gestion des équipes.
     await expect(page.getByRole('heading', { name: 'CONCOURS DU DIMANCHE' })).toBeVisible()
-    await expect(page.getByLabel('Joueur n°3')).toBeDisabled()
+    await expect(page.getByLabel('Joueur n°3')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Démarrer le concours' })).toBeDisabled()
     await page.getByLabel('Joueur n°1').fill('Alice Martin')
     await page.getByLabel('Joueur n°2').fill('Bruno Petit')
@@ -100,39 +101,70 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.getByRole('button', { name: "Effectuer une simulation d'équipe" }).click()
     await page.getByLabel('Définir la quantité').fill('4')
     await page.getByRole('dialog').getByRole('button', { name: 'Continuer' }).click()
-    await expect(page.getByText("Nombre d'équipes: 5")).toBeVisible()
-    await expect(page.getByText('Nombre de joueurs: 10')).toBeVisible()
+    await expect(page.locator('.stat').filter({ hasText: 'Équipes' }).locator('.stat-value')).toHaveText('5')
+    await expect(page.locator('.stat').filter({ hasText: 'Joueurs' }).locator('.stat-value')).toHaveText('10')
     await shot(page, '04-equipes')
 
     // Démarrage avec un nombre impair : avertissement puis tableau.
     await page.getByRole('button', { name: 'Démarrer le concours' }).click()
     await expect(page.getByRole('dialog')).toContainText("nombre d'équipes pair")
     await page.getByRole('dialog').getByRole('button', { name: 'Continuer' }).click()
-    await expect(page.getByRole('heading', { name: 'Tour numéro 1' })).toBeVisible()
-    await expect(page.locator('.party-box')).toHaveCount(2)
-    await expect(page.locator('.bye-box')).toHaveCount(1)
+    const board = page.locator('.board')
+    await expect(board.locator('.round-row')).toHaveCount(1)
+    await expect(board.locator('.party-card')).toHaveCount(2)
+    await expect(board.locator('.bye-card')).toHaveCount(1)
     await page.getByText('Afficher les équipes avec le nom des joueurs').click()
     await shot(page, '05-tableau-tour1')
 
     // Résultat d'une partie : 13 à 7.
-    const firstTeam = page.locator('.party-box').first().getByRole('button').first()
-    await firstTeam.click({ position: { x: 15, y: 12 } })
+    await board.locator('.party-card').first().getByRole('button').first().click()
     await expect(page.getByRole('dialog')).toContainText('Merci de définir le score du perdant')
     await shot(page, '06-saisie-score')
     await page.getByRole('dialog').getByRole('button', { name: '7', exact: true }).click()
-    await expect(page.locator('.party-box').first().locator('polygon.winner')).toHaveCount(1)
+    await expect(board.locator('.party-card').first().locator('.party-team.winner')).toHaveCount(1)
 
     // Annuler puis rétablir.
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
-    await expect(page.locator('.party-box polygon.winner')).toHaveCount(0)
+    await expect(board.locator('.party-team.winner')).toHaveCount(0)
     await page.getByRole('button', { name: "Rétablir l'action annulée" }).click()
-    await expect(page.locator('.party-box polygon.winner')).toHaveCount(1)
+    await expect(board.locator('.party-team.winner')).toHaveCount(1)
 
     // Dernière partie du tour : le tour 2 est généré.
-    await page.locator('.party-box').nth(1).getByRole('button').last().click({ position: { x: 65, y: 40 } })
+    await board.locator('.party-card').nth(1).getByRole('button').last().click()
     await page.getByRole('dialog').getByRole('button', { name: '12', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Tour numéro 2' })).toBeVisible()
+    await expect(board.locator('.round-row')).toHaveCount(2)
+    await expect(board.locator('.round-row').nth(1).locator('.party-card')).toHaveCount(2)
     await shot(page, '07-tableau-tour2')
+
+    // Chaque tour tient sur une ligne : ses parties sont alignées à la même hauteur.
+    const tops = await board
+      .locator('.round-row')
+      .first()
+      .locator('.party-card, .bye-card')
+      .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().top)))
+    expect(new Set(tops).size).toBe(1)
+
+    // Ctrl + molette zoome, puis cliquer-glisser déplace la surface en X et en Y sans valider de partie.
+    const viewport = board.locator('.board-viewport')
+    const box = (await viewport.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.keyboard.down('Control')
+    for (let notch = 0; notch < 8; notch++) await page.mouse.wheel(0, -100)
+    await page.keyboard.up('Control')
+    await expect(page.locator('.zoom-label')).toHaveText('200%')
+    await viewport.evaluate((element) => element.scrollTo(0, 0))
+    await page.mouse.move(box.x + box.width - 80, box.y + box.height - 120)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 380, box.y + box.height - 320, { steps: 10 })
+    await page.mouse.up()
+    const scrolled = await viewport.evaluate((element) => ({ left: element.scrollLeft, top: element.scrollTop }))
+    expect(scrolled.left).toBeGreaterThan(250)
+    expect(scrolled.top).toBeGreaterThan(150)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await shot(page, '07b-tableau-zoom-deplace')
+    await page.getByRole('button', { name: 'Recentrer' }).click()
+    await expect(page.locator('.zoom-label')).toHaveText('100%')
+    await expect.poll(() => viewport.evaluate((element) => element.scrollLeft + element.scrollTop)).toBe(0)
 
     // Écran public des parties lancées.
     await page.getByRole('button', { name: 'Retour aux équipes' }).click()
@@ -163,7 +195,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
     await expect(page.locator('.contest-pane .subtitle')).toHaveText('Concours terminé !')
     await page.getByRole('button', { name: 'Afficher le tableau' }).click()
-    await expect(page.getByRole('heading', { name: 'Tour numéro 2' })).toHaveCount(0)
+    await expect(page.locator('.board .round-row')).toHaveCount(1)
     await expect(page.locator('.ranking-table tbody tr')).toHaveCount(5)
     await shot(page, '10-classement-final')
 

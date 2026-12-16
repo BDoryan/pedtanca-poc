@@ -8,12 +8,14 @@ import {
   useState,
   type ReactNode
 } from 'react'
+import { faCircleCheck, faCircleInfo, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import type { Result } from '@shared/api'
+import { Icon } from '../components/ui'
 
 /** Couleur du dialogue, comme dans l'ancienne version (dialog-danger, dialog-success…). */
 export type DialogType = 'danger' | 'success' | 'warning' | 'primary'
-/** Style d'un bouton (dialog-button-error, -success, -warning, -info, ou plat). */
+/** Style d'un bouton : rouge, vert, or, bordeaux, neutre, ou case de score. */
 export type ButtonStyle = 'error' | 'success' | 'warning' | 'info' | 'score' | 'flat'
 
 export interface DialogButton {
@@ -31,15 +33,35 @@ interface DialogFrameProps {
   onDismiss: () => void
 }
 
+const BUTTON_CLASSES: Record<ButtonStyle, string> = {
+  error: 'btn danger',
+  success: 'btn success',
+  warning: 'btn warning',
+  info: 'btn',
+  flat: 'btn outline-secondary',
+  score: 'score-button'
+}
+
+const ICONS: Record<DialogType, ReactNode> = {
+  danger: <Icon icon={faTriangleExclamation} />,
+  warning: <Icon icon={faTriangleExclamation} />,
+  success: <Icon icon={faCircleCheck} />,
+  primary: <Icon icon={faCircleInfo} />
+}
+
 export function DialogFrame({ type, title, messages = [], children, buttons, onButton, onDismiss }: DialogFrameProps) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
-    const first = ref.current?.querySelector<HTMLElement>('input, .dialog-actions button')
+    const first = ref.current?.querySelector<HTMLElement>('input, .score-button, .dialog-actions button')
     ;(first ?? ref.current)?.focus()
     return () => previous?.focus?.()
   }, [])
+
+  const indexed = buttons.map((button, index) => ({ button, index }))
+  const scores = indexed.filter(({ button }) => button.style === 'score')
+  const actions = indexed.filter(({ button }) => button.style !== 'score')
 
   return (
     <div
@@ -62,21 +84,30 @@ export function DialogFrame({ type, title, messages = [], children, buttons, onB
           }
         }}
       >
-        <h2 className="dialog-title">{title}</h2>
+        <div className="dialog-header">
+          <span className="dialog-icon" aria-hidden="true">
+            {ICONS[type]}
+          </span>
+          <h2 className="dialog-title">{title}</h2>
+        </div>
         <div className="dialog-body">
           {messages.flatMap((message) => message.split('<br>')).map((line, index) => (
             <p key={index}>{line}</p>
           ))}
           {children}
+          {scores.length > 0 && (
+            <div className="score-grid">
+              {scores.map(({ button, index }) => (
+                <button key={index} type="button" className="score-button" onClick={() => onButton(index)}>
+                  {button.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="dialog-actions">
-          {buttons.map((button, index) => (
-            <button
-              key={index}
-              type="button"
-              className={`pm-button ${button.style && button.style !== 'flat' ? `dialog-button-${button.style}` : ''}`}
-              onClick={() => onButton(index)}
-            >
+          {actions.map(({ button, index }) => (
+            <button key={index} type="button" className={BUTTON_CLASSES[button.style ?? 'flat']} onClick={() => onButton(index)}>
               {button.label}
             </button>
           ))}
@@ -111,7 +142,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const api = useMemo<DialogApi>(() => {
-    const message: DialogApi['message'] = (type, title, messages, buttons = [{ label: t('okay') }]) =>
+    const message: DialogApi['message'] = (type, title, messages, buttons = [{ label: t('okay'), style: 'info' }]) =>
       new Promise((resolve) => {
         open((close) => (
           <DialogFrame
@@ -136,7 +167,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
       confirm: async (type, title, messages) =>
         (await message(type, title, messages, [
           { label: t('yes'), style: type === 'danger' ? 'error' : 'success' },
-          { label: t('no') }
+          { label: t('no'), style: 'flat' }
         ])) === 0,
       check: (result, title) => {
         if (result.ok) return result.value

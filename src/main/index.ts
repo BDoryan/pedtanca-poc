@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   app,
@@ -14,16 +14,14 @@ import { z } from 'zod'
 import { ContestError } from '../engine/types'
 import { IPC, type PrintKind, type PublicKind, type Result } from '../shared/api'
 import { t } from '../shared/i18n'
-import { contestActionSchema, settingsSchema } from '../shared/schema'
+import { contestActionSchema } from '../shared/schema'
 import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
-import { readSettings, writeSettings } from './settings'
 import { ContestStore } from './store'
 
 // Dossier de données remplaçable pour les tests de bout en bout.
 if (process.env.PM_USER_DATA) app.setPath('userData', process.env.PM_USER_DATA)
 
 const store = new ContestStore(join(app.getPath('userData'), 'contests'))
-const settingsPath = join(app.getPath('userData'), 'settings.json')
 let loadErrors: { fileName: string }[] = []
 let mainWindow: BrowserWindow | null = null
 const publicWindows = new Map<string, BrowserWindow>()
@@ -151,8 +149,6 @@ function handle(channel: string, listener: (event: IpcMainInvokeEvent, ...args: 
 }
 
 function registerIpc(): void {
-  handle(IPC.appInfo, () => ({ version: app.getVersion(), contestsDirectory: store.directory }))
-
   handle(IPC.listContests, () => ({ contests: store.list(), loadErrors }))
 
   handle(IPC.createContest, (_event, name, configuration) =>
@@ -197,44 +193,7 @@ function registerIpc(): void {
     })
   )
 
-  handle(IPC.exportContest, (event, id) =>
-    attempt(async () => {
-      const file = store.get(contestId.parse(id))
-      const owner = windowOf(event.sender)
-      const options: Electron.SaveDialogOptions = {
-        title: t('export_directory_title'),
-        defaultPath: join(app.getPath('documents'), `${safeFileName(file.name)}.pmjson`),
-        filters: [{ name: 'PetanqueManager', extensions: ['pmjson'] }]
-      }
-      const result = owner ? await dialog.showSaveDialog(owner, options) : await dialog.showSaveDialog(options)
-      if (result.canceled || !result.filePath) return null
-      await writeFile(result.filePath, JSON.stringify(file, null, 2), 'utf8')
-      return result.filePath
-    })
-  )
 
-  handle(IPC.importContest, (event) =>
-    attempt(async () => {
-      const owner = windowOf(event.sender)
-      const options: Electron.OpenDialogOptions = {
-        title: t('import_directory_title'),
-        defaultPath: app.getPath('documents'),
-        properties: ['openFile'],
-        filters: [{ name: 'PetanqueManager', extensions: ['pmjson', 'json'] }]
-      }
-      const result = owner ? await dialog.showOpenDialog(owner, options) : await dialog.showOpenDialog(options)
-      const path = result.filePaths[0]
-      if (result.canceled || !path) return null
-      let file
-      try {
-        file = await store.import(await readFile(path, 'utf8'))
-      } catch {
-        throw new ContestError('contest_import_exception_message')
-      }
-      broadcast(IPC.contestChanged, file)
-      return file
-    })
-  )
 
   handle(IPC.openPublicWindow, (_event, id, kind) => {
     openPublicWindow(contestId.parse(id), publicKind.parse(kind))
@@ -268,11 +227,7 @@ function registerIpc(): void {
     })
   )
 
-  handle(IPC.getSettings, () => readSettings(settingsPath))
 
-  handle(IPC.saveSettings, (_event, settings) =>
-    attempt(() => writeSettings(settingsPath, settingsSchema.parse(settings)))
-  )
 }
 
 function safeFileName(name: string): string {

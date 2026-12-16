@@ -55,17 +55,6 @@ describe('ContestStore', () => {
     expect(await readdir(directory)).toContain('casse.json')
   })
 
-  it('importe un export, avec un nouvel identifiant si le concours existe déjà', async () => {
-    const store = new ContestStore(directory)
-    await store.load()
-    const created = await store.create('Mon concours', configuration)
-    const exported = JSON.stringify(store.get(created.id))
-    const imported = await store.import(exported)
-    expect(imported.id).not.toBe(created.id)
-    expect(imported.name).toBe('Mon concours')
-    expect(store.list()).toHaveLength(2)
-    await expect(store.import('{"format":"autre"}')).rejects.toThrow()
-  })
 
   it('supprime un concours', async () => {
     const store = new ContestStore(directory)

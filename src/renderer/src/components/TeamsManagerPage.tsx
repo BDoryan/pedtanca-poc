@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  faDisplay,
+  faFlagCheckered,
+  faFlask,
+  faListOl,
+  faMagnifyingGlass,
+  faUserPlus
+} from '@fortawesome/free-solid-svg-icons'
+import {
   currentPartyOf,
   displayedTeams,
   FORMATION_SIZE,
   isEditable,
+  LABELS,
   MAX_SIMULATED_TEAMS,
   newSeed,
   partiesInProgress,
@@ -14,10 +23,9 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
-import { PartyBox } from './PartyBox'
+import { PartyCard } from './PartyCard'
 import { TeamCard } from './TeamCard'
-
-const MAX_PLAYERS = 3
+import { Icon, StatusBadge } from './ui'
 
 /** Recherche sur le nom d'un joueur ou le numéro d'équipe. */
 function matches(search: string, teamId: number, players: string[]): boolean {
@@ -36,16 +44,19 @@ function SimulationDialog({ onSubmit, close }: { onSubmit: (count: number) => vo
       type="warning"
       title={t('simulate_dialog_title')}
       messages={[t('simulate_dialog_message')]}
-      buttons={[{ label: t('continue'), style: 'success' }, { label: t('cancel'), style: 'error' }]}
+      buttons={[
+        { label: t('cancel'), style: 'flat' },
+        { label: t('continue'), style: 'success' }
+      ]}
       onDismiss={close}
       onButton={(index) => {
-        if (index === 0 && !valid) return
+        if (index === 1 && !valid) return
         close()
-        if (index === 0) onSubmit(count)
+        if (index === 1) onSubmit(count)
       }}
     >
       <input
-        className="pm-textfield dialog-textfield"
+        className="form-control lg"
         type="number"
         min={1}
         max={MAX_SIMULATED_TEAMS}
@@ -61,6 +72,15 @@ function SimulationDialog({ onSubmit, close }: { onSubmit: (count: number) => vo
         }}
       />
     </DialogFrame>
+  )
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="stat card">
+      <span className="stat-value">{value}</span>
+      <span className="stat-label">{label}</span>
+    </div>
   )
 }
 
@@ -90,6 +110,9 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     [state, search]
   )
   const selectedParty = selectedTeam !== null ? currentPartyOf(state, selectedTeam) : undefined
+  const selectedPartyNumber = selectedParty
+    ? (state.rounds.at(-1)?.parties.findIndex((party) => party.id === selectedParty.id) ?? 0) + 1
+    : 0
 
   const addTeam = async () => {
     const entered = players.slice(0, size)
@@ -133,13 +156,16 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
 
   return (
     <div className="teams-manager">
-      <h1 className="contest-title">{state.name.toUpperCase()}</h1>
+      <header className="contest-header">
+        <h1 className="contest-title page-title">{state.name}</h1>
+        <StatusBadge status={state.status} />
+      </header>
 
       <div className="team-list scroll">
-        <div className="informations">
-          <span>{t('contest_informations_number_of_players', { number: playerCount(state) })}</span>
-          <span>{t('contest_informations_number_of_teams', { number: state.teams.length })}</span>
-          <span>{t('contest_informations_number_of_parties', { number: partiesInProgress(state).length })}</span>
+        <div className="stats">
+          <Stat value={playerCount(state)} label={t('stat_players')} />
+          <Stat value={state.teams.length} label={t('stat_teams')} />
+          <Stat value={partiesInProgress(state).length} label={t('stat_parties')} />
         </div>
         {teams.map((team) => (
           <TeamCard
@@ -150,42 +176,44 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
             onSelect={() => setSelectedTeam(team.id === selectedTeam ? null : team.id)}
           />
         ))}
+        {teams.length === 0 && search.trim() && <p className="empty-search">{t('no_team_found')}</p>}
       </div>
 
       <div className="center">
         <div className="search-pane">
-          <input
-            className="pm-textfield search-textfield"
-            type="search"
-            placeholder={t('contest_container_search_field_prompt_text')}
-            aria-label={t('contest_container_search_field_prompt_text')}
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-          />
+          <div className="search-form">
+            <input
+              className="form-control"
+              type="search"
+              placeholder={t('contest_container_search_field_prompt_text')}
+              aria-label={t('contest_container_search_field_prompt_text')}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+            <span className="search-button" aria-hidden="true">
+              <Icon icon={faMagnifyingGlass} />
+            </span>
+          </div>
           {editable ? (
-            <button type="button" className="pm-button warning big" onClick={simulate}>
+            <button type="button" className="btn warning" onClick={simulate}>
+              <Icon icon={faFlask} />
               {t('simulate_teams')}
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                className="pm-button big"
-                onClick={() => void window.pm.openPublicWindow(state.id, 'parties')}
-              >
+              <button type="button" className="btn" onClick={() => void window.pm.openPublicWindow(state.id, 'parties')}>
+                <Icon icon={faDisplay} />
                 {t('contest_show_parties_started')}
               </button>
-              <button
-                type="button"
-                className="pm-button big"
-                onClick={() => void window.pm.openPublicWindow(state.id, 'ranking')}
-              >
+              <button type="button" className="btn secondary" onClick={() => void window.pm.openPublicWindow(state.id, 'ranking')}>
+                <Icon icon={faListOl} />
                 {t('contest_show_ranking')}
               </button>
             </>
           )}
           {state.status === 'START' && (
-            <button type="button" className="pm-button danger big" onClick={() => void finish()}>
+            <button type="button" className="btn danger" onClick={() => void finish()}>
+              <Icon icon={faFlagCheckered} />
               {t('stop_contest')}
             </button>
           )}
@@ -193,7 +221,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
 
         {selectedParty ? (
           <div className="selected-party">
-            <PartyBox state={state} party={selectedParty} />
+            <PartyCard state={state} party={selectedParty} number={selectedPartyNumber} showPlayers large />
             <div className="teams">
               {[selectedParty.teamA, selectedParty.teamB].map((id) => {
                 const team = state.teams.find((candidate) => candidate.id === id)
@@ -203,32 +231,48 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
           </div>
         ) : (
           editable && (
-            <form
-              className="add-team"
-              onSubmit={(event) => {
-                event.preventDefault()
-                void addTeam()
-              }}
-            >
-              {Array.from({ length: MAX_PLAYERS }, (_, index) => (
-                <input
-                  key={index}
-                  ref={index === 0 ? firstField : undefined}
-                  className="pm-textfield"
-                  placeholder={t('player_number', { number: index + 1 })}
-                  aria-label={t('player_number', { number: index + 1 })}
-                  disabled={index >= size}
-                  maxLength={100}
-                  value={index < size ? players[index] : ''}
-                  onChange={(event) =>
-                    setPlayers((current) => current.map((value, i) => (i === index ? event.target.value : value)))
-                  }
-                />
-              ))}
-              <button type="submit" className="pm-button success add-team-button">
-                {t('contest_add_team')}
-              </button>
-            </form>
+            <div className="add-team">
+              <form
+                className="add-team-card card"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void addTeam()
+                }}
+              >
+                <div className="card-header">
+                  <h2>{t('add_team_title')}</h2>
+                  <p>
+                    {t('add_team_formation', {
+                      formation: t(LABELS.formation[state.configuration.formation][0]),
+                      count: size
+                    })}
+                  </p>
+                </div>
+                <div className="card-body">
+                {Array.from({ length: size }, (_, index) => (
+                  <div key={index} className="field">
+                    <label className="form-label" htmlFor={`player-${index}`}>{t('player_number', { number: index + 1 })}</label>
+                    <input
+                      id={`player-${index}`}
+                      ref={index === 0 ? firstField : undefined}
+                      className="form-control"
+                      maxLength={100}
+                      autoComplete="off"
+                      value={players[index] ?? ''}
+                      onChange={(event) =>
+                        setPlayers((current) => current.map((value, i) => (i === index ? event.target.value : value)))
+                      }
+                    />
+                  </div>
+                ))}
+                <button type="submit" className="btn lg block">
+                  <Icon icon={faUserPlus} />
+                  {t('contest_add_team')}
+                </button>
+                <p className="hint">{t('add_team_hint')}</p>
+                </div>
+              </form>
+            </div>
           )
         )}
       </div>

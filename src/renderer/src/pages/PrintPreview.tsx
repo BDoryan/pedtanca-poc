@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
+import { faFilePdf, faPrint, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { formatDifference, playersOf } from '../lib/format'
+import { Icon } from '../components/ui'
 
 function Confrontations({ state }: { state: ContestState }) {
   const parties = partiesInProgress(state)
@@ -103,13 +105,16 @@ export function PrintPreview({ contestId, kind }: { contestId: string; kind: Pri
   return (
     <div className="print-preview">
       <div className="print-toolbar">
-        <button type="button" className="pm-button success" onClick={() => void window.pm.print()}>
+        <button type="button" className="btn" onClick={() => void window.pm.print()}>
+          <Icon icon={faPrint} />
           {t('print_launch')}
         </button>
-        <button type="button" className="pm-button" onClick={() => void savePdf()}>
+        <button type="button" className="btn" onClick={() => void savePdf()}>
+          <Icon icon={faFilePdf} />
           {t('print_save_pdf')}
         </button>
-        <button type="button" className="pm-button danger" onClick={() => window.close()}>
+        <button type="button" className="btn outline-light" onClick={() => window.close()}>
+          <Icon icon={faXmark} />
           {t('close')}
         </button>
       </div>

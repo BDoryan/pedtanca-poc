@@ -88,15 +88,6 @@ export class ContestStore {
     })
   }
 
-  /** Ajoute un concours venant d'un export ; il reçoit un nouvel identifiant s'il existe déjà. */
-  import(raw: string): Promise<ContestFile> {
-    return this.serialize(async () => {
-      const parsed = parseContestFile(raw)
-      const file = this.contests.has(parsed.id) ? { ...parsed, id: randomUUID() } : parsed
-      await this.save(file)
-      return file
-    })
-  }
 
   private update(id: string, change: (file: ContestFile) => ContestFile): Promise<ContestFile> {
     return this.serialize(async () => {

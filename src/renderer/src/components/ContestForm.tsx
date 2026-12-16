@@ -1,54 +1,97 @@
 import { useState } from 'react'
+import { faCheck, faChevronLeft, faChevronRight, faCircleInfo, faUser } from '@fortawesome/free-solid-svg-icons'
 import {
   COMPOSITION_FORMATIONS,
   COURSE_COMPOSITIONS,
   COURSES,
   DEFAULT_CONFIGURATION,
   DISCIPLINES,
+  FORMATION_SIZE,
   isCompositionAvailable,
   isCourseAvailable,
   LABELS,
   type ContestConfiguration,
-  type ContestFile
+  type ContestFile,
+  type Formation
 } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
+import { Icon } from './ui'
 
-const STEP_SUBTITLES = [
-  'contest_create_subtitle_step_one',
-  'contest_create_subtitle_step_two',
-  'contest_create_subtitle_step_three',
-  'contest_create_subtitle_step_four'
+const STEPS = [
+  { label: 'step_name', subtitle: 'contest_create_subtitle_step_one' },
+  { label: 'step_course', subtitle: 'contest_create_subtitle_step_two' },
+  { label: 'step_composition', subtitle: 'contest_create_subtitle_step_three' },
+  { label: 'step_formation', subtitle: 'contest_create_subtitle_step_four' }
 ]
-const LAST_STEP = 4
+const LAST_STEP = STEPS.length
 
-interface ChoiceProps<T extends string> {
+interface ChoicesProps<T extends string> {
+  name: string
   label: string
   value: T
   options: readonly T[]
   labels: Record<T, readonly [string, string]>
+  columns: 2 | 3
   isAvailable?: (option: T) => boolean
+  extra?: (option: T) => React.ReactNode
   onChange: (value: T) => void
 }
 
-/** Liste déroulante et description de l'option choisie ; les options hors v1 restent visibles mais grisées. */
-function Choice<T extends string>({ label, value, options, labels, isAvailable = () => true, onChange }: ChoiceProps<T>) {
+/**
+ * Cartes de choix : toutes les options sont visibles, celles qui ne sont pas encore
+ * disponibles sont grisées, et la description de l'option retenue s'affiche en dessous.
+ */
+function Choices<T extends string>({ name, label, value, options, labels, columns, isAvailable = () => true, extra, onChange }: ChoicesProps<T>) {
   return (
-    <div className="choice">
-      <select className="pm-select" aria-label={label} value={value} onChange={(event) => onChange(event.target.value as T)}>
+    <fieldset style={{ border: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <legend className="form-label" style={{ marginBottom: 10 }}>
+        {label}
+      </legend>
+      <div className={`choices cols-${columns}`}>
         {options.map((option) => {
           const available = isAvailable(option)
           return (
-            <option key={option} value={option} disabled={!available}>
-              {t(labels[option][0])}
-              {available ? '' : ` — ${t('option_unavailable')}`}
-            </option>
+            <label key={option} className="choice-card">
+              <input
+                type="radio"
+                name={name}
+                value={option}
+                checked={option === value}
+                disabled={!available}
+                onChange={() => onChange(option)}
+              />
+              <span className="choice-text">
+                {t(labels[option][0])}
+                {extra?.(option)}
+                {!available && <span className="badge neutral soon">{t('option_unavailable')}</span>}
+              </span>
+            </label>
           )
         })}
-      </select>
-      <div className="description">{t(labels[value][1])}</div>
-    </div>
+      </div>
+      <div className="choice-description" aria-live="polite">
+        <Icon icon={faCircleInfo} size={19} />
+        <span>{t(labels[value][1])}</span>
+      </div>
+    </fieldset>
+  )
+}
+
+function FormationPlayers({ formation }: { formation: Formation }) {
+  const count = FORMATION_SIZE[formation]
+  return (
+    <span style={{ display: 'flex', flexDirection: 'column', gap: 2, fontWeight: 400 }}>
+      <span className="players" aria-hidden="true">
+        {Array.from({ length: count }, (_, index) => (
+          <Icon key={index} icon={faUser} />
+        ))}
+      </span>
+      <span className="text-muted" style={{ fontSize: 15 }}>
+        {t('formation_players', { count })}
+      </span>
+    </span>
   )
 }
 
@@ -79,84 +122,119 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
   }
 
   return (
-    <form
-      className="add-contest-form"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void next()
-      }}
-    >
-      <div className="steps" aria-hidden="true">
-        {[1, 2, 3, 4].map((index) => (
-          <span key={index} className={index <= step ? 'done' : ''} />
-        ))}
-      </div>
-      <h1 className={`title${step > 1 ? ' named' : ''}`}>{step > 1 ? name.trim() : t('contest_form_title')}</h1>
-      <p className="subtitle">{t(STEP_SUBTITLES[step - 1] ?? '')}</p>
+    <div className="wizard">
+      <form
+        className="wizard-card card"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void next()
+        }}
+      >
+        <ol className="stepper" aria-label={t('contest_form_title')}>
+          {STEPS.map((entry, index) => {
+            const number = index + 1
+            const status = number < step ? 'done' : number === step ? 'current' : ''
+            return (
+              <li key={entry.label} className={status} aria-current={number === step ? 'step' : undefined}>
+                <span className="step-mark">{number < step ? <Icon icon={faCheck} /> : number}</span>
+                {t(entry.label)}
+              </li>
+            )
+          })}
+        </ol>
 
-      {step === 1 && (
-        <>
-          <input
-            className="pm-textfield name-field"
-            placeholder={t('contest_form_contest_name')}
-            aria-label={t('contest_form_contest_name')}
-            maxLength={200}
-            autoFocus
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <Choice
-            label={t('select_discipline')}
-            value={configuration.discipline}
-            options={DISCIPLINES}
-            labels={LABELS.discipline}
-            onChange={(discipline) => update({ discipline })}
-          />
-        </>
-      )}
+        <div className="wizard-head">
+          <h1>{step > 1 ? name.trim() : t('contest_form_title')}</h1>
+          <p>{t(STEPS[step - 1]?.subtitle ?? '')}</p>
+        </div>
 
-      {step === 2 && (
-        <Choice
-          label={t('select_course')}
-          value={configuration.course}
-          options={COURSES}
-          labels={LABELS.course}
-          isAvailable={isCourseAvailable}
-          onChange={(course) => update({ course })}
-        />
-      )}
-
-      {step === 3 && (
-        <Choice
-          label={t('select_composition')}
-          value={configuration.composition}
-          options={COURSE_COMPOSITIONS[configuration.course]}
-          labels={LABELS.composition}
-          isAvailable={isCompositionAvailable}
-          onChange={(composition) => update({ composition })}
-        />
-      )}
-
-      {step === 4 && (
-        <Choice
-          label={t('select_formation')}
-          value={configuration.formation}
-          options={COMPOSITION_FORMATIONS[configuration.composition]}
-          labels={LABELS.formation}
-          onChange={(formation) => update({ formation })}
-        />
-      )}
-
-      <div className="buttons">
-        {step > 1 && (
-          <button type="button" className="pm-button danger" onClick={() => setStep(step - 1)}>
-            {t('back')}
-          </button>
+        {step === 1 && (
+          <>
+            <div className="field">
+              <label className="form-label" htmlFor="contest-name">{t('contest_form_contest_name')}</label>
+              <input
+                id="contest-name"
+                className="form-control lg"
+                maxLength={200}
+                autoFocus
+                autoComplete="off"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </div>
+            <Choices
+              name="discipline"
+              label={t('discipline')}
+              value={configuration.discipline}
+              options={DISCIPLINES}
+              labels={LABELS.discipline}
+              columns={3}
+              onChange={(discipline) => update({ discipline })}
+            />
+          </>
         )}
-        <button type="submit" className="pm-button success" disabled={!named || busy}>
-          {step < LAST_STEP ? t('next') : t('contest_form_create_button')}
-        </button>
-      </div>
-    </form>
+
+        {step === 2 && (
+          <Choices
+            name="course"
+            label={t('select_course')}
+            value={configuration.course}
+            options={COURSES}
+            labels={LABELS.course}
+            columns={2}
+            isAvailable={isCourseAvailable}
+            onChange={(course) => update({ course })}
+          />
+        )}
+
+        {step === 3 && (
+          <Choices
+            name="composition"
+            label={t('select_composition')}
+            value={configuration.composition}
+            options={COURSE_COMPOSITIONS[configuration.course]}
+            labels={LABELS.composition}
+            columns={3}
+            isAvailable={isCompositionAvailable}
+            onChange={(composition) => update({ composition })}
+          />
+        )}
+
+        {step === 4 && (
+          <Choices
+            name="formation"
+            label={t('select_formation')}
+            value={configuration.formation}
+            options={COMPOSITION_FORMATIONS[configuration.composition]}
+            labels={LABELS.formation}
+            columns={3}
+            extra={(formation) => <FormationPlayers formation={formation} />}
+            onChange={(formation) => update({ formation })}
+          />
+        )}
+
+        <div className="wizard-actions">
+          {step > 1 ? (
+            <button type="button" className="btn outline-secondary lg" onClick={() => setStep(step - 1)}>
+              <Icon icon={faChevronLeft} />
+              {t('back')}
+            </button>
+          ) : (
+            <span />
+          )}
+          {step < LAST_STEP ? (
+            <button type="submit" className="btn lg" disabled={!named}>
+              {t('next')}
+              <Icon icon={faChevronRight} />
+            </button>
+          ) : (
+            <button type="submit" className="btn lg" disabled={!named || busy}>
+              <Icon icon={faCheck} />
+              {t('contest_form_create_button')}
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
   )
 }
