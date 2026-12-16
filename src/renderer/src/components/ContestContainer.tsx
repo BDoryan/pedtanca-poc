@@ -25,8 +25,8 @@ interface ContestContainerProps {
 }
 
 /**
- * Écran d'un concours (ContestContainer) : barre d'outils en haut, dans le même ordre que l'ancienne
- * version, puis la gestion des équipes ou le tableau des rencontres.
+ * Écran d'un concours (ContestContainer) : barre d'outils sur une seule ligne, dans le même ordre que
+ * l'ancienne version, puis la gestion des équipes ou le tableau des rencontres.
  */
 export function ContestContainer({ file, state }: ContestContainerProps) {
   const dialogs = useDialogs()

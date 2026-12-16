@@ -12,7 +12,7 @@ interface TeamCardProps {
   onSelect?: () => void
 }
 
-/** Carte d'équipe (TeamComponent) : numéro sur une boule, joueurs, corbeille tant que les inscriptions sont ouvertes. */
+/** Une ligne de la liste des équipes : numéro, joueurs, et la corbeille tant que les inscriptions sont ouvertes. */
 export function TeamCard({ state, team, selected = false, onSelect }: TeamCardProps) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
@@ -28,7 +28,7 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
 
   return (
     <div
-      className={`team-pane card${selected ? ' selected' : ''}`}
+      className={`team-row${onSelect ? ' selectable' : ''}${selected ? ' selected' : ''}`}
       role={onSelect ? 'button' : undefined}
       tabIndex={onSelect ? 0 : undefined}
       aria-pressed={onSelect ? selected : undefined}
@@ -40,14 +40,10 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
         }
       }}
     >
-      <Num value={team.id} />
-      <div>
+      <Num value={team.id} size={36} />
+      <div className="team-row-body">
         <div className="name">{t('team', { id: team.id })}</div>
-        {team.players.map((player) => (
-          <div key={player} className="player">
-            {player}
-          </div>
-        ))}
+        <div className="players">{team.players.join(', ')}</div>
       </div>
       {editable && (
         <button

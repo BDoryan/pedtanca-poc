@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  faCircleInfo,
   faDisplay,
   faFlagCheckered,
   faFlask,
   faListOl,
   faMagnifyingGlass,
-  faUserPlus
+  faUserPlus,
+  faXmark
 } from '@fortawesome/free-solid-svg-icons'
 import {
   currentPartyOf,
@@ -14,6 +16,7 @@ import {
   isEditable,
   LABELS,
   MAX_SIMULATED_TEAMS,
+  MINIMUM_TEAMS,
   newSeed,
   partiesInProgress,
   playerCount,
@@ -24,6 +27,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
 import { PartyCard } from './PartyCard'
+import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
 import { Icon, StatusBadge } from './ui'
 
@@ -77,7 +81,7 @@ function SimulationDialog({ onSubmit, close }: { onSubmit: (count: number) => vo
 
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="stat card">
+    <div className="stat">
       <span className="stat-value">{value}</span>
       <span className="stat-label">{label}</span>
     </div>
@@ -85,13 +89,16 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 /**
- * Gestion des équipes (TeamsManagerPage) : liste des équipes à gauche, recherche et actions en haut,
- * formulaire d'inscription au centre tant que le concours n'est pas lancé.
+ * Gestion des équipes (TeamsManagerPage).
+ * En haut : le concours et ses chiffres. À gauche : les équipes, avec la recherche.
+ * À droite, selon l'avancement : l'inscription des équipes, les parties en cours, la partie d'une équipe
+ * choisie dans la liste, ou le classement final.
  */
 export function TeamsManagerPage({ state }: { state: ContestState }) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
   const size = FORMATION_SIZE[state.configuration.formation]
+  const lastRound = state.rounds.at(-1)
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -105,14 +112,19 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     return () => clearTimeout(timer)
   }, [searchInput])
 
+  // Une équipe retirée (suppression, annulation) ne reste pas sélectionnée.
+  useEffect(() => {
+    if (selectedTeam !== null && !state.teams.some((team) => team.id === selectedTeam)) setSelectedTeam(null)
+  }, [state, selectedTeam])
+
   const teams = useMemo(
     () => displayedTeams(state).filter((team) => matches(search, team.id, team.players)),
     [state, search]
   )
+  const inProgress = partiesInProgress(state)
   const selectedParty = selectedTeam !== null ? currentPartyOf(state, selectedTeam) : undefined
-  const selectedPartyNumber = selectedParty
-    ? (state.rounds.at(-1)?.parties.findIndex((party) => party.id === selectedParty.id) ?? 0) + 1
-    : 0
+  const partyNumber = (partyId: string) => (lastRound?.parties.findIndex((party) => party.id === partyId) ?? 0) + 1
+  const played = lastRound ? lastRound.parties.filter((party) => party.winner !== null).length : 0
 
   const addTeam = async () => {
     const entered = players.slice(0, size)
@@ -154,108 +166,90 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     if (file) upsertContest(file)
   }
 
+  const missingTeams = Math.max(0, MINIMUM_TEAMS - state.teams.length)
+
   return (
     <div className="teams-manager">
       <header className="contest-header">
-        <h1 className="contest-title page-title">{state.name}</h1>
-        <StatusBadge status={state.status} />
-      </header>
-
-      <div className="team-list scroll">
-        <div className="stats">
-          <Stat value={playerCount(state)} label={t('stat_players')} />
-          <Stat value={state.teams.length} label={t('stat_teams')} />
-          <Stat value={partiesInProgress(state).length} label={t('stat_parties')} />
-        </div>
-        {teams.map((team) => (
-          <TeamCard
-            key={team.id}
-            state={state}
-            team={team}
-            selected={team.id === selectedTeam}
-            onSelect={() => setSelectedTeam(team.id === selectedTeam ? null : team.id)}
-          />
-        ))}
-        {teams.length === 0 && search.trim() && <p className="empty-search">{t('no_team_found')}</p>}
-      </div>
-
-      <div className="center">
-        <div className="search-pane">
-          <div className="search-form">
-            <input
-              className="form-control"
-              type="search"
-              placeholder={t('contest_container_search_field_prompt_text')}
-              aria-label={t('contest_container_search_field_prompt_text')}
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-            />
-            <span className="search-button" aria-hidden="true">
-              <Icon icon={faMagnifyingGlass} />
+        <div className="contest-heading">
+          <h1 className="contest-title" title={state.name}>
+            {state.name}
+          </h1>
+          <div className="contest-meta">
+            <StatusBadge status={state.status} />
+            <span>
+              {t(LABELS.discipline[state.configuration.discipline][0])} ·{' '}
+              {t(LABELS.formation[state.configuration.formation][0])}
             </span>
           </div>
-          {editable ? (
-            <button type="button" className="btn warning" onClick={simulate}>
-              <Icon icon={faFlask} />
-              {t('simulate_teams')}
-            </button>
-          ) : (
-            <>
-              <button type="button" className="btn" onClick={() => void window.pm.openPublicWindow(state.id, 'parties')}>
-                <Icon icon={faDisplay} />
-                {t('contest_show_parties_started')}
-              </button>
-              <button type="button" className="btn secondary" onClick={() => void window.pm.openPublicWindow(state.id, 'ranking')}>
-                <Icon icon={faListOl} />
-                {t('contest_show_ranking')}
-              </button>
-            </>
-          )}
-          {state.status === 'START' && (
-            <button type="button" className="btn danger" onClick={() => void finish()}>
-              <Icon icon={faFlagCheckered} />
-              {t('stop_contest')}
-            </button>
-          )}
         </div>
+        <div className="stats">
+          <Stat value={state.teams.length} label={t('stat_teams')} />
+          <Stat value={playerCount(state)} label={t('stat_players')} />
+          <Stat value={inProgress.length} label={t('stat_parties')} />
+        </div>
+      </header>
 
-        {selectedParty ? (
-          <div className="selected-party">
-            <PartyCard state={state} party={selectedParty} number={selectedPartyNumber} showPlayers large />
-            <div className="teams">
-              {[selectedParty.teamA, selectedParty.teamB].map((id) => {
-                const team = state.teams.find((candidate) => candidate.id === id)
-                return team ? <TeamCard key={id} state={state} team={team} /> : null
-              })}
-            </div>
+      <div className="teams-layout">
+        <section className="teams-panel" aria-label={t('teams_title')}>
+          <div className="panel-head">
+            <label className="search-field">
+              <Icon icon={faMagnifyingGlass} />
+              <input
+                type="search"
+                placeholder={t('contest_container_search_field_prompt_text')}
+                aria-label={t('contest_container_search_field_prompt_text')}
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+              />
+            </label>
           </div>
-        ) : (
-          editable && (
-            <div className="add-team">
-              <form
-                className="add-team-card card"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  void addTeam()
-                }}
-              >
-                <div className="card-header">
+          <div className="team-list scroll">
+            {teams.map((team) => (
+              <TeamCard
+                key={team.id}
+                state={state}
+                team={team}
+                selected={team.id === selectedTeam}
+                onSelect={editable ? undefined : () => setSelectedTeam(team.id === selectedTeam ? null : team.id)}
+              />
+            ))}
+            {teams.length === 0 && (
+              <p className="empty-state">{search.trim() ? t('no_team_found') : t('no_team_yet')}</p>
+            )}
+          </div>
+        </section>
+
+        <section className="main-panel scroll">
+          {editable ? (
+            <div className="panel-section narrow">
+              <div className="section-head">
+                <div>
                   <h2>{t('add_team_title')}</h2>
-                  <p>
+                  <p className="section-subtitle">
                     {t('add_team_formation', {
                       formation: t(LABELS.formation[state.configuration.formation][0]),
                       count: size
                     })}
                   </p>
                 </div>
-                <div className="card-body">
+              </div>
+              <form
+                className="register-form"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void addTeam()
+                }}
+              >
                 {Array.from({ length: size }, (_, index) => (
                   <div key={index} className="field">
-                    <label className="form-label" htmlFor={`player-${index}`}>{t('player_number', { number: index + 1 })}</label>
+                    <label className="form-label" htmlFor={`player-${index}`}>
+                      {t('player_number', { number: index + 1 })}
+                    </label>
                     <input
                       id={`player-${index}`}
                       ref={index === 0 ? firstField : undefined}
-                      className="form-control"
+                      className="form-control lg"
                       maxLength={100}
                       autoComplete="off"
                       value={players[index] ?? ''}
@@ -265,16 +259,115 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                     />
                   </div>
                 ))}
-                <button type="submit" className="btn lg block">
-                  <Icon icon={faUserPlus} />
-                  {t('contest_add_team')}
-                </button>
-                <p className="hint">{t('add_team_hint')}</p>
+                <div className="register-actions">
+                  <button type="submit" className="btn lg">
+                    <Icon icon={faUserPlus} />
+                    {t('contest_add_team')}
+                  </button>
+                  <span className="text-muted">{t('add_team_hint')}</span>
                 </div>
               </form>
+
+              <p className="note">
+                <Icon icon={faCircleInfo} />
+                {missingTeams > 0
+                  ? t('start_hint_missing', { count: missingTeams, minimum: MINIMUM_TEAMS })
+                  : t('start_hint_ready')}
+              </p>
+
+              <div className="aside-action">
+                <div>
+                  <h3>{t('simulate_title')}</h3>
+                  <p className="text-muted">{t('simulate_hint')}</p>
+                </div>
+                <button type="button" className="btn outline-secondary" onClick={simulate}>
+                  <Icon icon={faFlask} />
+                  {t('simulate_teams')}
+                </button>
+              </div>
             </div>
-          )
-        )}
+          ) : (
+            <div className="panel-section">
+              <div className="action-bar">
+                <span className="action-label">{t('public_screens')}</span>
+                <button
+                  type="button"
+                  className="btn outline-secondary"
+                  onClick={() => void window.pm.openPublicWindow(state.id, 'parties')}
+                >
+                  <Icon icon={faDisplay} />
+                  {t('contest_show_parties_started')}
+                </button>
+                <button
+                  type="button"
+                  className="btn outline-secondary"
+                  onClick={() => void window.pm.openPublicWindow(state.id, 'ranking')}
+                >
+                  <Icon icon={faListOl} />
+                  {t('contest_show_ranking')}
+                </button>
+              </div>
+
+              {selectedTeam !== null ? (
+                <>
+                  <div className="section-head">
+                    <h2>{t('selected_team_party', { id: selectedTeam })}</h2>
+                    <button type="button" className="btn outline-secondary" onClick={() => setSelectedTeam(null)}>
+                      <Icon icon={faXmark} />
+                      {t('show_all_parties')}
+                    </button>
+                  </div>
+                  {selectedParty ? (
+                    <PartyCard state={state} party={selectedParty} number={partyNumber(selectedParty.id)} showPlayers large />
+                  ) : (
+                    <p className="empty-state">{t('team_no_party')}</p>
+                  )}
+                </>
+              ) : state.status === 'START' ? (
+                <>
+                  <div className="section-head">
+                    <h2>{t('stat_parties')}</h2>
+                    {lastRound && (
+                      <span className="text-muted">
+                        {t('turn', { round: lastRound.number })} ·{' '}
+                        {t('round_progress', { done: played, total: lastRound.parties.length })}
+                      </span>
+                    )}
+                  </div>
+                  {inProgress.length > 0 ? (
+                    <div className="party-grid">
+                      {inProgress.map((party) => (
+                        <PartyCard key={party.id} state={state} party={party} number={partyNumber(party.id)} showPlayers />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="empty-state">{t('no_parties_in_progress')}</p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="section-head">
+                    <h2>{t('final_ranking')}</h2>
+                  </div>
+                  <RankingTable state={state} />
+                </>
+              )}
+
+              {state.status === 'START' && (
+                <div className="aside-action">
+                  <div>
+                    <h3>{t('finish_title')}</h3>
+                    <p className="text-muted">{t('finish_hint')}</p>
+                  </div>
+                  <button type="button" className="btn outline-danger" onClick={() => void finish()}>
+                    <Icon icon={faFlagCheckered} />
+                    {t('stop_contest')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   )

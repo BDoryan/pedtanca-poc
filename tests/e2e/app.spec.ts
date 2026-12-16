@@ -58,7 +58,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     let { app, page } = await launch(userData)
 
     // Accueil : plus de journal de bord, ni d'import, ni de paramètres.
-    await expect(page.getByRole('heading', { name: 'Bienvenue sur PetanqueManager' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
     await shot(page, '01-accueil')
@@ -113,7 +113,14 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(board.locator('.round-row')).toHaveCount(1)
     await expect(board.locator('.party-card')).toHaveCount(2)
     await expect(board.locator('.bye-card')).toHaveCount(1)
-    await page.getByText('Afficher les équipes avec le nom des joueurs').click()
+    await page.getByText('Afficher les joueurs').click()
+    // La barre d'outils tient sur une seule ligne.
+    expect(await page.locator('.navbar').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+    expect((await page.locator('.navbar .form-switch').boundingBox())!.height).toBeLessThan(36)
+    // Le titre du tour est un en-tête placé au-dessus de ses parties.
+    const header = (await board.locator('.round-header').first().boundingBox())!
+    const firstCard = (await board.locator('.party-card').first().boundingBox())!
+    expect(header.y + header.height).toBeLessThanOrEqual(firstCard.y)
     await shot(page, '05-tableau-tour1')
 
     // Résultat d'une partie : 13 à 7.
@@ -166,8 +173,20 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.locator('.zoom-label')).toHaveText('100%')
     await expect.poll(() => viewport.evaluate((element) => element.scrollLeft + element.scrollTop)).toBe(0)
 
-    // Écran public des parties lancées.
+    // Page des équipes pendant le concours : parties en cours, puis la partie d'une équipe choisie.
     await page.getByRole('button', { name: 'Retour aux équipes' }).click()
+    const mainPanel = page.locator('.main-panel')
+    await expect(mainPanel.locator('.party-card')).toHaveCount(2)
+    await shot(page, '07c-equipes-en-cours')
+    const playing = await mainPanel.locator('.party-card').first().locator('.party-team-name').first().innerText()
+    const playingId = playing.replace(/\D/g, '')
+    await page.locator('.team-row').filter({ hasText: playing }).click()
+    await expect(page.getByRole('heading', { name: `Partie de l'équipe n°${playingId}` })).toBeVisible()
+    await expect(mainPanel.locator('.party-card')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Toutes les parties' }).click()
+    await expect(mainPanel.locator('.party-card')).toHaveCount(2)
+
+    // Écran public des parties lancées.
     const [publicWindow] = await Promise.all([
       app.waitForEvent('window'),
       page.getByRole('button', { name: 'Afficher les parties lancées' }).click()

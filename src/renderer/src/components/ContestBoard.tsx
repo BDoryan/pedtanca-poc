@@ -154,32 +154,32 @@ export function ContestBoard({ state, showPlayers, zoom, setZoom }: ContestBoard
             const done = round.parties.filter((party) => party.winner !== null).length
             return (
               <section key={round.number} className="round-row">
-                <h2 className="round-label">
-                  <span className="round-kicker">{t('turn_kicker')}</span> <span className="round-number">{round.number}</span>
+                <header className="round-header">
+                  <h2 className="round-title">{t('turn', { round: round.number })}</h2>
                   <span className="round-progress">{t('round_progress', { done, total: round.parties.length })}</span>
-                </h2>
+                </header>
                 <div className="round-parties">
                   {round.parties.map((party, index) => (
                     <PartyCard key={party.id} state={state} party={party} number={index + 1} showPlayers={showPlayers} />
                   ))}
                   {round.bye !== null && (
-                    <div className="bye-card">
-                      <span className="badge warning" style={{ alignSelf: 'flex-start' }}>
-                        {t('bye_label')}
-                      </span>
-                      <div className="bye-team">
+                    <article className="bye-card card">
+                      <header className="party-head">
+                        <span>{t('bye_label')}</span>
+                      </header>
+                      <div className="party-team">
                         <Num value={round.bye} size={38} />
-                        <span>
-                          {t('team', { id: round.bye })}
+                        <span className="party-team-body">
+                          <span className="party-team-name">{t('team', { id: round.bye })}</span>
                           {showPlayers && (
-                            <span className="party-team-players" style={{ display: 'block', fontWeight: 400 }}>
+                            <span className="party-team-players">
                               {state.teams.find((team) => team.id === round.bye)?.players.join(', ')}
                             </span>
                           )}
                         </span>
                       </div>
-                      <div className="bye-result">{t('bye_result')}</div>
-                    </div>
+                      <p className="bye-result">{t('bye_result')}</p>
+                    </article>
                   )}
                 </div>
               </section>
@@ -187,16 +187,16 @@ export function ContestBoard({ state, showPlayers, zoom, setZoom }: ContestBoard
           })}
           {state.status === 'FINISH' && (
             <section className="final-ranking card">
-              <h2 className="page-title">{t('final_ranking')}</h2>
+              <h2 className="section-title-dark">{t('final_ranking')}</h2>
               <RankingTable state={state} />
             </section>
           )}
         </div>
       </PanZoomViewport>
-      <div className="board-hint alert-warning">
+      <div className="board-hint">
         <Icon icon={faUpDownLeftRight} />
         <span>{t('board_hint')}</span>
-        <button type="button" className="btn outline-secondary" onClick={recenter}>
+        <button type="button" className="btn outline-secondary sm" onClick={recenter}>
           <Icon icon={faCrosshairs} />
           {t('board_recenter')}
         </button>

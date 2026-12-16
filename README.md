@@ -1,12 +1,15 @@
-# PetanqueManager 2
+# PedTanca
 
-Réécriture en TypeScript (Electron + React) de PetanqueManager, logiciel de gestion de concours de pétanque.
+Réécriture en TypeScript (Electron + React) de PetanqueManager, logiciel de gestion de concours de pétanque,
+désormais sous le nom PedTanca. Les identifiants internes (nom du paquet, dossier de données) restent ceux de
+PetanqueManager pour que les concours déjà enregistrés soient retrouvés.
 L'interface reprend la structure de l'ancienne version Java/JavaFX : barre latérale de 300 px, assistant de création
 en 4 étapes, barre d'outils du concours, gestion des équipes, tableau des tours, écrans publics.
-Le visuel suit la charte de demo.pedtanca.fr : bordeaux, brun chocolat et or, titres en Bevan, texte en Inter,
-icônes Font Awesome. Polices et icônes sont embarquées : rien n'est chargé depuis Internet.
+Le visuel suit la charte PedTanca (logo, bordeaux, brun chocolat et or, titres en Bevan, texte en Inter,
+icônes Font Awesome). Polices et icônes sont embarquées : rien n'est chargé depuis Internet.
 
-Le tableau des rencontres garde chaque tour sur une seule ligne. On s'y déplace comme sur un diagramme :
+Le tableau des rencontres garde chaque tour sur une seule ligne, sous un en-tête « Tour numéro N ». On s'y déplace
+comme sur un diagramme :
 glisser avec la souris pour aller en X et en Y, Ctrl + molette pour zoomer, « Recentrer » pour revenir au début.
 
 ## Périmètre de la v1

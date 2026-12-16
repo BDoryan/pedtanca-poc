@@ -140,11 +140,10 @@ export function Dashboard() {
     <div className="dashboard">
       <aside className="sidebar">
         <div className="brand">
-          <img className="logo" src={IMAGES.logo} alt="" />
-          <span className="wordmark">PetanqueManager</span>
+          <img className="logo" src={IMAGES.logo} alt="PedTanca" />
         </div>
         <div className="sidebar-actions">
-          <button type="button" className="btn lg block" onClick={create}>
+          <button type="button" className="btn block" onClick={create}>
             <Icon icon={faPlus} />
             {t('create_contest')}
           </button>
