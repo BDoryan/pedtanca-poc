@@ -61,6 +61,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
+    await expect(page.locator('.how-steps li')).toHaveCount(3)
     await shot(page, '01-accueil')
 
     // Assistant : 4 étapes, options hors v1 grisées.
@@ -253,6 +254,11 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     ;({ app, page } = await launch(userData))
     await expect(page.locator('.contest-pane')).toHaveCount(1)
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    // Accueil : choix rapides et concours récents avec leur avancement.
+    await expect(page.locator('.action-tile')).toHaveCount(2)
+    await expect(page.locator('.contest-card')).toHaveCount(1)
+    await expect(page.locator('.contest-card')).toContainText('Vainqueur : Équipe n°')
+    await shot(page, '11-accueil-avec-concours')
     await page.locator('.contest-pane').click()
     await expect(page.locator('.ranking-table tbody tr')).toHaveCount(5)
     await app.close()

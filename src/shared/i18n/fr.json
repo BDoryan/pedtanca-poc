@@ -191,5 +191,20 @@
   "score_loser": "Perdante",
   "score_question": "Combien de points pour l'équipe n°%id% ?",
   "score_undo_note": "En cas d'erreur, utilisez « Annuler » dans la barre d'outils.",
-  "board_toolbar": "Affichage du tableau"
+  "board_toolbar": "Affichage du tableau",
+  "welcome_question": "Que voulez-vous faire ?",
+  "welcome_create_caption": "En 4 étapes simples",
+  "welcome_resume": "Reprendre",
+  "welcome_resume_caption": "« %name% »",
+  "welcome_public": "Écran public",
+  "welcome_public_caption": "Parties lancées de « %name% »",
+  "welcome_contests": "Vos concours",
+  "welcome_open": "Ouvrir",
+  "welcome_progress_registration": "Inscriptions ouvertes",
+  "welcome_progress_round": "%turn% · %count% partie(s) en cours",
+  "welcome_progress_winner": "Vainqueur : %team%",
+  "welcome_how_title": "Comment ça marche ?",
+  "welcome_how_1": "Créez le concours et choisissez la formation : tête-à-tête, doublette ou triplette.",
+  "welcome_how_2": "Inscrivez les équipes. Pour essayer, une simulation les inscrit pour vous.",
+  "welcome_how_3": "Lancez le concours, puis cliquez sur l'équipe gagnante de chaque partie."
 }

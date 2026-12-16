@@ -558,66 +558,248 @@ h3 {
   background: var(--tertiary-bg);
 }
 
-/* Accueil : bandeau photo voilé de brun, comme la page d'accueil du site. */
-.hero {
-  position: relative;
+/* ---------- Accueil ---------- */
+
+.welcome {
   height: 100%;
+  background: var(--tertiary-bg);
+}
+/* Bandeau de bienvenue clair, comme l'en-tête d'un concours : la barre latérale reste la seule zone sombre. */
+.welcome-hero {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  padding: 48px 40px;
-  color: #fff;
-  text-align: center;
-  background: center 80% / cover no-repeat;
+  gap: 28px;
+  padding: 32px 48px;
+  background: #fff;
+  border-bottom: 1px solid var(--border-color);
 }
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(var(--secondary-rgb), 0.9);
+.welcome-intro {
+  flex: 1;
+  min-width: 0;
 }
-.hero > * {
-  position: relative;
-}
-.hero .hero-logo {
-  width: 120px;
-  height: 120px;
-  margin-bottom: 12px;
-}
-.hero h1 {
+.welcome-intro h1 {
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: 2.3rem;
-  max-width: 760px;
-  margin-bottom: 14px;
+  font-size: 34px;
+  line-height: 1.2;
+  color: var(--secondary);
 }
-.hero .lead {
-  max-width: 640px;
-  margin: 0 0 32px;
-  font-size: 1.3rem;
-  font-weight: 300;
-  line-height: 1.35;
+.welcome-intro p {
+  margin: 8px 0 0;
+  max-width: 600px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--secondary-color);
 }
-.hero .counters {
+.welcome-counters {
+  flex: 0 0 auto;
   display: flex;
-  gap: 56px;
-  margin-top: 44px;
 }
-.hero .counter {
+.welcome-counter {
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 112px;
+  padding: 0 18px;
 }
-.hero .counter-label {
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+.welcome-counter + .welcome-counter {
+  border-left: 1px solid var(--border-color);
 }
-.hero .counter-value {
+.welcome-counter-value {
   font-family: var(--font-title);
-  font-size: 2rem;
-  line-height: 1.2;
+  font-size: 34px;
+  line-height: 1.15;
+  color: var(--primary);
+}
+.welcome-counter-label {
+  font-size: 15px;
+  color: var(--secondary-color);
+  white-space: nowrap;
+}
+.welcome-body {
+  max-width: 1120px;
+  padding: 32px 48px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.welcome-heading {
+  margin-bottom: 14px;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--secondary);
+}
+
+/* Choix rapides : grandes tuiles avec icône, titre et précision. */
+.action-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.action-tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--body-color);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.action-tile:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.action-tile > svg {
+  color: var(--secondary-color);
+}
+.action-tile-icon {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-size: 21px;
+}
+.action-tile.primary .action-tile-icon {
+  background: var(--primary);
+  color: #fff;
+}
+.action-tile-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.action-tile-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.action-tile-caption {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--secondary-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Concours récents. */
+.contest-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 14px;
+}
+.contest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--body-color);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.contest-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.contest-card-name {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.contest-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 15px;
+  color: var(--secondary-color);
+}
+.contest-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+.contest-card-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--secondary);
+}
+.contest-card-progress svg {
+  color: var(--warning);
+}
+.contest-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+/* Mode d'emploi quand aucun concours n'existe encore. */
+.how-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.how-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  line-height: 1.45;
+}
+.how-number {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: 18px;
 }
 
 /* ---------- Assistant de création ---------- */
