@@ -207,5 +207,19 @@
   "welcome_how_1": "Créez le concours et choisissez la formation : tête-à-tête, doublette ou triplette.",
   "welcome_how_2": "Inscrivez les équipes. Pour essayer, une simulation les inscrit pour vous.",
   "welcome_how_3": "Lancez le concours, puis cliquez sur l'équipe gagnante de chaque partie.",
-  "zoom_hint": "Ctrl + molette pour zoomer"
+  "zoom_hint": "Ctrl + molette pour zoomer",
+  "update_section": "Mise à jour de PedTanca",
+  "update_version": "Version %version%",
+  "update_check": "Rechercher une mise à jour",
+  "update_checking": "vérification…",
+  "update_up_to_date": "à jour",
+  "update_error": "vérification impossible",
+  "update_downloading_title": "Mise à jour %version%",
+  "update_downloading": "Téléchargement… %percent% %",
+  "update_ready_title": "Version %version% prête",
+  "update_ready_caption": "Elle s'installera toute seule à la fermeture.",
+  "update_restart": "Redémarrer maintenant",
+  "update_available_title": "Version %version% disponible",
+  "update_available_caption": "À télécharger puis installer à la place de celle-ci.",
+  "update_download": "Télécharger"
 }

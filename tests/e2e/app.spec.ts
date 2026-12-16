@@ -62,6 +62,29 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
     await expect(page.locator('.how-steps li')).toHaveCount(3)
+
+    // Mise à jour automatique : désactivée hors application installée, seule la version s'affiche.
+    const updatePanel = page.getByRole('region', { name: 'Mise à jour de PedTanca' })
+    await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
+    await expect(updatePanel.getByRole('button')).toHaveCount(0)
+    // États envoyés comme le ferait le module de mise à jour.
+    const sendUpdate = (status: object) =>
+      app.evaluate(({ BrowserWindow }, payload) => {
+        for (const window of BrowserWindow.getAllWindows()) window.webContents.send('update:changed', payload)
+      }, status)
+    await sendUpdate({ state: 'downloading', version: '9.9.9', percent: 42, current: '2.0.1' })
+    await expect(updatePanel.getByRole('status')).toContainText('Mise à jour 9.9.9')
+    await expect(updatePanel.getByRole('status')).toContainText('Téléchargement… 42 %')
+    await expect(updatePanel.getByRole('button', { name: 'Rechercher une mise à jour' })).toBeDisabled()
+    await sendUpdate({ state: 'ready', version: '9.9.9', current: '2.0.1' })
+    await expect(updatePanel.getByRole('status')).toContainText('Version 9.9.9 prête')
+    await expect(updatePanel.getByRole('button', { name: 'Redémarrer maintenant' })).toBeVisible()
+    await shot(page, '00-mise-a-jour-prete')
+    await sendUpdate({ state: 'up-to-date', current: '2.0.1' })
+    await expect(updatePanel.getByRole('status')).toHaveCount(0)
+    await expect(updatePanel.locator('.app-version')).toHaveText('Version 2.0.1 · à jour')
+    await expect(updatePanel.getByRole('button', { name: 'Rechercher une mise à jour' })).toBeEnabled()
+    await sendUpdate({ state: 'disabled', current: '2.0.0' })
     await shot(page, '01-accueil')
 
     // Assistant : 4 étapes, options hors v1 grisées.

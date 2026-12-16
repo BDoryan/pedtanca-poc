@@ -21,7 +21,11 @@ const api: PetanqueApi = {
   print: () => ipcRenderer.invoke(IPC.print),
   printToPdf: (defaultName) => ipcRenderer.invoke(IPC.printToPdf, defaultName),
   onContestChanged: (listener) => subscribe(IPC.contestChanged, listener),
-  onContestDeleted: (listener) => subscribe(IPC.contestDeleted, listener)
+  onContestDeleted: (listener) => subscribe(IPC.contestDeleted, listener),
+  getUpdateStatus: () => ipcRenderer.invoke(IPC.updateStatus),
+  checkForUpdates: () => ipcRenderer.invoke(IPC.checkForUpdates),
+  installUpdate: () => ipcRenderer.invoke(IPC.installUpdate),
+  onUpdateChanged: (listener) => subscribe(IPC.updateChanged, listener)
 }
 
 contextBridge.exposeInMainWorld('pm', api)

@@ -466,6 +466,7 @@ h3 {
 }
 .sidebar .contest-list {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -473,6 +474,80 @@ h3 {
   padding: 0 12px 20px;
   overflow-x: hidden;
 }
+/* Pied de la barre latérale : version et mise à jour automatique. */
+.update-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+.update-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.1);
+}
+.update-notice-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.update-notice-title svg {
+  color: var(--warning);
+}
+.update-notice-caption {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+}
+.update-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+.update-progress span {
+  display: block;
+  height: 100%;
+  background: var(--warning);
+  transition: width 0.3s;
+}
+.app-version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 0 0 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.icon-btn.light {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.icon-btn.light:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+  color: #fff;
+}
+.icon-btn.light:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.icon-btn.spinning svg {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .sidebar .empty-list {
   margin: 0;
   padding: 0 8px;

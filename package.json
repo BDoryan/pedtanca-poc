@@ -25,6 +25,9 @@
     "test:e2e": "npm run build && playwright test",
     "dist": "npm run build && electron-builder"
   },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/bevan": "^5.3.1",
@@ -70,7 +73,8 @@
     },
     "mac": {
       "target": [
-        "dmg"
+        "dmg",
+        "zip"
       ],
       "category": "public.app-category.sports"
     },
@@ -83,6 +87,14 @@
       "maintainer": "Doryan BESSIERE",
       "synopsis": "Gestion de concours de pétanque"
     },
-    "artifactName": "PedTanca-${version}-${os}-${arch}.${ext}"
+    "artifactName": "PedTanca-${version}-${os}-${arch}.${ext}",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "BDoryan",
+        "repo": "pedtanca-poc",
+        "releaseType": "release"
+      }
+    ]
   }
 }

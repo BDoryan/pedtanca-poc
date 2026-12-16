@@ -57,16 +57,25 @@ Le fichier `.github/workflows/build.yml` lance GitHub Actions à chaque envoi (`
 
 1. **Vérifications** : types, tests unitaires, puis le parcours complet dans Electron.
    Les captures d'écran du parcours sont jointes au lancement (« captures »).
-2. **Installeurs** : Linux (AppImage et `.deb`), Windows (`.exe`) et macOS (`.dmg`, Intel et Apple Silicon),
+2. **Installeurs** : Linux (AppImage et `.deb`), Windows (`.exe`) et macOS (`.dmg` et `.zip`, Intel et Apple Silicon),
    téléchargeables depuis la page du lancement, rubrique « Artifacts », pendant 30 jours.
    Ils ne sont pas signés : Windows et macOS afficheront un avertissement à la première ouverture.
-3. **Publication** : pousser une étiquette `v…` crée une Release GitHub avec les installeurs.
-   Mettre d'abord la version de `package.json` au même numéro, qui figure dans le nom des fichiers :
+3. **Publication** : chaque envoi sur `main` publie automatiquement une Release GitHub, numérotée
+   `<majeure>.<mineure>.<numéro du lancement>` (ex. `2.0.14`). Pour passer à `2.1.x` ou `3.0.x`,
+   changer la version dans `package.json`.
 
-```bash
-npm version 2.0.1      # met à jour package.json, crée le commit et l'étiquette v2.0.1
-git push --follow-tags
-```
+## Mises à jour automatiques
+
+L'application installée consulte les Releases du dépôt (`electron-updater`) dix secondes après son ouverture,
+puis toutes les quatre heures, sans rien afficher si la connexion manque. Le pied de la barre latérale
+montre la version et permet de relancer la vérification.
+
+- **Windows, Linux (AppImage et `.deb`)** : la nouvelle version se télécharge en arrière-plan et s'installe
+  toute seule à la fermeture, ou tout de suite avec « Redémarrer maintenant ». Le `.deb` demande le mot de
+  passe administrateur au moment de l'installation.
+- **macOS** : sans signature Apple, macOS refuse d'installer une mise à jour ; l'application signale la nouvelle
+  version et « Télécharger » ouvre sa page.
+- En développement (`npm run dev`) et dans les tests, la mise à jour est désactivée.
 
 ## Organisation du code
 

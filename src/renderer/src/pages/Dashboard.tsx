@@ -4,6 +4,7 @@ import { LABELS, replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
+import { UpdatePanel } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
 import { useContest, useContests } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
@@ -127,6 +128,7 @@ export function Dashboard() {
           ))}
           {loaded && contests.length === 0 && <p className="empty-list">{t('no_contests')}</p>}
         </div>
+        <UpdatePanel />
       </aside>
 
       <main className="dashboard-content">

@@ -1,20 +1,21 @@
 # Construit PedTanca à chaque envoi sur GitHub.
 # 1. Vérifications : types, tests unitaires, parcours complet dans Electron.
-# 2. Installeurs Linux (AppImage, deb), Windows (exe) et macOS (dmg), téléchargeables
-#    depuis la page du lancement, rubrique « Artifacts ».
-# 3. Sur une étiquette v… (ex. v2.0.1) : publication d'une Release GitHub avec les installeurs.
+# 2. Installeurs Linux (AppImage, deb), Windows (exe) et macOS (dmg, zip), numérotés
+#    <majeure>.<mineure>.<numéro du lancement>, téléchargeables dans « Artifacts ».
+# 3. Sur main : publication automatique d'une Release GitHub avec les installeurs et les
+#    fichiers latest*.yml que lisent les applications installées pour se mettre à jour.
 name: Build
 
 on:
   push:
     branches: ['**']
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  # Une publication sur main n'est jamais interrompue : les lancements suivants attendent.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -80,7 +81,7 @@ jobs:
             targets: --win nsis
           - name: macOS
             os: macos-latest
-            targets: --mac dmg --x64 --arm64
+            targets: --mac dmg zip --x64 --arm64
     steps:
       - uses: actions/checkout@v4
 
@@ -91,6 +92,12 @@ jobs:
 
       - name: Installation des dépendances
         run: npm ci
+
+      - name: Numéro de version
+        shell: bash
+        run: |
+          base=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
+          npm version "$base.${{ github.run_number }}" --no-git-tag-version
 
       - name: Compilation
         run: npm run build
@@ -110,12 +117,15 @@ jobs:
             dist/*.deb
             dist/*.exe
             dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+            dist/latest*.yml
           if-no-files-found: error
           retention-days: 30
 
   release:
     name: Publication de la version
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: package
     runs-on: ubuntu-latest
     permissions:
@@ -132,7 +142,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" installeurs/* \
+          version=$(sed -n 's/^version: //p' installeurs/latest-linux.yml)
+          # Brouillon d'abord : la version n'est visible des applications qu'une fois tous les fichiers envoyés.
+          gh release create "v$version" installeurs/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "PedTanca $GITHUB_REF_NAME" \
-            --generate-notes
+            --target "$GITHUB_SHA" \
+            --title "PedTanca $version" \
+            --generate-notes \
+            --draft
+          gh release edit "v$version" --repo "$GITHUB_REPOSITORY" --draft=false --latest

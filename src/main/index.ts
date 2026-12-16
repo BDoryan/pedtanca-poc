@@ -17,6 +17,7 @@ import { t } from '../shared/i18n'
 import { contestActionSchema } from '../shared/schema'
 import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
 import { ContestStore } from './store'
+import { Updater } from './updater'
 
 // Dossier de données remplaçable pour les tests de bout en bout.
 if (process.env.PM_USER_DATA) app.setPath('userData', process.env.PM_USER_DATA)
@@ -24,6 +25,7 @@ if (process.env.PM_USER_DATA) app.setPath('userData', process.env.PM_USER_DATA)
 const store = new ContestStore(join(app.getPath('userData'), 'contests'))
 let loadErrors: { fileName: string }[] = []
 let mainWindow: BrowserWindow | null = null
+const updater = new Updater((status) => broadcast(IPC.updateChanged, status))
 const publicWindows = new Map<string, BrowserWindow>()
 
 const contestId = z.string().regex(/^[a-zA-Z0-9-]{1,64}$/)
@@ -193,8 +195,6 @@ function registerIpc(): void {
     })
   )
 
-
-
   handle(IPC.openPublicWindow, (_event, id, kind) => {
     openPublicWindow(contestId.parse(id), publicKind.parse(kind))
   })
@@ -227,7 +227,9 @@ function registerIpc(): void {
     })
   )
 
-
+  handle(IPC.updateStatus, () => updater.status)
+  handle(IPC.checkForUpdates, () => updater.check(true))
+  handle(IPC.installUpdate, () => updater.install())
 }
 
 function safeFileName(name: string): string {
@@ -262,6 +264,7 @@ if (!app.requestSingleInstanceLock()) {
     loadErrors = await store.load()
     registerIpc()
     createMainWindow()
+    updater.start()
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
     })

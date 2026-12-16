@@ -12,6 +12,19 @@ export interface LoadError {
   fileName: string
 }
 
+/** Où en est la mise à jour automatique de l'application. */
+export type UpdateState =
+  | { state: 'disabled' } // hors application installée (développement, tests)
+  | { state: 'idle' }
+  | { state: 'checking' }
+  | { state: 'up-to-date' }
+  | { state: 'available'; version: string } // macOS : à télécharger depuis la page de la version
+  | { state: 'downloading'; version: string; percent: number }
+  | { state: 'ready'; version: string } // installée à la fermeture ou au redémarrage
+  | { state: 'error' }
+
+export type UpdateStatus = UpdateState & { current: string }
+
 /** API exposée au rendu par le preload (`window.pm`). */
 export interface PetanqueApi {
   listContests(): Promise<{ contests: ContestFile[]; loadErrors: LoadError[] }>
@@ -26,6 +39,10 @@ export interface PetanqueApi {
   printToPdf(defaultName: string): Promise<Result<string | null>>
   onContestChanged(listener: (contest: ContestFile) => void): () => void
   onContestDeleted(listener: (contestId: string) => void): () => void
+  getUpdateStatus(): Promise<UpdateStatus>
+  checkForUpdates(): Promise<void>
+  installUpdate(): Promise<void>
+  onUpdateChanged(listener: (status: UpdateStatus) => void): () => void
 }
 
 export const IPC = {
@@ -40,5 +57,9 @@ export const IPC = {
   print: 'print:run',
   printToPdf: 'print:pdf',
   contestChanged: 'contest:changed',
-  contestDeleted: 'contest:deleted'
+  contestDeleted: 'contest:deleted',
+  updateStatus: 'update:status',
+  checkForUpdates: 'update:check',
+  installUpdate: 'update:install',
+  updateChanged: 'update:changed'
 } as const
