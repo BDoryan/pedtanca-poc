@@ -113,10 +113,15 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(board.locator('.round-row')).toHaveCount(1)
     await expect(board.locator('.party-card')).toHaveCount(2)
     await expect(board.locator('.bye-card')).toHaveCount(1)
-    await page.getByText('Afficher les joueurs').click()
-    // La barre d'outils tient sur une seule ligne.
+    // Joueurs affichés par défaut ; l'interrupteur et le zoom sont dans la barre du bas du tableau, plus en haut.
+    await expect(board.getByRole('switch', { name: 'Afficher les joueurs' })).toBeChecked()
+    await expect(board.locator('.party-team-players').first()).toBeVisible()
+    await expect(page.locator('.navbar').getByRole('switch')).toHaveCount(0)
+    await expect(page.locator('.navbar .zoom-group')).toHaveCount(0)
+    await expect(board.locator('.board-toolbar .zoom-label')).toHaveText('100%')
+    // Les deux barres tiennent sur une seule ligne.
     expect(await page.locator('.navbar').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
-    expect((await page.locator('.navbar .form-switch').boundingBox())!.height).toBeLessThan(36)
+    expect((await board.locator('.board-toolbar').boundingBox())!.height).toBeLessThan(70)
     // Le titre du tour est un en-tête placé au-dessus de ses parties.
     const header = (await board.locator('.round-header').first().boundingBox())!
     const firstCard = (await board.locator('.party-card').first().boundingBox())!
@@ -125,7 +130,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
 
     // Résultat d'une partie : 13 à 7.
     await board.locator('.party-card').first().getByRole('button').first().click()
-    await expect(page.getByRole('dialog')).toContainText('Merci de définir le score du perdant')
+    const scoreDialog = page.getByRole('dialog', { name: 'Résultat de la partie' })
+    await expect(scoreDialog.locator('.score-side.winner')).toBeVisible()
+    await expect(scoreDialog.locator('.score-side.loser .score-side-points')).toHaveText('?')
+    // Le score survolé s'affiche en face de l'équipe perdante.
+    await scoreDialog.getByRole('button', { name: '9', exact: true }).hover()
+    await expect(scoreDialog.locator('.score-side.loser .score-side-points')).toHaveText('9')
     // Les 13 scores (0 à 12) tiennent sur une seule ligne.
     const scoreTops = await page
       .locator('.score-button')
@@ -180,7 +190,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect.poll(() => viewport.evaluate((element) => element.scrollLeft + element.scrollTop)).toBe(0)
 
     // Page des équipes pendant le concours : parties en cours, puis la partie d'une équipe choisie.
-    await page.getByRole('button', { name: 'Retour aux équipes' }).click()
+    const viewSwitch = page.getByRole('group', { name: 'Affichage' })
+    await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await viewSwitch.getByRole('button', { name: 'Équipes', exact: true }).click()
+    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveCSS('background-color', 'rgb(124, 43, 37)')
+    await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     const mainPanel = page.locator('.main-panel')
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
     // Les deux équipes d'une partie sont sur la même ligne.
@@ -228,7 +243,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.getByRole('button', { name: 'Terminer le concours' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
     await expect(page.locator('.contest-pane .subtitle')).toHaveText('Concours terminé !')
-    await page.getByRole('button', { name: 'Afficher le tableau' }).click()
+    await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
     await expect(page.locator('.board .round-row')).toHaveCount(1)
     await expect(page.locator('.ranking-table tbody tr')).toHaveCount(5)
     await shot(page, '10-classement-final')

@@ -36,6 +36,10 @@ interface DialogFrameProps {
   buttons: DialogButton[]
   onButton: (index: number) => void
   onDismiss: () => void
+  /** Icône d'en-tête à la place de celle du type. */
+  icon?: IconDefinition
+  /** Dialogue élargi. */
+  wide?: boolean
 }
 
 const BUTTON_CLASSES: Record<ButtonStyle, string> = {
@@ -55,7 +59,7 @@ const ICONS: Record<DialogType, ReactNode> = {
   primary: <Icon icon={faCircleInfo} />
 }
 
-export function DialogFrame({ type, title, messages = [], children, buttons, onButton, onDismiss }: DialogFrameProps) {
+export function DialogFrame({ type, title, messages = [], children, buttons, onButton, onDismiss, icon, wide = false }: DialogFrameProps) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -79,7 +83,7 @@ export function DialogFrame({ type, title, messages = [], children, buttons, onB
     >
       <div
         ref={ref}
-        className={`dialog ${type}${scores.length > 0 ? ' wide' : ''}`}
+        className={`dialog ${type}${wide || scores.length > 0 ? ' wide' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -93,7 +97,7 @@ export function DialogFrame({ type, title, messages = [], children, buttons, onB
       >
         <div className="dialog-header">
           <span className="dialog-icon" aria-hidden="true">
-            {ICONS[type]}
+            {icon ? <Icon icon={icon} /> : ICONS[type]}
           </span>
           <h2 className="dialog-title">{title}</h2>
         </div>

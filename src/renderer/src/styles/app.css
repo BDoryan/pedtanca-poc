@@ -839,6 +839,40 @@ h3 {
   box-shadow: var(--shadow-sm);
   z-index: 5;
 }
+/* Choix de la vue : Équipes | Tableau, la vue affichée en bordeaux. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--tertiary-bg);
+}
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--secondary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.segmented button:hover:not([aria-pressed='true']) {
+  background: rgba(0, 0, 0, 0.06);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
 .navbar .divider {
   width: 1px;
   height: 34px;
@@ -1347,7 +1381,8 @@ button.party-team:hover {
 .final-ranking h2 {
   margin-bottom: 16px;
 }
-.board-hint {
+/* Barre du bas du tableau : joueurs, zoom, recentrer, aide au déplacement. */
+.board-toolbar {
   position: absolute;
   left: 20px;
   bottom: 20px;
@@ -1355,11 +1390,25 @@ button.party-team:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 6px 6px 16px;
+  padding: 6px 10px 6px 16px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+.board-toolbar .divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-color);
+}
+.board-toolbar .zoom-group {
+  border: none;
+}
+.board-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   color: var(--secondary-color);
 }
@@ -1474,14 +1523,103 @@ button.party-team:hover {
 .dialog .dialog-body .form-control {
   margin-top: 6px;
 }
-/* La saisie du score s'élargit pour que les 13 scores tiennent sur une seule ligne. */
+/* Saisie du score : les deux équipes face à face, puis les 13 scores sur une seule ligne. */
+.score-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 14px;
+}
+.score-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--tertiary-bg);
+}
+.score-side.winner {
+  background: var(--success-subtle);
+  border-color: var(--success-border-subtle);
+}
+.score-side-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary-color);
+}
+.score-side.winner .score-side-label {
+  color: var(--success-emphasis);
+}
+.score-side.winner .score-side-label svg {
+  color: var(--warning);
+}
+.score-side-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.score-side-body {
+  flex: 1;
+  min-width: 0;
+}
+.score-side-name {
+  font-size: 19px;
+  font-weight: 700;
+}
+.score-side-players {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--secondary-color);
+}
+.score-side-points {
+  min-width: 56px;
+  text-align: right;
+  font-family: var(--font-title);
+  font-size: 42px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+.score-side.winner .score-side-points {
+  color: var(--success-emphasis);
+}
+.score-side-points.pending {
+  color: #c4c8cc;
+}
+.score-versus {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary-color);
+}
+.score-question {
+  margin: 14px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+.score-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--secondary-color);
+}
 .dialog.wide {
   width: min(920px, 100%);
 }
 .score-grid {
   display: grid;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 4px;
 }
 .score-button {
   min-width: 0;

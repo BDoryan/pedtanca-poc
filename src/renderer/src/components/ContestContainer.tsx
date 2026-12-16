@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import {
   faHandshake,
-  faMagnifyingGlassMinus,
-  faMagnifyingGlassPlus,
   faPlay,
   faPrint,
   faRotateLeft,
@@ -16,7 +14,6 @@ import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
 import { ContestBoard } from './ContestBoard'
 import { TeamsManagerPage } from './TeamsManagerPage'
 import { Icon } from './ui'
@@ -33,7 +30,8 @@ interface ContestContainerProps {
 export function ContestContainer({ file, state }: ContestContainerProps) {
   const dialogs = useDialogs()
   const [panel, setPanel] = useState<'teams' | 'board'>(isEditable(state.status) ? 'teams' : 'board')
-  const [showPlayers, setShowPlayers] = useState(false)
+  // Les noms des joueurs sont affichés par défaut.
+  const [showPlayers, setShowPlayers] = useState(true)
   const [zoom, setZoom] = useState(1)
 
   const start = async () => {
@@ -94,21 +92,27 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
   return (
     <div className="contest-container">
       <nav className="navbar" aria-label={state.name}>
-        <label className="form-switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={showPlayers}
-            onChange={(event) => setShowPlayers(event.target.checked)}
-          />
-          {t('show_username_players')}
-        </label>
-
         {started ? (
-          <button type="button" className="btn" onClick={() => setPanel(panel === 'board' ? 'teams' : 'board')}>
-            <Icon icon={panel === 'board' ? faUsers : faTableCellsLarge} />
-            {panel === 'board' ? t('hide_the_contest_table') : t('display_the_contest_table')}
-          </button>
+          <div className="segmented" role="group" aria-label={t('view_switch')}>
+            <button
+              type="button"
+              aria-pressed={panel === 'teams'}
+              title={t('view_teams_title')}
+              onClick={() => setPanel('teams')}
+            >
+              <Icon icon={faUsers} />
+              {t('view_teams')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={panel === 'board'}
+              title={t('view_board_title')}
+              onClick={() => setPanel('board')}
+            >
+              <Icon icon={faTableCellsLarge} />
+              {t('view_board')}
+            </button>
+          </div>
         ) : (
           <button type="button" className="btn" disabled={state.status === 'WAITING'} onClick={() => void start()}>
             <Icon icon={faPlay} />
@@ -117,30 +121,6 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
         )}
 
         <span className="divider" aria-hidden="true" />
-
-        <div className="zoom-group" role="group" aria-label={t('navbar_zoom')}>
-          <button
-            type="button"
-            className="tool"
-            title={t('zoom_in')}
-            aria-label={t('zoom_in')}
-            disabled={zoom >= ZOOM_MAX}
-            onClick={() => setZoom((value) => clampZoom(value + ZOOM_STEP))}
-          >
-            <Icon icon={faMagnifyingGlassPlus} size={19} />
-          </button>
-          <span className="zoom-label">{Math.round(zoom * 100)}%</span>
-          <button
-            type="button"
-            className="tool"
-            title={t('zoom_out')}
-            aria-label={t('zoom_out')}
-            disabled={zoom <= ZOOM_MIN}
-            onClick={() => setZoom((value) => clampZoom(value - ZOOM_STEP))}
-          >
-            <Icon icon={faMagnifyingGlassMinus} size={19} />
-          </button>
-        </div>
 
         <span className="divider" aria-hidden="true" />
 
@@ -177,7 +157,13 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
 
       <div className="contest-body">
         {started && panel === 'board' ? (
-          <ContestBoard state={state} showPlayers={showPlayers} zoom={zoom} setZoom={setZoom} />
+          <ContestBoard
+            state={state}
+            showPlayers={showPlayers}
+            setShowPlayers={setShowPlayers}
+            zoom={zoom}
+            setZoom={setZoom}
+          />
         ) : (
           <TeamsManagerPage state={state} />
         )}

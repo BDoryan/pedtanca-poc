@@ -1,10 +1,94 @@
+import { useState } from 'react'
 import { newSeed, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
-import { faHandPointer, faTrophy } from '@fortawesome/free-solid-svg-icons'
+import { faHandPointer, faRotateLeft, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
 import { playersOf, sideOf } from '../lib/format'
 import { Icon, Num } from './ui'
+
+interface ScoreDialogProps {
+  state: ContestState
+  party: Party
+  winner: number
+  close: () => void
+  onScore: (loserScore: number) => void
+}
+
+/** Une équipe dans la saisie du score : gagnante (13) ou perdante (score en cours de choix). */
+function ScoreSide({ state, teamId, winner, points }: { state: ContestState; teamId: number; winner: boolean; points: number | null }) {
+  return (
+    <div className={`score-side ${winner ? 'winner' : 'loser'}`}>
+      <span className="score-side-label">
+        {winner && <Icon icon={faTrophy} />}
+        {t(winner ? 'score_winner' : 'score_loser')}
+      </span>
+      <div className="score-side-team">
+        <Num value={teamId} size={44} />
+        <div className="score-side-body">
+          <div className="score-side-name">{t('team', { id: teamId })}</div>
+          <div className="score-side-players">{playersOf(state, teamId)}</div>
+        </div>
+        <span className={`score-side-points${points === null ? ' pending' : ''}`}>{points ?? '?'}</span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Saisie du résultat : les deux équipes face à face, la gagnante avec ses 13 points,
+ * puis un clic sur le score de la perdante. Le score survolé s'affiche aussitôt en face.
+ */
+function ScoreDialog({ state, party, winner, close, onScore }: ScoreDialogProps) {
+  const [preview, setPreview] = useState<number | null>(null)
+  const loser = party.teamA === winner ? party.teamB : party.teamA
+  const scores = Array.from({ length: WINNER_POINTS }, (_, score) => score)
+  return (
+    <DialogFrame
+      type="primary"
+      icon={faTrophy}
+      title={t('score_dialog_title')}
+      buttons={[{ label: t('cancel'), style: 'flat' }]}
+      onButton={close}
+      onDismiss={close}
+      wide
+    >
+      <div className="score-summary">
+        <ScoreSide state={state} teamId={winner} winner points={WINNER_POINTS} />
+        <span className="score-versus">{t('versus')}</span>
+        <ScoreSide state={state} teamId={loser} winner={false} points={preview} />
+      </div>
+      <p className="score-question">{t('score_question', { id: loser })}</p>
+      <div
+        className="score-grid"
+        style={{ gridTemplateColumns: `repeat(${scores.length}, minmax(0, 1fr))` }}
+        onMouseLeave={() => setPreview(null)}
+      >
+        {scores.map((score) => (
+          <button
+            key={score}
+            type="button"
+            className="score-button"
+            onMouseEnter={() => setPreview(score)}
+            onFocus={(event) => {
+              if (event.currentTarget.matches(':focus-visible')) setPreview(score)
+            }}
+            onClick={() => {
+              close()
+              onScore(score)
+            }}
+          >
+            {score}
+          </button>
+        ))}
+      </div>
+      <p className="score-note">
+        <Icon icon={faRotateLeft} />
+        {t('score_undo_note')}
+      </p>
+    </DialogFrame>
+  )
+}
 
 interface PartyCardProps {
   state: ContestState
@@ -25,28 +109,18 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   const playable = state.status === 'START' && party.winner === null
 
   const chooseWinner = (winner: number) => {
-    const scores = Array.from({ length: WINNER_POINTS }, (_, score) => score)
     dialogs.open((close) => (
-      <DialogFrame
-        type="primary"
-        title={t('are_you_sure_to_win_title')}
-        messages={[
-          t('are_you_sure_to_win_message', { team_id: winner, team_players: playersOf(state, winner) }),
-          t('please_set_loser_score')
-        ]}
-        buttons={[
-          ...scores.map((score) => ({ label: String(score), style: 'score' as const })),
-          { label: t('cancel'), style: 'flat' as const }
-        ]}
-        onDismiss={close}
-        onButton={async (index) => {
-          close()
-          if (index >= scores.length) return
+      <ScoreDialog
+        state={state}
+        party={party}
+        winner={winner}
+        close={close}
+        onScore={async (loserScore) => {
           const result = await window.pm.dispatch(state.id, {
             type: 'setResult',
             partyId: party.id,
             winner,
-            loserScore: index,
+            loserScore,
             seed: newSeed()
           })
           const file = dialogs.check(result)

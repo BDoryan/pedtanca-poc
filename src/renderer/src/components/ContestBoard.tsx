@@ -1,8 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { faCrosshairs, faUpDownLeftRight } from '@fortawesome/free-solid-svg-icons'
+import {
+  faCrosshairs,
+  faMagnifyingGlassMinus,
+  faMagnifyingGlassPlus,
+  faUpDownLeftRight
+} from '@fortawesome/free-solid-svg-icons'
 import type { ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
-import { clampZoom } from '../lib/zoom'
+import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
 import { Icon, Num } from './ui'
 import { PartyCard } from './PartyCard'
 import { RankingTable } from './RankingTable'
@@ -130,6 +135,7 @@ function PanZoomViewport({ zoom, setZoom, children }: PanZoomProps) {
 interface ContestBoardProps {
   state: ContestState
   showPlayers: boolean
+  setShowPlayers: (show: boolean) => void
   zoom: number
   setZoom: (zoom: number) => void
 }
@@ -138,7 +144,7 @@ interface ContestBoardProps {
  * Tableau du concours (ContestFraming) : un tour par ligne, toutes ses parties côte à côte,
  * et le classement final en dessous une fois le concours terminé.
  */
-export function ContestBoard({ state, showPlayers, zoom, setZoom }: ContestBoardProps) {
+export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom }: ContestBoardProps) {
   const viewport = useRef<HTMLDivElement>(null)
 
   const recenter = () => {
@@ -193,13 +199,53 @@ export function ContestBoard({ state, showPlayers, zoom, setZoom }: ContestBoard
           )}
         </div>
       </PanZoomViewport>
-      <div className="board-hint">
-        <Icon icon={faUpDownLeftRight} />
-        <span>{t('board_hint')}</span>
-        <button type="button" className="btn outline-secondary sm" onClick={recenter}>
-          <Icon icon={faCrosshairs} />
+      <div className="board-toolbar" role="toolbar" aria-label={t('board_toolbar')}>
+        <label className="form-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={showPlayers}
+            onChange={(event) => setShowPlayers(event.target.checked)}
+          />
+          {t('show_username_players')}
+        </label>
+
+        <span className="divider" aria-hidden="true" />
+
+        <div className="zoom-group" role="group" aria-label={t('navbar_zoom')}>
+          <button
+            type="button"
+            className="tool"
+            title={t('zoom_out')}
+            aria-label={t('zoom_out')}
+            disabled={zoom <= ZOOM_MIN}
+            onClick={() => setZoom(clampZoom(zoom - ZOOM_STEP))}
+          >
+            <Icon icon={faMagnifyingGlassMinus} size={18} />
+          </button>
+          <span className="zoom-label">{Math.round(zoom * 100)}%</span>
+          <button
+            type="button"
+            className="tool"
+            title={t('zoom_in')}
+            aria-label={t('zoom_in')}
+            disabled={zoom >= ZOOM_MAX}
+            onClick={() => setZoom(clampZoom(zoom + ZOOM_STEP))}
+          >
+            <Icon icon={faMagnifyingGlassPlus} size={18} />
+          </button>
+        </div>
+        <button type="button" className="tool" onClick={recenter}>
+          <Icon icon={faCrosshairs} size={18} />
           {t('board_recenter')}
         </button>
+
+        <span className="divider" aria-hidden="true" />
+
+        <span className="board-hint">
+          <Icon icon={faUpDownLeftRight} />
+          {t('board_hint')}
+        </span>
       </div>
     </div>
   )
