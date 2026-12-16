@@ -9,18 +9,23 @@ import {
   type ReactNode
 } from 'react'
 import { faCircleCheck, faCircleInfo, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { t } from '@shared/i18n'
 import type { Result } from '@shared/api'
 import { Icon } from '../components/ui'
 
 /** Couleur du dialogue, comme dans l'ancienne version (dialog-danger, dialog-success…). */
 export type DialogType = 'danger' | 'success' | 'warning' | 'primary'
-/** Style d'un bouton : rouge, vert, or, bordeaux, neutre, ou case de score. */
-export type ButtonStyle = 'error' | 'success' | 'warning' | 'info' | 'score' | 'flat'
+/** Style d'un bouton : rouge, vert, or, bordeaux, neutre, case de score, ou grande tuile de choix. */
+export type ButtonStyle = 'error' | 'success' | 'warning' | 'info' | 'score' | 'choice' | 'flat'
 
 export interface DialogButton {
   label: string
   style?: ButtonStyle
+  /** Icône d'une tuile de choix. */
+  icon?: IconDefinition
+  /** Précision courte sous le libellé d'une tuile de choix. */
+  caption?: string
 }
 
 interface DialogFrameProps {
@@ -39,7 +44,8 @@ const BUTTON_CLASSES: Record<ButtonStyle, string> = {
   warning: 'btn warning',
   info: 'btn',
   flat: 'btn outline-secondary',
-  score: 'score-button'
+  score: 'score-button',
+  choice: 'choice-tile'
 }
 
 const ICONS: Record<DialogType, ReactNode> = {
@@ -54,14 +60,15 @@ export function DialogFrame({ type, title, messages = [], children, buttons, onB
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
-    const first = ref.current?.querySelector<HTMLElement>('input, .score-button, .dialog-actions button')
+    const first = ref.current?.querySelector<HTMLElement>('input, .score-button, .choice-tile, .dialog-actions button')
     ;(first ?? ref.current)?.focus()
     return () => previous?.focus?.()
   }, [])
 
   const indexed = buttons.map((button, index) => ({ button, index }))
   const scores = indexed.filter(({ button }) => button.style === 'score')
-  const actions = indexed.filter(({ button }) => button.style !== 'score')
+  const choices = indexed.filter(({ button }) => button.style === 'choice')
+  const actions = indexed.filter(({ button }) => button.style !== 'score' && button.style !== 'choice')
 
   return (
     <div
@@ -72,7 +79,7 @@ export function DialogFrame({ type, title, messages = [], children, buttons, onB
     >
       <div
         ref={ref}
-        className={`dialog ${type}`}
+        className={`dialog ${type}${scores.length > 0 ? ' wide' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -96,10 +103,25 @@ export function DialogFrame({ type, title, messages = [], children, buttons, onB
           ))}
           {children}
           {scores.length > 0 && (
-            <div className="score-grid">
+            <div className="score-grid" style={{ gridTemplateColumns: `repeat(${scores.length}, minmax(0, 1fr))` }}>
               {scores.map(({ button, index }) => (
                 <button key={index} type="button" className="score-button" onClick={() => onButton(index)}>
                   {button.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {choices.length > 0 && (
+            <div className="choice-tiles" style={{ gridTemplateColumns: `repeat(${choices.length}, minmax(0, 1fr))` }}>
+              {choices.map(({ button, index }) => (
+                <button key={index} type="button" className="choice-tile" onClick={() => onButton(index)}>
+                  {button.icon && (
+                    <span className="choice-tile-icon">
+                      <Icon icon={button.icon} />
+                    </span>
+                  )}
+                  <span className="choice-tile-label">{button.label}</span>
+                  {button.caption && <span className="choice-tile-caption">{button.caption}</span>}
                 </button>
               ))}
             </div>

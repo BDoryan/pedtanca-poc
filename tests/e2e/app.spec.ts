@@ -126,6 +126,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Résultat d'une partie : 13 à 7.
     await board.locator('.party-card').first().getByRole('button').first().click()
     await expect(page.getByRole('dialog')).toContainText('Merci de définir le score du perdant')
+    // Les 13 scores (0 à 12) tiennent sur une seule ligne.
+    const scoreTops = await page
+      .locator('.score-button')
+      .evaluateAll((buttons) => buttons.map((button) => Math.round(button.getBoundingClientRect().top)))
+    expect(scoreTops).toHaveLength(13)
+    expect(new Set(scoreTops).size).toBe(1)
     await shot(page, '06-saisie-score')
     await page.getByRole('dialog').getByRole('button', { name: '7', exact: true }).click()
     await expect(board.locator('.party-card').first().locator('.party-team.winner')).toHaveCount(1)
@@ -201,7 +207,9 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
       app.waitForEvent('window'),
       (async () => {
         await page.getByRole('button', { name: 'Imprimer' }).click()
-        await page.getByRole('dialog').getByRole('button', { name: 'Classement par équipes' }).click()
+        await expect(page.getByRole('dialog').locator('.choice-tile')).toHaveCount(3)
+        await shot(page, '09a-choix-impression')
+        await page.getByRole('dialog').getByRole('button', { name: 'Équipes Classement' }).click()
       })()
     ])
     await fitWindows(app)

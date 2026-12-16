@@ -88,9 +88,8 @@
   "framing_rules_four_teams_minumum": "Vous devez avoir au minimum quatre équipes pour lancer le concours !",
   "framing_no_limit_impair_composition": "Vous n'avez pas un nombre d'équipes pair : à chaque tour, une équipe sera tirée au sort et déclarée gagnante (13 à 6).",
   "show_username_players": "Afficher les joueurs",
-  "print_dialog_title": "Service d'impression",
-  "print_dialog_message": "Vous êtes sur le point d'imprimer des informations, que voulez-vous imprimer ?",
-  "print_ranking_cancel": "Annuler la demande d'impression",
+  "print_dialog_title": "Imprimer",
+  "print_dialog_message": "Que voulez-vous imprimer ?",
   "print_ranking_per_players": "Classement par joueurs",
   "print_ranking_per_teams": "Classement par équipes",
   "print_confrontation": "Les rencontres",
@@ -181,5 +180,10 @@
   "show_all_parties": "Toutes les parties",
   "team_no_party": "Cette équipe n'a pas de partie en cours.",
   "finish_title": "Fin du concours",
-  "finish_hint": "Arrête le concours et affiche le classement final. Un tour pas encore commencé est retiré."
+  "finish_hint": "Arrête le concours et affiche le classement final. Un tour pas encore commencé est retiré.",
+  "print_choice_confrontations": "Rencontres",
+  "print_choice_confrontations_caption": "Parties en cours",
+  "print_choice_teams": "Équipes",
+  "print_choice_players": "Joueurs",
+  "print_choice_ranking_caption": "Classement"
 }

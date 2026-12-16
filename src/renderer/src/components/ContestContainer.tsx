@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  faHandshake,
   faMagnifyingGlassMinus,
   faMagnifyingGlassPlus,
   faPlay,
@@ -7,6 +8,7 @@ import {
   faRotateLeft,
   faRotateRight,
   faTableCellsLarge,
+  faUser,
   faUsers
 } from '@fortawesome/free-solid-svg-icons'
 import { canRedo, canUndo, checkStart, isEditable, newSeed, type ContestFile, type ContestState } from '@engine/index'
@@ -71,16 +73,16 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
   }
 
   const print = async () => {
-    const kinds: PrintKind[] = ['ranking-players', 'confrontations', 'ranking-teams']
+    const kinds: PrintKind[] = ['confrontations', 'ranking-teams', 'ranking-players']
     const choice = await dialogs.message(
       'primary',
       t('print_dialog_title'),
       [t('print_dialog_message')],
       [
-        { label: t('print_ranking_per_players'), style: 'info' },
-        { label: t('print_confrontation'), style: 'info' },
-        { label: t('print_ranking_per_teams'), style: 'info' },
-        { label: t('print_ranking_cancel'), style: 'flat' }
+        { label: t('print_choice_confrontations'), caption: t('print_choice_confrontations_caption'), icon: faHandshake, style: 'choice' },
+        { label: t('print_choice_teams'), caption: t('print_choice_ranking_caption'), icon: faUsers, style: 'choice' },
+        { label: t('print_choice_players'), caption: t('print_choice_ranking_caption'), icon: faUser, style: 'choice' },
+        { label: t('cancel'), style: 'flat' }
       ]
     )
     const kind = kinds[choice]

@@ -468,7 +468,7 @@ h3 {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   margin-top: -8px;
   padding: 0 12px 20px;
   overflow-x: hidden;
@@ -484,15 +484,20 @@ h3 {
   position: relative;
   flex: 0 0 auto;
   padding: 10px 46px 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 .contest-pane:hover {
   background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 .contest-pane.active {
   background: var(--primary);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 .contest-pane .title {
   font-size: 17px;
@@ -1456,14 +1461,19 @@ button.party-team:hover {
 .dialog .dialog-body .form-control {
   margin-top: 6px;
 }
+/* La saisie du score s'élargit pour que les 13 scores tiennent sur une seule ligne. */
+.dialog.wide {
+  width: min(920px, 100%);
+}
 .score-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  gap: 6px;
   margin-top: 12px;
 }
 .score-button {
-  min-height: 56px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0;
   border-radius: var(--radius);
   border: 1px solid var(--primary);
   background: #fff;
@@ -1476,6 +1486,56 @@ button.party-team:hover {
 .score-button:hover {
   background: var(--primary);
   color: #fff;
+}
+.choice-tiles {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.choice-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 20px 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--body-color);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.choice-tile:hover {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.choice-tile-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.choice-tile:hover .choice-tile-icon {
+  background: var(--primary);
+  color: #fff;
+}
+.choice-tile-label {
+  font-size: 18px;
+  font-weight: 700;
+}
+.choice-tile-caption {
+  font-size: 15px;
+  color: var(--secondary-color);
 }
 .dialog-actions {
   display: flex;
