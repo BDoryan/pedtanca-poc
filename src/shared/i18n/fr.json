@@ -148,7 +148,7 @@
   "bye_label": "Exemptée",
   "bye_result": "Gagne 13 à 6",
   "round_progress": "%done% / %total% partie(s) jouée(s)",
-  "board_hint": "Glissez pour vous déplacer · Ctrl + molette pour zoomer",
+  "board_hint": "Glissez pour vous déplacer",
   "board_recenter": "Recentrer",
   "board_label": "Tableau des rencontres : utilisez les flèches ou cliquez-glissez pour vous déplacer",
   "final_ranking": "Classement final",
@@ -206,5 +206,6 @@
   "welcome_how_title": "Comment ça marche ?",
   "welcome_how_1": "Créez le concours et choisissez la formation : tête-à-tête, doublette ou triplette.",
   "welcome_how_2": "Inscrivez les équipes. Pour essayer, une simulation les inscrit pour vous.",
-  "welcome_how_3": "Lancez le concours, puis cliquez sur l'équipe gagnante de chaque partie."
+  "welcome_how_3": "Lancez le concours, puis cliquez sur l'équipe gagnante de chaque partie.",
+  "zoom_hint": "Ctrl + molette pour zoomer"
 }

@@ -1531,15 +1531,6 @@ button.party-team:hover {
   letter-spacing: 0.08em;
   color: var(--secondary-color);
 }
-.party-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 2px;
-  font-size: 14px;
-  color: var(--secondary-color);
-}
 .bye-card {
   flex: 0 0 auto;
   width: 280px;
@@ -1591,6 +1582,7 @@ button.party-team:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  margin-right: 6px;
   font-size: 15px;
   color: var(--secondary-color);
 }

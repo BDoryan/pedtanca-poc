@@ -120,6 +120,8 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.locator('.navbar').getByRole('switch')).toHaveCount(0)
     await expect(page.locator('.navbar .zoom-group')).toHaveCount(0)
     await expect(board.locator('.board-toolbar .zoom-label')).toHaveText('100%')
+    await expect(board.locator('.board-toolbar')).toContainText("Cliquez sur l'équipe gagnante")
+    await expect(board.locator('.party-card')).not.toContainText(["Cliquez sur l'équipe gagnante"])
     // Les deux barres tiennent sur une seule ligne.
     expect(await page.locator('.navbar').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     expect((await board.locator('.board-toolbar').boundingBox())!.height).toBeLessThan(70)

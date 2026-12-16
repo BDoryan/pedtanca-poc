@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { newSeed, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
-import { faHandPointer, faRotateLeft, faTrophy } from '@fortawesome/free-solid-svg-icons'
+import { faRotateLeft, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
@@ -187,12 +187,6 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
       {row(party.teamA, party.pointsA)}
       <span className="party-versus">{t('versus')}</span>
       {row(party.teamB, party.pointsB)}
-      {playable && (
-        <footer className="party-hint">
-          <Icon icon={faHandPointer} />
-          {t('click_winner_hint')}
-        </footer>
-      )}
     </article>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   faCrosshairs,
+  faHandPointer,
   faMagnifyingGlassMinus,
   faMagnifyingGlassPlus,
   faUpDownLeftRight
@@ -212,7 +213,7 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
 
         <span className="divider" aria-hidden="true" />
 
-        <div className="zoom-group" role="group" aria-label={t('navbar_zoom')}>
+        <div className="zoom-group" role="group" aria-label={t('navbar_zoom')} title={t('zoom_hint')}>
           <button
             type="button"
             className="tool"
@@ -242,6 +243,12 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
 
         <span className="divider" aria-hidden="true" />
 
+        {state.status === 'START' && (
+          <span className="board-hint">
+            <Icon icon={faHandPointer} />
+            {t('click_winner_hint')}
+          </span>
+        )}
         <span className="board-hint">
           <Icon icon={faUpDownLeftRight} />
           {t('board_hint')}

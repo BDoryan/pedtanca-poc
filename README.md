@@ -51,6 +51,23 @@ sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
 
 Le paquet `.deb` produit par `npm run dist` règle ces droits à l'installation.
 
+## Intégration et livraison continues
+
+Le fichier `.github/workflows/build.yml` lance GitHub Actions à chaque envoi (`git push`) et sur chaque pull request :
+
+1. **Vérifications** : types, tests unitaires, puis le parcours complet dans Electron.
+   Les captures d'écran du parcours sont jointes au lancement (« captures »).
+2. **Installeurs** : Linux (AppImage et `.deb`), Windows (`.exe`) et macOS (`.dmg`, Intel et Apple Silicon),
+   téléchargeables depuis la page du lancement, rubrique « Artifacts », pendant 30 jours.
+   Ils ne sont pas signés : Windows et macOS afficheront un avertissement à la première ouverture.
+3. **Publication** : pousser une étiquette `v…` crée une Release GitHub avec les installeurs.
+   Mettre d'abord la version de `package.json` au même numéro, qui figure dans le nom des fichiers :
+
+```bash
+npm version 2.0.1      # met à jour package.json, crée le commit et l'étiquette v2.0.1
+git push --follow-tags
+```
+
 ## Organisation du code
 
 | Dossier | Rôle |

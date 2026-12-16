@@ -1,0 +1,138 @@
+# Construit PedTanca à chaque envoi sur GitHub.
+# 1. Vérifications : types, tests unitaires, parcours complet dans Electron.
+# 2. Installeurs Linux (AppImage, deb), Windows (exe) et macOS (dmg), téléchargeables
+#    depuis la page du lancement, rubrique « Artifacts ».
+# 3. Sur une étiquette v… (ex. v2.0.1) : publication d'une Release GitHub avec les installeurs.
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Vérifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Vérification des types
+        run: npm run typecheck
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Compilation
+        run: npm run build
+
+      - name: Bibliothèques système pour Electron
+        run: npx playwright install-deps chromium
+
+      - name: Parcours complet dans Electron
+        run: npx playwright test
+        env:
+          PM_SCREENSHOTS: ${{ github.workspace }}/captures
+
+      - name: Captures d'écran et traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: |
+            captures/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  package:
+    name: Installeur ${{ matrix.name }}
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            targets: --linux AppImage deb
+          - name: Windows
+            os: windows-latest
+            targets: --win nsis
+          - name: macOS
+            os: macos-latest
+            targets: --mac dmg --x64 --arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Compilation
+        run: npm run build
+
+      - name: Fabrication de l'installeur
+        run: npx electron-builder ${{ matrix.targets }} --publish never
+        env:
+          # Pas de certificat de signature : installeurs non signés.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Envoi de l'installeur
+        uses: actions/upload-artifact@v4
+        with:
+          name: PedTanca-${{ matrix.name }}
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.exe
+            dist/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publication de la version
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Récupération des installeurs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: PedTanca-*
+          path: installeurs
+          merge-multiple: true
+
+      - name: Création de la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" installeurs/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "PedTanca $GITHUB_REF_NAME" \
+            --generate-notes
