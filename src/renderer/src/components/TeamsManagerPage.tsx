@@ -4,6 +4,7 @@ import {
   faDisplay,
   faFlagCheckered,
   faFlask,
+  faHandPointer,
   faListOl,
   faMagnifyingGlass,
   faUserPlus,
@@ -318,7 +319,13 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                     </button>
                   </div>
                   {selectedParty ? (
-                    <PartyCard state={state} party={selectedParty} number={partyNumber(selectedParty.id)} showPlayers large />
+                    <>
+                      <PartyCard state={state} party={selectedParty} number={partyNumber(selectedParty.id)} showPlayers inline />
+                      <p className="note">
+                        <Icon icon={faHandPointer} />
+                        {t('click_winner_hint')}
+                      </p>
+                    </>
                   ) : (
                     <p className="empty-state">{t('team_no_party')}</p>
                   )}
@@ -335,11 +342,17 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                     )}
                   </div>
                   {inProgress.length > 0 ? (
-                    <div className="party-grid">
-                      {inProgress.map((party) => (
-                        <PartyCard key={party.id} state={state} party={party} number={partyNumber(party.id)} showPlayers />
-                      ))}
-                    </div>
+                    <>
+                      <p className="note">
+                        <Icon icon={faHandPointer} />
+                        {t('click_winner_hint')}
+                      </p>
+                      <div className="party-list">
+                        {inProgress.map((party) => (
+                          <PartyCard key={party.id} state={state} party={party} number={partyNumber(party.id)} showPlayers inline />
+                        ))}
+                      </div>
+                    </>
                   ) : (
                     <p className="empty-state">{t('no_parties_in_progress')}</p>
                   )}

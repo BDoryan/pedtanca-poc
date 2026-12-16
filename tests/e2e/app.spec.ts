@@ -182,15 +182,22 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Page des équipes pendant le concours : parties en cours, puis la partie d'une équipe choisie.
     await page.getByRole('button', { name: 'Retour aux équipes' }).click()
     const mainPanel = page.locator('.main-panel')
-    await expect(mainPanel.locator('.party-card')).toHaveCount(2)
+    await expect(mainPanel.locator('.party-row')).toHaveCount(2)
+    // Les deux équipes d'une partie sont sur la même ligne.
+    const sides = await mainPanel
+      .locator('.party-row')
+      .first()
+      .locator('.party-team')
+      .evaluateAll((teams) => teams.map((team) => Math.round(team.getBoundingClientRect().top)))
+    expect(new Set(sides).size).toBe(1)
     await shot(page, '07c-equipes-en-cours')
-    const playing = await mainPanel.locator('.party-card').first().locator('.party-team-name').first().innerText()
+    const playing = await mainPanel.locator('.party-row').first().locator('.party-team-name').first().innerText()
     const playingId = playing.replace(/\D/g, '')
     await page.locator('.team-row').filter({ hasText: playing }).click()
     await expect(page.getByRole('heading', { name: `Partie de l'équipe n°${playingId}` })).toBeVisible()
-    await expect(mainPanel.locator('.party-card')).toHaveCount(1)
+    await expect(mainPanel.locator('.party-row')).toHaveCount(1)
     await page.getByRole('button', { name: 'Toutes les parties' }).click()
-    await expect(mainPanel.locator('.party-card')).toHaveCount(2)
+    await expect(mainPanel.locator('.party-row')).toHaveCount(2)
 
     // Écran public des parties lancées.
     const [publicWindow] = await Promise.all([
