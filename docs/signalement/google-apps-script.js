@@ -23,6 +23,47 @@ const QUESTIONS = {
 }
 /** Choix de la question « Votre message concerne » qui désigne une idée (tout le reste est un problème). */
 const CHOIX_IDEE = 'Une idée ou une suggestion'
+const CHOIX_PROBLEME = 'Un problème'
+
+/**
+ * À exécuter une fois après avoir créé les questions : remet les intitulés attendus, les questions
+ * obligatoires et l'aiguillage (« Un problème » → section « Le problème », « Une idée » → section
+ * « Votre idée », envoi du formulaire à la fin de la section « Le problème »).
+ */
+function configurerFormulaire() {
+  const formulaire = FormApp.getActiveForm()
+  const items = formulaire.getItems()
+  const section = (titre) => {
+    const trouve = items.find((item) => item.getType() === FormApp.ItemType.PAGE_BREAK && item.getTitle() === titre)
+    if (!trouve) throw new Error('Section introuvable : ' + titre)
+    return trouve.asPageBreakItem()
+  }
+  const probleme = section('Le problème')
+  const idee = section('Votre idée')
+
+  const choix = items.find(
+    (item) =>
+      item.getType() === FormApp.ItemType.MULTIPLE_CHOICE &&
+      item.asMultipleChoiceItem().getChoices().some((c) => c.getValue() === CHOIX_IDEE)
+  )
+  if (!choix) throw new Error('Question à choix « ' + CHOIX_PROBLEME + ' / ' + CHOIX_IDEE + ' » introuvable.')
+  const question = choix.asMultipleChoiceItem()
+  question
+    .setTitle(QUESTIONS.type)
+    .setRequired(true)
+    .setChoices([question.createChoice(CHOIX_PROBLEME, probleme), question.createChoice(CHOIX_IDEE, idee)])
+
+  // Après la section « Le problème », on envoie au lieu de passer à la section « Votre idée ».
+  idee.setGoToPage(FormApp.PageNavigationType.SUBMIT)
+
+  for (const item of items) {
+    const titre = item.getTitle().trim()
+    if (item.getType() === FormApp.ItemType.PARAGRAPH_TEXT) {
+      if (titre === QUESTIONS.quoi || titre === QUESTIONS.idee) item.asParagraphTextItem().setRequired(true)
+      if (titre.replace(/\s*\?$/, ' ?') === QUESTIONS.utilite) item.setTitle(QUESTIONS.utilite)
+    }
+  }
+}
 
 /** À exécuter une seule fois : chaque nouvelle réponse appellera creerIssue. */
 function installer() {
@@ -34,11 +75,18 @@ function installer() {
 }
 
 function creerIssue(evenement) {
+  // Réponses rangées par intitulé ; le type de message est reconnu à sa valeur, quel que soit l'intitulé.
   const reponses = {}
+  let type = ''
   for (const item of evenement.response.getItemResponses()) {
-    reponses[item.getItem().getTitle()] = String(item.getResponse() || '').trim()
+    const valeur = String(item.getResponse() || '').trim()
+    if (valeur === CHOIX_IDEE || valeur === CHOIX_PROBLEME) {
+      type = valeur
+      continue
+    }
+    reponses[item.getItem().getTitle().replace(/\s*\?$/, ' ?')] = valeur
   }
-  const idee = reponses[QUESTIONS.type] === CHOIX_IDEE
+  const idee = type === CHOIX_IDEE
   const principal = nettoyer(reponses[idee ? QUESTIONS.idee : QUESTIONS.quoi])
   if (!principal) return
 
