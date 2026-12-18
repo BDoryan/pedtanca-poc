@@ -1,6 +1,6 @@
 /**
- * Formulaire Google « Signaler un problème dans PedTanca » : sans compte, chaque réponse devient une issue
- * GitHub grâce au script de docs/signalement/google-apps-script.js.
+ * Formulaire Google « Un problème ? Une idée ? » : on le remplit sans compte, les réponses arrivent
+ * dans le formulaire (voir docs/signalement/README.md).
  */
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSc7lOq_-fQID9kS62XIkSnegugh0rUUv0bsEJkVR2HCy-5HYA/viewform'
 const FIELD_VERSION = 'entry.1500313409'
