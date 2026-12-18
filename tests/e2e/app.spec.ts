@@ -178,9 +178,16 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.getByRole('button', { name: "Rétablir l'action annulée" }).click()
     await expect(board.locator('.party-team.winner')).toHaveCount(1)
 
-    // Dernière partie du tour : le tour 2 est généré.
+    // Dernière partie du tour : rien n'est tiré d'avance, l'organisateur lance le tour suivant.
     await board.locator('.party-card').nth(1).getByRole('button').last().click()
     await page.getByRole('dialog').getByRole('button', { name: '12', exact: true }).click()
+    const nextRound = board.getByRole('region', { name: 'Tour numéro 1 terminé' })
+    await expect(nextRound).toBeVisible()
+    await expect(board.locator('.round-row')).toHaveCount(1)
+    await expect(board.locator('.board-toolbar')).not.toContainText("Cliquez sur l'équipe gagnante")
+    await shot(page, '06b-tour-termine')
+    await nextRound.getByRole('button', { name: 'Tirer le tour n°2' }).click()
+    await expect(nextRound).toHaveCount(0)
     await expect(board.locator('.round-row')).toHaveCount(2)
     await expect(board.locator('.round-row').nth(1).locator('.party-card')).toHaveCount(2)
     await shot(page, '07-tableau-tour2')
@@ -265,7 +272,16 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(printWindow, '09-apercu-impression')
     await printWindow.close()
 
-    // Fin du concours : le tour 2 non commencé est retiré, le classement s'affiche.
+    // Au milieu d'un tour commencé, le concours ne peut pas être terminé.
+    await mainPanel.locator('.party-row').first().getByRole('button').first().click()
+    await page.getByRole('dialog').getByRole('button', { name: '5', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Terminer le concours' })).toBeDisabled()
+    await expect(page.locator('.aside-action')).toContainText('Encore 1 partie(s) à jouer dans ce tour')
+    await shot(page, '09b-fin-bloquee')
+    await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
+    await expect(page.getByRole('button', { name: 'Terminer le concours' })).toBeEnabled()
+
+    // Fin du concours : le tour 2 tiré mais pas commencé est retiré, le classement s'affiche.
     await page.getByRole('button', { name: 'Terminer le concours' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
     await expect(page.locator('.contest-pane .subtitle')).toHaveText('Concours terminé !')

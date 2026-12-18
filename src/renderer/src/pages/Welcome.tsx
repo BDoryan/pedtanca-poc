@@ -1,6 +1,6 @@
 import { faChevronRight, faDisplay, faPlay, faPlus, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { LABELS, partiesInProgress, replay, teamRanking, type ContestFile, type ContestState } from '@engine/index'
+import { isRoundComplete, LABELS, partiesInProgress, replay, teamRanking, type ContestFile, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { Icon, StatusBadge } from '../components/ui'
 
@@ -21,6 +21,9 @@ function progressOf(state: ContestState): { text: string; icon?: IconDefinition 
       : { text: '' }
   }
   const round = state.rounds.at(-1)
+  if (state.status === 'START' && round && isRoundComplete(state)) {
+    return { text: t('welcome_progress_round_done', { turn: t('turn', { round: round.number }) }) }
+  }
   if (state.status === 'START' && round) {
     return {
       text: t('welcome_progress_round', { turn: t('turn', { round: round.number }), count: partiesInProgress(state).length })

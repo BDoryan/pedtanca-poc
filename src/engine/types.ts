@@ -44,15 +44,21 @@ export type ContestAction =
   | { type: 'simulate'; count: number; seed: number }
   | { type: 'start'; seed: number }
   | { type: 'setResult'; partyId: string; winner: number; loserScore: number; seed: number }
+  | { type: 'nextRound'; seed: number }
   | { type: 'finish' }
 
 export const CONTEST_FILE_FORMAT = 'petanquemanager/contest'
-export const CONTEST_FILE_VERSION = 1
+/**
+ * 1 : le tour suivant était tiré automatiquement dès la dernière partie saisie.
+ * 2 : l'organisateur lance lui-même le tirage de chaque tour (action « nextRound »).
+ */
+export const CONTEST_FILE_VERSION = 2
+export type ContestFileVersion = 1 | 2
 
 /** Ce qui est enregistré sur disque : la configuration et l'historique des actions. */
 export interface ContestFile {
   format: typeof CONTEST_FILE_FORMAT
-  version: typeof CONTEST_FILE_VERSION
+  version: ContestFileVersion
   id: string
   name: string
   createdAt: string
@@ -75,6 +81,8 @@ export interface ContestState {
   /** Ordre tiré au sort au démarrage ; départage les égalités au classement. */
   startOrder: number[]
   rounds: Round[]
+  /** Fichiers de version 1 : le tour suivant est tiré dès que le tour en cours est terminé. */
+  autoNextRound: boolean
 }
 
 /** Erreur métier : `key` est une clé de traduction, `params` ses variables (%nom%). */

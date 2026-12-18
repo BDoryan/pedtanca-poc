@@ -51,3 +51,8 @@ export function playCurrentRound(file: ContestFile, loserScore = 7, seed = 1): C
   }
   return current
 }
+
+/** Tirage du tour suivant, lancé par l'organisateur. */
+export function drawNextRound(file: ContestFile, seed = 1): ContestFile {
+  return dispatch(file, { type: 'nextRound', seed }, NOW)
+}

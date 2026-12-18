@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  canFinish,
   canRedo,
   canUndo,
   checkStart,
@@ -9,6 +10,7 @@ import {
   currentPartyOf,
   DEFAULT_CONFIGURATION,
   dispatch,
+  isRoundComplete,
   partiesInProgress,
   playerRanking,
   redo,
@@ -18,7 +20,7 @@ import {
   undo,
   validateConfiguration
 } from '../../src/engine'
-import { apply, newContest, NOW, playCurrentRound, withTeams } from './helpers'
+import { apply, drawNextRound, newContest, NOW, playCurrentRound, withTeams } from './helpers'
 
 function errorKey(fn: () => unknown): string | undefined {
   try {
@@ -146,7 +148,7 @@ describe('tours', () => {
 
   it("répartit les exemptions : personne n'est exempté deux fois avant que tous l'aient été", () => {
     let file = apply(withTeams(5), { type: 'start', seed: 11 })
-    for (let i = 0; i < 4; i++) file = playCurrentRound(file, 5, i + 1)
+    for (let i = 0; i < 4; i++) file = drawNextRound(playCurrentRound(file, 5), i + 1)
     const byes = replay(file).rounds.map((round) => round.bye)
     expect(byes).toHaveLength(5)
     expect(new Set(byes).size).toBe(5)
@@ -175,10 +177,31 @@ describe('tours', () => {
     ).toBe('contest_party_already_finished')
   })
 
-  it('génère le tour suivant quand toutes les parties sont jouées, en appariant selon le classement', () => {
+  it("attend que l'organisateur lance le tirage du tour suivant", () => {
+    let file = apply(withTeams(5), { type: 'start', seed: 3 })
+    const party = replay(file).rounds[0]?.parties[0]
+    if (!party) throw new Error('pas de partie')
+    // Tour commencé : pas de tirage possible.
+    const started = apply(file, { type: 'setResult', partyId: party.id, winner: party.teamA, loserScore: 3, seed: 1 })
+    expect(isRoundComplete(replay(started))).toBe(false)
+    expect(errorKey(() => drawNextRound(started))).toBe('contest_round_not_complete')
+    // Tour terminé : rien n'est tiré d'avance, aucune exemption n'est comptée.
+    file = playCurrentRound(file, 6)
+    const waiting = replay(file)
+    expect(waiting.rounds).toHaveLength(1)
+    expect(isRoundComplete(waiting)).toBe(true)
+    expect(partiesInProgress(waiting)).toHaveLength(0)
+    const wins = teamRanking(waiting).reduce((total, rank) => total + rank.stats.wins, 0)
+    expect(wins).toBe(3) // 2 parties + l'exemption du tour 1
+    const drawn = replay(drawNextRound(file))
+    expect(drawn.rounds).toHaveLength(2)
+    expect(drawn.rounds[1]?.number).toBe(2)
+  })
+
+  it('tire le tour suivant en appariant selon le classement', () => {
     let file = apply(withTeams(8), { type: 'start', seed: 8 })
     expect(replay(file).rounds).toHaveLength(1)
-    file = playCurrentRound(file, 6)
+    file = drawNextRound(playCurrentRound(file, 6))
     const state = replay(file)
     expect(state.rounds).toHaveLength(2)
     const round2 = state.rounds[1]
@@ -202,20 +225,45 @@ describe('tours', () => {
 })
 
 describe('fin du concours', () => {
-  it('retire le dernier tour s’il n’a pas commencé', () => {
-    let file = apply(withTeams(4), { type: 'start', seed: 4 })
-    file = playCurrentRound(file)
+  it('se termine après un tour complet, avec autant de parties pour chaque équipe', () => {
+    let file = apply(withTeams(5), { type: 'start', seed: 4 })
+    for (let i = 0; i < 3; i++) {
+      file = playCurrentRound(file)
+      if (i < 2) file = drawNextRound(file, i + 1)
+    }
+    expect(canFinish(replay(file))).toBe(true)
+    const finished = replay(apply(file, { type: 'finish' }))
+    expect(finished.status).toBe('FINISH')
+    expect(finished.rounds).toHaveLength(3)
+    // 3 tours : chaque équipe a 3 parties ou exemptions, aucune n'en a une de plus.
+    for (const rank of teamRanking(finished)) expect(rank.stats.coursePoints).toBe(3)
+  })
+
+  it('retire un tour tiré mais pas commencé', () => {
+    let file = apply(withTeams(5), { type: 'start', seed: 4 })
+    file = drawNextRound(playCurrentRound(file))
     expect(replay(file).rounds).toHaveLength(2)
     const finished = replay(apply(file, { type: 'finish' }))
     expect(finished.status).toBe('FINISH')
     expect(finished.rounds).toHaveLength(1)
+    for (const rank of teamRanking(finished)) expect(rank.stats.coursePoints).toBe(1)
   })
 
-  it('garde un tour commencé', () => {
-    let file = apply(withTeams(4), { type: 'start', seed: 4 })
+  it('refuse de terminer au milieu d’un tour commencé', () => {
+    const file = apply(withTeams(4), { type: 'start', seed: 4 })
     const party = replay(file).rounds[0]?.parties[0]
     if (!party) throw new Error('pas de partie')
-    file = apply(file, { type: 'setResult', partyId: party.id, winner: party.teamA, loserScore: 2, seed: 1 })
+    const started = apply(file, { type: 'setResult', partyId: party.id, winner: party.teamA, loserScore: 2, seed: 1 })
+    expect(canFinish(replay(started))).toBe(false)
+    expect(errorKey(() => apply(started, { type: 'finish' }))).toBe('contest_round_not_complete')
+  })
+})
+
+describe('anciens concours (fichiers de version 1)', () => {
+  it('gardent le tirage automatique pour être relus à l’identique', () => {
+    const legacy = { ...apply(withTeams(4), { type: 'start', seed: 4 }), version: 1 as const }
+    const file = playCurrentRound(legacy)
+    expect(replay(file).rounds).toHaveLength(2)
     expect(replay(apply(file, { type: 'finish' })).rounds).toHaveLength(1)
   })
 })
@@ -265,11 +313,13 @@ describe('annuler / rétablir', () => {
     expect(canRedo(next)).toBe(false)
   })
 
-  it('annuler un résultat retire aussi le tour généré ensuite', () => {
+  it('annuler retire le tirage, puis le dernier résultat', () => {
     let file = apply(withTeams(4), { type: 'start', seed: 9 })
-    file = playCurrentRound(file)
+    file = drawNextRound(playCurrentRound(file))
     expect(replay(file).rounds).toHaveLength(2)
-    const undone = replay(undo(file, NOW))
+    const undrawn = undo(file, NOW)
+    expect(replay(undrawn).rounds).toHaveLength(1)
+    const undone = replay(undo(undrawn, NOW))
     expect(undone.rounds).toHaveLength(1)
     expect(undone.rounds[0]?.parties.filter((p) => p.winner === null)).toHaveLength(1)
   })

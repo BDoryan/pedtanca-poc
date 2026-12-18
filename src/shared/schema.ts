@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
-import { CONTEST_FILE_FORMAT, CONTEST_FILE_VERSION, type ContestAction, type ContestFile } from '../engine/types'
+import { CONTEST_FILE_FORMAT, type ContestAction, type ContestFile } from '../engine/types'
 
 const seed = z.number().int().min(0).max(0xffffffff)
 
@@ -16,12 +16,13 @@ export const contestActionSchema = z.discriminatedUnion('type', [
     loserScore: z.number().int().min(0).max(12),
     seed
   }),
+  z.object({ type: z.literal('nextRound'), seed }),
   z.object({ type: z.literal('finish') })
 ]) satisfies z.ZodType<ContestAction>
 
 export const contestFileSchema = z.object({
   format: z.literal(CONTEST_FILE_FORMAT),
-  version: z.literal(CONTEST_FILE_VERSION),
+  version: z.union([z.literal(1), z.literal(2)]),
   id: z.string().regex(/^[a-zA-Z0-9-]{1,64}$/),
   name: z.string().min(1).max(200),
   createdAt: z.string(),

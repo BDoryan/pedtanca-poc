@@ -6,12 +6,13 @@ import {
   faMagnifyingGlassPlus,
   faUpDownLeftRight
 } from '@fortawesome/free-solid-svg-icons'
-import type { ContestState } from '@engine/index'
+import { isRoundComplete, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
 import { Icon, Num } from './ui'
 import { PartyCard } from './PartyCard'
 import { RankingTable } from './RankingTable'
+import { NextRoundPanel } from './RoundActions'
 
 const DRAG_THRESHOLD = 6
 
@@ -192,6 +193,7 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
               </section>
             )
           })}
+          <NextRoundPanel state={state} />
           {state.status === 'FINISH' && (
             <section className="final-ranking card">
               <h2 className="section-title-dark">{t('final_ranking')}</h2>
@@ -243,7 +245,7 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
 
         <span className="divider" aria-hidden="true" />
 
-        {state.status === 'START' && (
+        {state.status === 'START' && !isRoundComplete(state) && (
           <span className="board-hint">
             <Icon icon={faHandPointer} />
             {t('click_winner_hint')}

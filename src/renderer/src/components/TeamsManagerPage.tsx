@@ -11,7 +11,9 @@ import {
   faXmark
 } from '@fortawesome/free-solid-svg-icons'
 import {
+  canFinish,
   currentPartyOf,
+  isRoundComplete,
   displayedTeams,
   FORMATION_SIZE,
   isEditable,
@@ -28,6 +30,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
 import { PartyCard } from './PartyCard'
+import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
 import { Icon, StatusBadge } from './ui'
@@ -160,12 +163,8 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     ))
   }
 
-  const finish = async () => {
-    const confirmed = await dialogs.confirm('danger', t('stop_are_you_sure_title'), [t('stop_are_you_sure_message')])
-    if (!confirmed) return
-    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'finish' }))
-    if (file) upsertContest(file)
-  }
+  const { finish } = useRoundActions(state)
+  const remaining = inProgress.length
 
   const missingTeams = Math.max(0, MINIMUM_TEAMS - state.teams.length)
 
@@ -341,7 +340,9 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                       </span>
                     )}
                   </div>
-                  {inProgress.length > 0 ? (
+                  {isRoundComplete(state) ? (
+                    <NextRoundPanel state={state} />
+                  ) : inProgress.length > 0 ? (
                     <>
                       <p className="note">
                         <Icon icon={faHandPointer} />
@@ -366,13 +367,15 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 </>
               )}
 
-              {state.status === 'START' && (
+              {state.status === 'START' && !isRoundComplete(state) && (
                 <div className="aside-action">
                   <div>
                     <h3>{t('finish_title')}</h3>
-                    <p className="text-muted">{t('finish_hint')}</p>
+                    <p className="text-muted">
+                      {canFinish(state) ? t('finish_hint') : t('finish_blocked', { count: remaining })}
+                    </p>
                   </div>
-                  <button type="button" className="btn outline-danger" onClick={() => void finish()}>
+                  <button type="button" className="btn outline-danger" disabled={!canFinish(state)} onClick={() => void finish()}>
                     <Icon icon={faFlagCheckered} />
                     {t('stop_contest')}
                   </button>

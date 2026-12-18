@@ -63,7 +63,8 @@ export function initialState(file: ContestFile): ContestState {
     teams: [],
     nextTeamId: 1,
     startOrder: [],
-    rounds: []
+    rounds: [],
+    autoNextRound: file.version === 1
   }
 }
 
@@ -124,6 +125,8 @@ export function applyAction(state: ContestState, action: ContestAction): Contest
       return start(state, createRng(action.seed))
     case 'setResult':
       return setResult(state, action.partyId, action.winner, action.loserScore, createRng(action.seed))
+    case 'nextRound':
+      return nextRound(state, createRng(action.seed))
     case 'finish':
       return finish(state)
   }
@@ -257,18 +260,35 @@ function setResult(
     parties: current.parties.map((p) => (p.id === partyId ? finished : p))
   }
   const updated: ContestState = { ...state, rounds: [...state.rounds.slice(0, -1), round] }
-  const roundComplete = round.parties.every((p) => p.winner !== null)
-  if (!roundComplete) return updated
+  // Anciens fichiers seulement : le tour suivant était tiré tout de suite.
+  if (!state.autoNextRound || !isRoundComplete(updated)) return updated
   return { ...updated, rounds: [...updated.rounds, generateRound(updated, round.number + 1, rng)] }
 }
 
-/** Termine le concours ; un dernier tour où aucune partie n'a été jouée est retiré. */
+/**
+ * Tirage du tour suivant, lancé par l'organisateur une fois toutes les parties du tour jouées.
+ * Rien n'est tiré d'avance : si le concours s'arrête là, l'exemption d'un tour jamais joué
+ * ne donne pas une victoire de plus à une équipe.
+ */
+function nextRound(state: ContestState, rng: Rng): ContestState {
+  if (state.status !== 'START') throw new ContestError('contest_not_in_progress')
+  const last = state.rounds.at(-1)
+  if (!last || !isRoundComplete(state)) throw new ContestError('contest_round_not_complete')
+  return { ...state, rounds: [...state.rounds, generateRound(state, last.number + 1, rng)] }
+}
+
+/**
+ * Termine le concours. Un dernier tour tiré mais pas commencé est retiré ;
+ * un tour commencé doit être terminé, pour que toutes les équipes aient joué autant de parties.
+ */
 function finish(state: ContestState): ContestState {
   if (state.status !== 'START') throw new ContestError('contest_not_in_progress')
   const last = state.rounds.at(-1)
-  const rounds =
-    last && last.parties.every((party) => party.winner === null) ? state.rounds.slice(0, -1) : state.rounds
-  return { ...state, status: 'FINISH', rounds }
+  const unplayed = last !== undefined && last.parties.every((party) => party.winner === null)
+  if (!unplayed && !state.autoNextRound && !isRoundComplete(state)) {
+    throw new ContestError('contest_round_not_complete')
+  }
+  return { ...state, status: 'FINISH', rounds: unplayed ? state.rounds.slice(0, -1) : state.rounds }
 }
 
 // ---------------------------------------------------------------------------
@@ -277,6 +297,19 @@ function finish(state: ContestState): ContestState {
 
 export function findTeam(state: ContestState, teamId: number): Team | undefined {
   return state.teams.find((team) => team.id === teamId)
+}
+
+/** Toutes les parties du dernier tour ont un résultat : le tour suivant peut être tiré. */
+export function isRoundComplete(state: ContestState): boolean {
+  const last = state.rounds.at(-1)
+  return state.status === 'START' && last !== undefined && last.parties.every((party) => party.winner !== null)
+}
+
+/** Le concours peut être terminé : tour en cours fini, ou tiré sans qu'aucune partie n'ait été jouée. */
+export function canFinish(state: ContestState): boolean {
+  if (state.status !== 'START') return false
+  const last = state.rounds.at(-1)
+  return state.autoNextRound || isRoundComplete(state) || (last?.parties.every((party) => party.winner === null) ?? true)
 }
 
 /** Parties du tour en cours qui n'ont pas encore de résultat. */

@@ -175,7 +175,7 @@
   "show_all_parties": "Toutes les parties",
   "team_no_party": "Cette équipe n'a pas de partie en cours.",
   "finish_title": "Fin du concours",
-  "finish_hint": "Arrête le concours et affiche le classement final. Un tour pas encore commencé est retiré.",
+  "finish_hint": "Arrête le concours et affiche le classement final. Un tour tiré mais pas commencé est retiré.",
   "print_choice_confrontations": "Rencontres",
   "print_choice_confrontations_caption": "Parties en cours",
   "print_choice_teams": "Équipes",
@@ -221,5 +221,12 @@
   "update_restart": "Redémarrer maintenant",
   "update_available_title": "Version %version% disponible",
   "update_available_caption": "À télécharger puis installer à la place de celle-ci.",
-  "update_download": "Télécharger"
+  "update_download": "Télécharger",
+  "contest_round_not_complete": "Toutes les parties du tour doivent être jouées avant de tirer le tour suivant ou de terminer le concours.",
+  "round_complete_title": "%turn% terminé",
+  "round_complete_message": "Toutes les parties sont jouées. Lancez le tirage du tour suivant quand les équipes sont prêtes, ou terminez le concours ici.",
+  "draw_next_round": "Tirer le tour n°%round%",
+  "finish_blocked": "Encore %count% partie(s) à jouer dans ce tour : chaque équipe doit avoir joué autant de parties avant la fin.",
+  "public_waiting_draw": "Tirage du tour suivant en préparation",
+  "welcome_progress_round_done": "%turn% terminé · tirage du suivant à lancer"
 }

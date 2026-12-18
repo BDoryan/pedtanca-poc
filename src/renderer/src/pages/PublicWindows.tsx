@@ -99,7 +99,7 @@ export function PublicPartiesWindow({ contestId }: { contestId: string }) {
       <PublicHeader state={state} subtitle={t('public_parties_title')} />
       <div className="scroll-area" ref={ref}>
         {parties.length === 0 ? (
-          <div className="empty">{t('no_parties_in_progress')}</div>
+          <div className="empty">{state?.status === 'START' ? t('public_waiting_draw') : t('no_parties_in_progress')}</div>
         ) : (
           <div className="confrontations">
             {state &&
