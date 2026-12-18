@@ -120,9 +120,9 @@ export function UpdatePanel() {
           {result && ` · ${t(result)}`}
         </span>
         {status.state !== 'disabled' && canCheck && (
-          <button type="button" className="link" onClick={() => void window.pm.checkForUpdates()}>
+          <button type="button" className="link" title={t('update_check')} aria-label={t('update_check')} onClick={() => void window.pm.checkForUpdates()}>
             <Icon icon={faRotate} />
-            {t('update_check')}
+            {t('update_check_short')}
           </button>
         )}
       </div>

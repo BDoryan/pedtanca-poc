@@ -371,11 +371,10 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '11-accueil-avec-concours')
     await page.locator('.contest-pane').click()
     await expect(page.locator('.ranking-table tbody tr')).toHaveCount(5)
-    // Le concours ouvert propose « Supprimer » en toutes lettres ; « Accueil » ramène à l'accueil.
+    // Chaque concours garde sa corbeille ; « Tableau de bord » ramène à l'accueil.
     await expect(page.locator('.contest-pane').getByRole('button', { name: /^Supprimer « / })).toBeVisible()
-    await page.locator('.sidebar').getByRole('button', { name: 'Accueil' }).click()
+    await page.locator('.sidebar').getByRole('button', { name: 'Tableau de bord' }).click()
     await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
-    await expect(page.locator('.contest-pane .pane-actions')).toHaveCount(0)
     await app.close()
   } finally {
     rmSync(userData, { recursive: true, force: true })

@@ -278,8 +278,8 @@
   "duration_minutes": "%minutes% min",
   "duration_hours": "%hours% h %minutes%",
   "duration_under_minute": "moins d'1 min",
-  "home": "Accueil",
-  "contest_save": "Sauvegarder",
+  "home": "Tableau de bord",
   "contest_save_label": "Sauvegarder « %name% »",
-  "contest_delete_label": "Supprimer « %name% »"
+  "contest_delete_label": "Supprimer « %name% »",
+  "update_check_short": "Vérifier"
 }
