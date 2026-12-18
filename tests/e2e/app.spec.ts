@@ -58,6 +58,15 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     let { app, page } = await launch(userData)
 
     // Accueil : plus de journal de bord, ni d'import, ni de paramètres.
+    // Première ouverture : présentation du projet, puis « Commencer ».
+    const firstRun = page.getByRole('dialog', { name: 'Bienvenue !' })
+    await expect(firstRun).toBeVisible()
+    for (const point of ['Un projet étudiant', 'Entièrement gratuit', 'Libre et open source', 'Vos données restent chez vous']) {
+      await expect(firstRun).toContainText(point)
+    }
+    await expect(firstRun.getByRole('button', { name: 'Commencer' })).toBeFocused()
+    await shot(page, '00a-premiere-ouverture')
+    await firstRun.getByRole('button', { name: 'Commencer' }).click()
     await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)

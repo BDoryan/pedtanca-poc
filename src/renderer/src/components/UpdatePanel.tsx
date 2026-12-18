@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { faArrowRotateRight, faBug, faCircleCheck, faDesktop, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
+import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import type { UpdateStatus } from '@shared/api'
 import { t } from '@shared/i18n'
 import { Icon } from './ui'
@@ -130,6 +131,7 @@ export function UpdatePanel() {
         </button>
         <span aria-hidden="true"> · </span>
         <button type="button" className="link" onClick={() => void window.pm.openLink('repository')}>
+          <Icon icon={faGithub} />
           GitHub
         </button>
       </div>

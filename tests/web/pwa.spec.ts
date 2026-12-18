@@ -26,6 +26,7 @@ test.use({ viewport: { width: 1440, height: 900 } })
 
 test('version web : concours hors ligne, écran public, sauvegarde et restauration', async ({ page, context }, testInfo) => {
   await page.goto('./')
+  await page.getByRole('dialog', { name: 'Bienvenue !' }).getByRole('button', { name: 'Commencer' }).click()
   await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
   const manifest = await page.request.get('manifest.webmanifest')
   expect((await manifest.json()).name).toBe('PedTanca')
