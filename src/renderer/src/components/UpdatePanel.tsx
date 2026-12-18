@@ -119,16 +119,10 @@ export function UpdatePanel() {
           {t('update_version', { version: status.current })}
           {result && ` · ${t(result)}`}
         </span>
-        {status.state !== 'disabled' && (
-          <button
-            type="button"
-            className={`icon-btn light${status.state === 'checking' ? ' spinning' : ''}`}
-            title={t('update_check')}
-            aria-label={t('update_check')}
-            disabled={!canCheck}
-            onClick={() => void window.pm.checkForUpdates()}
-          >
+        {status.state !== 'disabled' && canCheck && (
+          <button type="button" className="link" onClick={() => void window.pm.checkForUpdates()}>
             <Icon icon={faRotate} />
+            {t('update_check')}
           </button>
         )}
       </div>

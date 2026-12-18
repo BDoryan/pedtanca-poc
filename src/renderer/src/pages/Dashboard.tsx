@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { faBars, faDownload, faFileImport, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { LABELS, replay, type ContestFile } from '@engine/index'
+import { faBars, faDownload, faFileImport, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
@@ -10,16 +10,19 @@ import { UpdatePanel } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
 import { upsertContest, useContest, useContests } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { statusLabel } from '../lib/format'
 import { IMAGES } from '../lib/icons'
-import { Welcome } from './Welcome'
+import { describe, formationLabel, teamsLabel, Welcome } from './Welcome'
 
 type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string }
 
-/** Carte d'un concours dans la barre latérale (ContestComponent), avec sa corbeille. */
+/**
+ * Carte d'un concours dans la barre latérale : son nom, son état en un mot, sa formation.
+ * Le concours ouvert propose « Sauvegarder » et « Supprimer », écrits en toutes lettres.
+ */
 function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; active: boolean; onOpen: () => void; onDeleted: () => void }) {
   const dialogs = useDialogs()
   const state = replay(file)
+  const info = describe({ state })
 
   const remove = async () => {
     const confirmed = await dialogs.confirm('danger', t('delete_are_you_sure_title'), [
@@ -31,57 +34,42 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
   }
 
   return (
-    <div
-      className={`contest-pane${active ? ' active' : ''}`}
-      role="button"
-      tabIndex={0}
-      aria-current={active ? 'page' : undefined}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
-          event.preventDefault()
-          onOpen()
-        }
-      }}
-    >
-      <div className="title" title={file.name}>
-        {file.name}
-      </div>
-      <div className="subtitle">
-        <span className={`status-dot ${state.status}`} aria-hidden="true" />
-        {statusLabel(state.status)}
-      </div>
-      <div className="meta">
-        {t(LABELS.formation[file.configuration.formation][0])} · {t('contest_teams_count', { count: state.teams.length })}
-      </div>
-      <div className="pane-actions">
-        {window.pm.exportContest && (
+    <div className={`contest-pane${active ? ' active' : ''}`}>
+      <button type="button" className="contest-pane-open" aria-current={active ? 'page' : undefined} onClick={onOpen}>
+        <span className="title" title={file.name}>
+          {file.name}
+        </span>
+        <span className="subtitle">
+          <span className={`pane-tag ${info.tone}`}>{info.tag}</span>
+          <span className="meta">
+            {formationLabel(file)} · {teamsLabel(state.teams.length)}
+          </span>
+        </span>
+      </button>
+      {active && (
+        <div className="pane-actions">
+          {window.pm.exportContest && (
+            <button
+              type="button"
+              className="pane-action"
+              aria-label={t('contest_save_label', { name: file.name })}
+              onClick={() => void window.pm.exportContest?.(file.id).then((result) => dialogs.check(result))}
+            >
+              <Icon icon={faDownload} />
+              {t('contest_save')}
+            </button>
+          )}
           <button
             type="button"
-            className="icon-btn"
-            title={t('export_contest')}
-            aria-label={`${t('export_contest')} ${file.name}`}
-            onClick={(event) => {
-              event.stopPropagation()
-              void window.pm.exportContest?.(file.id).then((result) => dialogs.check(result))
-            }}
+            className="pane-action delete"
+            aria-label={t('contest_delete_label', { name: file.name })}
+            onClick={() => void remove()}
           >
-            <Icon icon={faDownload} />
+            <Icon icon={faTrashCan} />
+            {t('delete')}
           </button>
-        )}
-        <button
-          type="button"
-          className="icon-btn delete"
-          title={t('delete')}
-          aria-label={`${t('delete')} ${file.name}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            void remove()
-          }}
-        >
-          <Icon icon={faTrashCan} />
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -155,21 +143,24 @@ export function Dashboard() {
       </header>
       <div className="sidebar-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
       <aside id="sidebar" className="sidebar">
-        <div className="brand">
+        <button type="button" className="brand" title={t('home')} onClick={() => setView({ kind: 'empty' })}>
           <img className="logo" src={IMAGES.logo} alt="PedTanca" />
-        </div>
-        <div className="sidebar-actions">
+        </button>
+        <nav className="sidebar-actions">
+          <button
+            type="button"
+            className={`sidebar-home${view.kind === 'empty' ? ' active' : ''}`}
+            aria-current={view.kind === 'empty' ? 'page' : undefined}
+            onClick={() => setView({ kind: 'empty' })}
+          >
+            <Icon icon={faHouse} />
+            {t('home')}
+          </button>
           <button type="button" className="btn block" onClick={create}>
             <Icon icon={faPlus} />
             {t('create_contest')}
           </button>
-          {window.pm.importContest && (
-            <button type="button" className="btn outline-light sm block" onClick={() => void importContest()}>
-              <Icon icon={faFileImport} />
-              {t('import_contest')}
-            </button>
-          )}
-        </div>
+        </nav>
         <h2 className="section-title">{t('my_contests')}</h2>
         <div className="contest-list scroll">
           {contests.map((file) => (
@@ -182,6 +173,12 @@ export function Dashboard() {
             />
           ))}
           {loaded && contests.length === 0 && <p className="empty-list">{t('no_contests')}</p>}
+          {window.pm.importContest && (
+            <button type="button" className="sidebar-restore" onClick={() => void importContest()}>
+              <Icon icon={faFileImport} />
+              {t('import_contest')}
+            </button>
+          )}
         </div>
         <UpdatePanel />
       </aside>

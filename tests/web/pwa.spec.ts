@@ -93,7 +93,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   // Sauvegarde téléchargée, puis restaurée comme un nouveau concours.
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.locator('.contest-pane').getByRole('button', { name: /Télécharger une sauvegarde/ }).click()
+    page.locator('.contest-pane').getByRole('button', { name: /^Sauvegarder « / }).click()
   ])
   expect(download.suggestedFilename()).toBe('Concours du club.pedtanca.json')
   const backup = testInfo.outputPath('sauvegarde.json')

@@ -121,7 +121,7 @@
   "add_contest_failed_title": "Erreur lors de la création du concours",
   "welcome_title": "Bienvenue sur PedTanca",
   "welcome_message": "PedTanca vous aide à organiser vos concours de pétanque. Pour commencer, créez votre premier concours.",
-  "my_contests": "Mes concours",
+  "my_contests": "Vos concours",
   "no_contests": "Aucun concours pour le moment.",
   "contest_teams_count": "%count% équipe(s)",
   "stat_players": "Joueurs",
@@ -183,7 +183,7 @@
   "zoom_hint": "Ctrl + molette pour zoomer",
   "update_section": "Mise à jour de PedTanca",
   "update_version": "Version %version%",
-  "update_check": "Rechercher une mise à jour",
+  "update_check": "Vérifier les mises à jour",
   "update_checking": "vérification…",
   "update_up_to_date": "à jour",
   "update_error": "vérification impossible",
@@ -277,5 +277,9 @@
   "party_running_for": "En cours depuis %duration%",
   "duration_minutes": "%minutes% min",
   "duration_hours": "%hours% h %minutes%",
-  "duration_under_minute": "moins d'1 min"
+  "duration_under_minute": "moins d'1 min",
+  "home": "Accueil",
+  "contest_save": "Sauvegarder",
+  "contest_save_label": "Sauvegarder « %name% »",
+  "contest_delete_label": "Supprimer « %name% »"
 }

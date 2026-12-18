@@ -17,11 +17,11 @@ interface Entry {
   state: ContestState
 }
 
-function teamsLabel(count: number): string {
+export function teamsLabel(count: number): string {
   return t(count > 1 ? 'welcome_teams_many' : 'welcome_teams_one', { count })
 }
 
-function formationLabel(file: ContestFile): string {
+export function formationLabel(file: ContestFile): string {
   return t(LABELS.formation[file.configuration.formation][0])
 }
 
@@ -36,7 +36,7 @@ function longDate(date: Date, withYear = false): string {
 }
 
 /** Étiquette d'état en un mot, et la phrase qui dit où en est le concours. */
-function describe({ state }: Entry): { tag: string; tone: string; text: string; winner: boolean } {
+export function describe({ state }: Pick<Entry, 'state'>): { tag: string; tone: string; text: string; winner: boolean } {
   if (state.status === 'FINISH') {
     const first = teamRanking(state)[0]
     return {

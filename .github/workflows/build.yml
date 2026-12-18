@@ -174,7 +174,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy-retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -202,8 +202,22 @@ jobs:
           path: out/web
           name: github-pages-${{ github.run_attempt }}
 
+      # GitHub met parfois quelques secondes à lister le site tout juste envoyé :
+      # en cas d'échec, on attend puis on réessaie une fois.
       - name: Mise en ligne
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Attente avant un nouvel essai
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Mise en ligne (nouvel essai)
+        id: deploy-retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
