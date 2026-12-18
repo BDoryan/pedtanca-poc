@@ -95,7 +95,8 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.getByLabel('Nom de votre concours').fill('Concours du dimanche')
     await shot(page, '02-assistant-etape1')
     await next.click()
-    await expect(page.locator('input[name=course]:disabled')).toHaveCount(5)
+    // Seul le déroulement disponible est proposé.
+    await expect(page.locator('input[name=course]')).toHaveCount(1)
     await expect(page.locator('input[name=course]:checked')).toHaveValue('FRAMING_NO_LIMIT')
     await shot(page, '03-assistant-etape2')
     await next.click()

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { faCheck, faChevronLeft, faChevronRight, faCircleInfo, faUser } from '@fortawesome/free-solid-svg-icons'
 import {
+  AVAILABLE_COURSES,
   COMPOSITION_FORMATIONS,
   COURSE_COMPOSITIONS,
-  COURSES,
   DEFAULT_CONFIGURATION,
   DISCIPLINES,
   FORMATION_SIZE,
@@ -179,7 +179,8 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
             name="course"
             label={t('select_course')}
             value={configuration.course}
-            options={COURSES}
+            // Seuls les déroulements disponibles sont proposés ; les autres reviendront avec leur prise en charge.
+            options={AVAILABLE_COURSES}
             labels={LABELS.course}
             columns={2}
             isAvailable={isCourseAvailable}
