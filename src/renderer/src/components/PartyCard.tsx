@@ -193,16 +193,16 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   )
 }
 
-/** Minutes écoulées, rafraîchies chaque minute tant que la partie se joue. */
+/** Minutes écoulées, recalculées à chaque affichage et toutes les 30 secondes tant que la partie se joue. */
 function useMinutes(party: Party): number | null {
   const running = party.winner === null && party.drawnAt !== null
-  const [now, setNow] = useState(() => new Date())
+  const [, setTick] = useState(0)
   useEffect(() => {
     if (!running) return
-    const timer = setInterval(() => setNow(new Date()), 30_000)
+    const timer = setInterval(() => setTick((tick) => tick + 1), 30_000)
     return () => clearInterval(timer)
   }, [running])
-  return partyMinutes(party, now)
+  return partyMinutes(party, new Date())
 }
 
 /**
