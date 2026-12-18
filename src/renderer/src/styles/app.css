@@ -811,72 +811,145 @@ h3 {
   flex: 1;
   min-width: 0;
 }
+.welcome-date {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.welcome-date::first-letter {
+  text-transform: uppercase;
+}
 .welcome-intro h1 {
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: 34px;
+  font-size: 38px;
   line-height: 1.2;
   color: var(--secondary);
 }
-.welcome-intro p {
+.welcome-intro p:last-child {
   margin: 8px 0 0;
-  max-width: 600px;
-  font-size: 18px;
-  line-height: 1.4;
+  max-width: 640px;
+  font-size: 19px;
+  line-height: 1.45;
   color: var(--secondary-color);
 }
-.welcome-counters {
+.welcome-create {
   flex: 0 0 auto;
-  display: flex;
-}
-.welcome-counter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 112px;
-  padding: 0 18px;
-}
-.welcome-counter + .welcome-counter {
-  border-left: 1px solid var(--border-color);
-}
-.welcome-counter-value {
-  font-family: var(--font-title);
-  font-size: 34px;
-  line-height: 1.15;
-  color: var(--primary);
-}
-.welcome-counter-label {
-  font-size: 15px;
-  color: var(--secondary-color);
-  white-space: nowrap;
+  min-height: 60px;
+  padding: 0.6rem 1.8rem;
+  font-size: 20px;
 }
 .welcome-body {
   max-width: 1120px;
   padding: 32px 48px 48px;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 32px;
 }
 .welcome-heading {
-  margin-bottom: 14px;
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: 24px;
+  font-size: 26px;
   color: var(--secondary);
 }
-
-/* Choix rapides : grandes tuiles avec icône, titre et précision. */
-.action-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
+.welcome-hint {
+  margin: 4px 0 14px;
+  font-size: 17px;
+  color: var(--secondary-color);
 }
-.action-tile {
+
+/* Concours en cours : la carte principale, avec son avancement et deux grands boutons. */
+.live-contest {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 28px 32px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(var(--secondary-rgb), 0.08);
+}
+.live-contest-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--success);
+}
+.live-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 4px var(--success-subtle);
+}
+.live-contest-name {
+  margin-top: 4px;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.25;
+  color: var(--secondary);
+  word-break: break-word;
+}
+.live-contest-meta {
+  margin: 0;
+  font-size: 18px;
+  color: var(--secondary-color);
+}
+.live-progress {
+  margin-top: 14px;
+}
+.live-progress-text {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--body-color);
+}
+.live-progress-bar {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--secondary-subtle);
+  overflow: hidden;
+}
+.live-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--success);
+  transition: width 0.3s;
+}
+.live-contest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 22px;
+}
+.live-contest-actions .btn {
+  min-height: 60px;
+  padding: 0.6rem 1.8rem;
+  font-size: 20px;
+}
+
+/* Liste des concours : une ligne par concours, toute la ligne se clique. */
+.contest-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.contest-row {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-width: 0;
-  padding: 18px 20px;
+  gap: 20px;
+  min-height: 84px;
+  padding: 16px 24px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: #fff;
@@ -887,121 +960,69 @@ h3 {
     border-color 0.15s,
     box-shadow 0.15s;
 }
-.action-tile:hover {
+.contest-row:hover,
+.contest-row:focus-visible {
   border-color: var(--primary);
   box-shadow: 0 0 0 1px var(--primary);
 }
-.action-tile > svg {
-  color: var(--secondary-color);
+.contest-row-tag {
+  flex: 0 0 132px;
+  padding: 8px 0;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
 }
-.action-tile-icon {
-  flex: 0 0 auto;
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--primary-subtle);
-  color: var(--primary);
-  font-size: 21px;
+.contest-row-tag.registration {
+  background: var(--info-subtle);
+  color: var(--info-emphasis);
 }
-.action-tile.primary .action-tile-icon {
-  background: var(--primary);
-  color: #fff;
+.contest-row-tag.live {
+  background: var(--success-subtle);
+  color: var(--success-emphasis);
 }
-.action-tile-text {
+.contest-row-tag.finished {
+  background: var(--warning-subtle);
+  color: var(--warning-emphasis);
+}
+.contest-row-main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
-.action-tile-title {
-  font-size: 18px;
-  font-weight: 700;
-}
-.action-tile-caption {
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--secondary-color);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  word-break: break-word;
-}
-
-/* Concours récents. */
-.contest-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-  gap: 14px;
-}
-.contest-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  padding: 16px 18px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: #fff;
-  color: var(--body-color);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-.contest-card:hover {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
-}
-.contest-card-name {
-  font-size: 19px;
+.contest-row-name {
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
-  word-break: break-word;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.contest-card-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 15px;
+.contest-row-meta {
+  font-size: 16px;
   color: var(--secondary-color);
 }
-.contest-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-color);
-}
-.contest-card-progress {
+.contest-row-progress {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  font-size: 17px;
   font-weight: 600;
   color: var(--secondary);
 }
-.contest-card-progress svg {
+.contest-row-progress svg {
   color: var(--warning);
 }
-.contest-card-open {
+.contest-row-open {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--primary);
-  white-space: nowrap;
 }
 
 /* Mode d'emploi quand aucun concours n'existe encore. */
@@ -1021,7 +1042,8 @@ h3 {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: #fff;
-  line-height: 1.45;
+  font-size: 17px;
+  line-height: 1.5;
 }
 .how-number {
   flex: 0 0 auto;
