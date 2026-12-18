@@ -48,12 +48,12 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
 
   // Création d'un concours et de 4 équipes.
   await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
-  await page.getByLabel('Nom de votre concours').fill('Concours du club')
+  await page.getByLabel('Nom du concours').fill('Concours du club')
   const next = page.getByRole('button', { name: 'Suivant' })
   await next.click()
+  await page.locator('.big-choice', { hasText: 'Tête-à-tête' }).click()
   await next.click()
-  await next.click()
-  await page.getByRole('button', { name: 'Terminer la création' }).click()
+  await page.getByRole('button', { name: 'Créer le concours' }).click()
   await page.getByRole('button', { name: "Effectuer une simulation d'équipe" }).click()
   await page.getByLabel('Définir la quantité').fill('4')
   await page.getByRole('dialog').getByRole('button', { name: 'Continuer' }).click()

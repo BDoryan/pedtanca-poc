@@ -120,23 +120,31 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await sendUpdate({ state: 'disabled', current: '2.0.0' })
     await shot(page, '01-accueil')
 
-    // Assistant : 4 étapes, options hors v1 grisées.
+    // Assistant : une question par écran ; déroulement et composition, sans autre choix possible, ne sont pas demandés.
     await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
-    await expect(page.getByRole('heading', { name: 'Création de votre concours' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Comment s’appelle votre concours ?' })).toBeVisible()
+    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Équipes', '3Vérification'])
     const next = page.getByRole('button', { name: 'Suivant' })
     await expect(next).toBeDisabled()
-    await page.getByLabel('Nom de votre concours').fill('Concours du dimanche')
+    await page.getByLabel('Nom du concours').fill('Concours du dimanche')
     await shot(page, '02-assistant-etape1')
     await next.click()
-    // Seul le déroulement disponible est proposé.
-    await expect(page.locator('input[name=course]')).toHaveCount(1)
-    await expect(page.locator('input[name=course]:checked')).toHaveValue('FRAMING_NO_LIMIT')
+    await expect(page.getByRole('heading', { name: 'Combien de joueurs par équipe ?' })).toBeVisible()
+    // Aucune formation n'est choisie d'avance : c'est le seul vrai choix à faire.
+    await expect(next).toBeDisabled()
+    await page.locator('.big-choice', { hasText: 'Doublette' }).click()
     await shot(page, '03-assistant-etape2')
     await next.click()
-    await expect(page.locator('input[name=composition]:disabled')).toHaveCount(2)
+    const summary = page.locator('.wizard-summary')
+    await expect(summary).toContainText('Concours du dimanche')
+    await expect(summary).toContainText('Doublette · 2 joueurs · Pétanque')
+    await shot(page, '03b-assistant-verification')
+    // « Modifier » ramène à l'étape concernée, sans rien perdre.
+    await summary.getByRole('button', { name: 'Modifier' }).first().click()
+    await expect(page.getByLabel('Nom du concours')).toHaveValue('Concours du dimanche')
     await next.click()
-    await page.locator('input[name=formation][value=DOUBLETS]').check()
-    await page.getByRole('button', { name: 'Terminer la création' }).click()
+    await next.click()
+    await page.getByRole('button', { name: 'Créer le concours' }).click()
 
     // Gestion des équipes.
     await expect(page.getByRole('heading', { name: 'CONCOURS DU DIMANCHE' })).toBeVisible()

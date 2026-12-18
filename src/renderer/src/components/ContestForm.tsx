@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { faCheck, faChevronLeft, faChevronRight, faCircleInfo, faUser } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faChevronLeft, faChevronRight, faPen, faUser, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
   COMPOSITION_FORMATIONS,
@@ -8,7 +8,6 @@ import {
   DISCIPLINES,
   FORMATION_SIZE,
   isCompositionAvailable,
-  isCourseAvailable,
   LABELS,
   type ContestConfiguration,
   type ContestFile,
@@ -20,104 +19,123 @@ import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
 import { track } from '../lib/analytics'
 
-const STEPS = [
-  { label: 'step_name', subtitle: 'contest_create_subtitle_step_one' },
-  { label: 'step_course', subtitle: 'contest_create_subtitle_step_two' },
-  { label: 'step_composition', subtitle: 'contest_create_subtitle_step_three' },
-  { label: 'step_formation', subtitle: 'contest_create_subtitle_step_four' }
-]
-const LAST_STEP = STEPS.length
+type Step = 'name' | 'course' | 'composition' | 'teams' | 'summary'
 
-interface ChoicesProps<T extends string> {
-  name: string
-  label: string
-  value: T
-  options: readonly T[]
-  labels: Record<T, readonly [string, string]>
-  columns: 2 | 3
-  isAvailable?: (option: T) => boolean
-  extra?: (option: T) => React.ReactNode
-  onChange: (value: T) => void
+const STEP_LABELS: Record<Step, string> = {
+  name: 'wizard_step_name',
+  course: 'wizard_step_course',
+  composition: 'wizard_step_composition',
+  teams: 'wizard_step_teams',
+  summary: 'wizard_step_summary'
 }
 
-/**
- * Cartes de choix : toutes les options sont visibles, celles qui ne sont pas encore
- * disponibles sont grisées, et la description de l'option retenue s'affiche en dessous.
- */
-function Choices<T extends string>({ name, label, value, options, labels, columns, isAvailable = () => true, extra, onChange }: ChoicesProps<T>) {
+const STEP_QUESTIONS: Record<Step, string> = {
+  name: 'wizard_question_name',
+  course: 'wizard_question_course',
+  composition: 'wizard_question_composition',
+  teams: 'wizard_question_teams',
+  summary: 'wizard_question_summary'
+}
+
+/** Nom proposé d'un clic : « Concours du samedi 19 décembre ». */
+function suggestedName(): string {
+  return t('wizard_name_suggestion', {
+    date: new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  })
+}
+
+function playersLabel(formation: Formation): string {
+  const count = FORMATION_SIZE[formation]
+  return t(count > 1 ? 'wizard_players_many' : 'wizard_players_one', { count })
+}
+
+/** Grandes cartes à choix unique, avec une précision courte sous chaque option. */
+function BigChoices<T extends string>({
+  name,
+  label,
+  value,
+  options,
+  title,
+  caption,
+  visual,
+  onChange
+}: {
+  name: string
+  label: string
+  value: T | null
+  options: readonly T[]
+  title: (option: T) => string
+  caption?: (option: T) => string
+  visual?: (option: T) => React.ReactNode
+  onChange: (value: T) => void
+}) {
   return (
-    <fieldset style={{ border: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <legend className="form-label" style={{ marginBottom: 10 }}>
-        {label}
-      </legend>
-      <div className={`choices cols-${columns}`}>
-        {options.map((option) => {
-          const available = isAvailable(option)
-          return (
-            <label key={option} className="choice-card">
-              <input
-                type="radio"
-                name={name}
-                value={option}
-                checked={option === value}
-                disabled={!available}
-                onChange={() => onChange(option)}
-              />
-              <span className="choice-text">
-                {t(labels[option][0])}
-                {extra?.(option)}
-                {!available && <span className="badge neutral soon">{t('option_unavailable')}</span>}
-              </span>
-            </label>
-          )
-        })}
-      </div>
-      <div className="choice-description" aria-live="polite">
-        <Icon icon={faCircleInfo} size={19} />
-        <span>{t(labels[value][1])}</span>
-      </div>
+    <fieldset className="big-choices">
+      <legend className="sr-only">{label}</legend>
+      {options.map((option) => (
+        <label key={option} className="big-choice">
+          <input type="radio" name={name} value={option} checked={option === value} onChange={() => onChange(option)} />
+          {visual && <span className="big-choice-visual">{visual(option)}</span>}
+          <span className="big-choice-title">{title(option)}</span>
+          {caption && <span className="big-choice-caption">{caption(option)}</span>}
+        </label>
+      ))}
     </fieldset>
   )
 }
 
-function FormationPlayers({ formation }: { formation: Formation }) {
-  const count = FORMATION_SIZE[formation]
+function Players({ formation }: { formation: Formation }) {
   return (
-    <span style={{ display: 'flex', flexDirection: 'column', gap: 2, fontWeight: 400 }}>
-      <span className="players" aria-hidden="true">
-        {Array.from({ length: count }, (_, index) => (
-          <Icon key={index} icon={faUser} />
-        ))}
-      </span>
-      <span className="text-muted" style={{ fontSize: 15 }}>
-        {t('formation_players', { count })}
-      </span>
-    </span>
+    <>
+      {Array.from({ length: FORMATION_SIZE[formation] }, (_, index) => (
+        <Icon key={index} icon={faUser} />
+      ))}
+    </>
   )
 }
 
-/** Assistant de création en 4 étapes (ContestForm). */
+/**
+ * Assistant de création, pensé pour des personnes peu habituées à l'informatique : une question par
+ * écran, sans jargon. Les étapes où un seul choix est disponible (déroulement, composition) ne sont
+ * pas montrées ; elles reviendront d'elles-mêmes quand d'autres choix seront pris en charge.
+ */
 export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => void }) {
   const dialogs = useDialogs()
-  const [step, setStep] = useState(1)
   const [name, setName] = useState('')
   const [configuration, setConfiguration] = useState<ContestConfiguration>(DEFAULT_CONFIGURATION)
+  const [formation, setFormation] = useState<Formation | null>(null)
   const [busy, setBusy] = useState(false)
+
+  const compositions = COURSE_COMPOSITIONS[configuration.course].filter(isCompositionAvailable)
+  const steps: Step[] = [
+    'name',
+    ...(AVAILABLE_COURSES.length > 1 ? (['course'] as const) : []),
+    ...(compositions.length > 1 ? (['composition'] as const) : []),
+    'teams',
+    'summary'
+  ]
+  const [index, setIndex] = useState(0)
+  const step: Step = steps[Math.min(index, steps.length - 1)] ?? 'name'
+  const formations = COMPOSITION_FORMATIONS[configuration.composition]
 
   const update = (change: Partial<ContestConfiguration>) => setConfiguration((current) => ({ ...current, ...change }))
   const named = name.trim().length > 0
+  const ready = step === 'name' ? named : step === 'teams' ? formation !== null : true
+  const goTo = (target: Step) => setIndex(steps.indexOf(target))
 
   const next = async () => {
-    if (!named) return
-    if (step < LAST_STEP) {
-      setStep(step + 1)
+    if (!ready) return
+    if (step !== 'summary') {
+      setIndex(index + 1)
       return
     }
+    if (!formation) return
+    const final = { ...configuration, formation }
     setBusy(true)
-    const file = dialogs.check(await window.pm.createContest(name.trim(), configuration), t('add_contest_failed_title'))
+    const file = dialogs.check(await window.pm.createContest(name.trim(), final), t('add_contest_failed_title'))
     setBusy(false)
     if (file) {
-      track('contest_created', { course: configuration.course, composition: configuration.composition, formation: configuration.formation })
+      track('contest_created', { course: final.course, composition: final.composition, formation: final.formation })
       upsertContest(file)
       onCreated(file)
     }
@@ -132,106 +150,145 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
           void next()
         }}
       >
-        <ol className="stepper" aria-label={t('contest_form_title')}>
-          {STEPS.map((entry, index) => {
-            const number = index + 1
-            const status = number < step ? 'done' : number === step ? 'current' : ''
+        <ol className="stepper" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }} aria-label={t('contest_form_title')}>
+          {steps.map((entry, position) => {
+            const status = position < index ? 'done' : position === index ? 'current' : ''
             return (
-              <li key={entry.label} className={status} aria-current={number === step ? 'step' : undefined}>
-                <span className="step-mark">{number < step ? <Icon icon={faCheck} /> : number}</span>
-                {t(entry.label)}
+              <li key={entry} className={status} aria-current={position === index ? 'step' : undefined}>
+                <span className="step-mark">{position < index ? <Icon icon={faCheck} /> : position + 1}</span>
+                {t(STEP_LABELS[entry])}
               </li>
             )
           })}
         </ol>
 
-        <div className="wizard-head">
-          <h1>{step > 1 ? name.trim() : t('contest_form_title')}</h1>
-          <p>{t(STEPS[step - 1]?.subtitle ?? '')}</p>
-        </div>
+        <h1 className="wizard-question">{t(STEP_QUESTIONS[step])}</h1>
 
-        {step === 1 && (
-          <>
-            <div className="field">
-              <label className="form-label" htmlFor="contest-name">{t('contest_form_contest_name')}</label>
-              <input
-                id="contest-name"
-                className="form-control lg"
-                maxLength={200}
-                autoFocus
-                autoComplete="off"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <Choices
-              name="discipline"
-              label={t('discipline')}
-              value={configuration.discipline}
-              options={DISCIPLINES}
-              labels={LABELS.discipline}
-              columns={3}
-              onChange={(discipline) => update({ discipline })}
+        {step === 'name' && (
+          <div className="field wizard-name">
+            <label className="form-label" htmlFor="contest-name">
+              {t('contest_form_contest_name')}
+            </label>
+            <input
+              id="contest-name"
+              className="form-control lg"
+              maxLength={200}
+              autoFocus
+              autoComplete="off"
+              placeholder={t('wizard_name_placeholder')}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
             />
-          </>
+            {!named && (
+              <button type="button" className="btn outline-secondary suggestion" onClick={() => setName(suggestedName())}>
+                <Icon icon={faWandMagicSparkles} />
+                {t('wizard_name_use', { name: suggestedName() })}
+              </button>
+            )}
+          </div>
         )}
 
-        {step === 2 && (
-          <Choices
+        {step === 'course' && (
+          <BigChoices
             name="course"
-            label={t('select_course')}
+            label={t('wizard_question_course')}
             value={configuration.course}
-            // Seuls les déroulements disponibles sont proposés ; les autres reviendront avec leur prise en charge.
             options={AVAILABLE_COURSES}
-            labels={LABELS.course}
-            columns={2}
-            isAvailable={isCourseAvailable}
+            title={(course) => t(LABELS.course[course][0])}
+            caption={(course) => t(LABELS.course[course][1])}
             onChange={(course) => update({ course })}
           />
         )}
 
-        {step === 3 && (
-          <Choices
+        {step === 'composition' && (
+          <BigChoices
             name="composition"
-            label={t('select_composition')}
+            label={t('wizard_question_composition')}
             value={configuration.composition}
-            options={COURSE_COMPOSITIONS[configuration.course]}
-            labels={LABELS.composition}
-            columns={3}
-            isAvailable={isCompositionAvailable}
-            onChange={(composition) => update({ composition })}
+            options={compositions}
+            title={(composition) => t(LABELS.composition[composition][0])}
+            caption={(composition) => t(LABELS.composition[composition][1])}
+            onChange={(composition) => {
+              update({ composition })
+              if (formation && !COMPOSITION_FORMATIONS[composition].includes(formation)) setFormation(null)
+            }}
           />
         )}
 
-        {step === 4 && (
-          <Choices
-            name="formation"
-            label={t('select_formation')}
-            value={configuration.formation}
-            options={COMPOSITION_FORMATIONS[configuration.composition]}
-            labels={LABELS.formation}
-            columns={3}
-            extra={(formation) => <FormationPlayers formation={formation} />}
-            onChange={(formation) => update({ formation })}
-          />
+        {step === 'teams' && (
+          <>
+            <BigChoices
+              name="formation"
+              label={t('wizard_question_teams')}
+              value={formation}
+              options={formations}
+              title={(option) => t(LABELS.formation[option][0])}
+              caption={playersLabel}
+              visual={(option) => <Players formation={option} />}
+              onChange={setFormation}
+            />
+            <fieldset className="discipline-pills">
+              <legend>{t('wizard_discipline')}</legend>
+              {DISCIPLINES.map((discipline) => (
+                <label key={discipline} className="pill">
+                  <input
+                    type="radio"
+                    name="discipline"
+                    value={discipline}
+                    checked={configuration.discipline === discipline}
+                    onChange={() => update({ discipline })}
+                  />
+                  {t(LABELS.discipline[discipline][0])}
+                </label>
+              ))}
+            </fieldset>
+          </>
+        )}
+
+        {step === 'summary' && formation && (
+          <dl className="wizard-summary">
+            <div>
+              <dt>{t('wizard_summary_name')}</dt>
+              <dd>{name.trim()}</dd>
+              <button type="button" className="btn outline-secondary sm" onClick={() => goTo('name')}>
+                <Icon icon={faPen} />
+                {t('wizard_change')}
+              </button>
+            </div>
+            <div>
+              <dt>{t('wizard_summary_teams')}</dt>
+              <dd>
+                {t(LABELS.formation[formation][0])} · {playersLabel(formation)} ·{' '}
+                {t(LABELS.discipline[configuration.discipline][0])}
+              </dd>
+              <button type="button" className="btn outline-secondary sm" onClick={() => goTo('teams')}>
+                <Icon icon={faPen} />
+                {t('wizard_change')}
+              </button>
+            </div>
+            <div>
+              <dt>{t('wizard_summary_course')}</dt>
+              <dd>{t('wizard_summary_course_text')}</dd>
+            </div>
+          </dl>
         )}
 
         <div className="wizard-actions">
-          {step > 1 ? (
-            <button type="button" className="btn outline-secondary lg" onClick={() => setStep(step - 1)}>
+          {index > 0 ? (
+            <button type="button" className="btn outline-secondary lg" onClick={() => setIndex(index - 1)}>
               <Icon icon={faChevronLeft} />
               {t('back')}
             </button>
           ) : (
             <span />
           )}
-          {step < LAST_STEP ? (
-            <button type="submit" className="btn lg" disabled={!named}>
+          {step !== 'summary' ? (
+            <button type="submit" className="btn lg" disabled={!ready}>
               {t('next')}
               <Icon icon={faChevronRight} />
             </button>
           ) : (
-            <button type="submit" className="btn lg" disabled={!named || busy}>
+            <button type="submit" className="btn lg" disabled={busy}>
               <Icon icon={faCheck} />
               {t('contest_form_create_button')}
             </button>
