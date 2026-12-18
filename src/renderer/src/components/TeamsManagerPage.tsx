@@ -27,6 +27,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { PartyCard } from './PartyCard'
+import { TerrainsStat } from './Terrains'
 import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
@@ -133,6 +134,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
           <Stat value={state.teams.length} label={t('stat_teams')} />
           <Stat value={playerCount(state)} label={t('stat_players')} />
           <Stat value={inProgress.length} label={t('stat_parties')} />
+          <TerrainsStat state={state} />
         </div>
       </header>
 

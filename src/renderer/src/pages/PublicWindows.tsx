@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { partiesInProgress, type ContestState } from '@engine/index'
+import { isWaitingForTerrain, partiesInProgress, type ContestState, type Party } from '@engine/index'
 import { t } from '@shared/i18n'
 import { Num } from '../components/ui'
 import { RankingTable } from '../components/RankingTable'
@@ -68,7 +68,8 @@ function PublicHeader({ state, subtitle }: { state: ContestState | undefined; su
   )
 }
 
-function Confrontation({ state, teamA, teamB }: { state: ContestState; teamA: number; teamB: number }) {
+function Confrontation({ state, party }: { state: ContestState; party: Party }) {
+  const { teamA, teamB } = party
   const players = (id: number) => state.teams.find((team) => team.id === id)?.players.join(', ') ?? ''
   const side = (id: number) => (
     <div className="side">
@@ -80,7 +81,9 @@ function Confrontation({ state, teamA, teamB }: { state: ContestState; teamA: nu
     </div>
   )
   return (
-    <div className="confrontation">
+    <div className={`confrontation${isWaitingForTerrain(party) ? ' waiting' : ''}`}>
+      {party.terrain !== null && <div className="confrontation-terrain">{t('terrain', { number: party.terrain })}</div>}
+      {isWaitingForTerrain(party) && <div className="confrontation-terrain waiting">{t('terrain_waiting')}</div>}
       {side(teamA)}
       <div className="versus">{t('versus')}</div>
       {side(teamB)}
@@ -103,7 +106,7 @@ export function PublicPartiesWindow({ contestId }: { contestId: string }) {
         ) : (
           <div className="confrontations">
             {state &&
-              parties.map((party) => <Confrontation key={party.id} state={state} teamA={party.teamA} teamB={party.teamB} />)}
+              parties.map((party) => <Confrontation key={party.id} state={state} party={party} />)}
           </div>
         )}
       </div>

@@ -15,6 +15,13 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 ## [2.1.0] — non publiée
 
+### Ajouté
+
+- Terrains : indiquez combien de terrains vous avez (compteur « Terrains » en haut du concours).
+  Au tirage, chaque partie reçoit un terrain ; s'il y a plus de parties que de terrains, les suivantes
+  attendent et reçoivent automatiquement le premier terrain libéré. Le terrain s'affiche sur les cartes,
+  l'écran public et la feuille imprimée. Le nombre se modifie à tout moment, et s'annule avec « Annuler ».
+
 ### Technique
 
 - Une branche par version (`version/2.1.0`) : les modifications y sont préparées et vérifiées,

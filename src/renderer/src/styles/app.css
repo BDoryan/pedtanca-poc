@@ -1547,6 +1547,97 @@ h3 {
   color: var(--secondary-color);
   white-space: nowrap;
 }
+/* Compteur « Terrains » : un bouton, avec un crayon pour dire qu'il se règle. */
+.stat-button {
+  margin-left: 12px;
+  padding: 6px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--tertiary-bg);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.stat + .stat-button {
+  border-left: 1px solid var(--border-color);
+}
+.stat-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+}
+.stat-button:disabled {
+  cursor: default;
+}
+.stat-button .stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stat-button .stat-label svg {
+  font-size: 12px;
+  color: var(--primary);
+}
+
+/* Fenêtre des terrains : − nombre +, en grand. */
+.terrain-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+.stepper-button {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--primary);
+  font-size: 22px;
+  cursor: pointer;
+}
+.stepper-button:hover:not(:disabled) {
+  background: var(--primary);
+  color: #fff;
+}
+.stepper-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.stepper-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.stepper-value input {
+  width: 120px;
+  border: none;
+  border-bottom: 2px solid var(--border-color);
+  background: transparent;
+  font-family: var(--font-title);
+  font-size: 48px;
+  text-align: center;
+  color: var(--secondary);
+  -moz-appearance: textfield;
+}
+.stepper-value input::-webkit-inner-spin-button,
+.stepper-value input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.stepper-value input:focus {
+  outline: none;
+  border-bottom-color: var(--primary);
+}
+.stepper-value span {
+  font-size: 16px;
+  color: var(--secondary-color);
+}
 
 .teams-layout {
   flex: 1;
@@ -1867,6 +1958,30 @@ h3 {
 }
 .party-card.finished {
   gap: 4px;
+}
+.party-head-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* Terrain : pastille dorée, bien visible ; en attente : grisée avec un sablier. */
+.terrain-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--warning);
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.terrain-badge.waiting {
+  background: var(--tertiary-bg);
+  color: var(--secondary-color);
+  box-shadow: inset 0 0 0 1px var(--border-color);
 }
 .party-head {
   display: flex;
@@ -2361,6 +2476,24 @@ button.party-team:hover {
   gap: 22px;
   justify-content: center;
 }
+/* Terrain de la rencontre, en tête et en grand : c'est ce que les joueurs cherchent. */
+.confrontation-terrain {
+  align-self: flex-start;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: var(--warning);
+  color: var(--secondary);
+  font-family: var(--font-title);
+  font-size: 26px;
+  line-height: 1.3;
+}
+.confrontation-terrain.waiting {
+  background: var(--tertiary-bg);
+  color: var(--secondary-color);
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 700;
+}
 .confrontation {
   width: 480px;
   display: flex;
@@ -2491,9 +2624,21 @@ button.party-team:hover {
   background: #f0f0f0;
 }
 .sheet-party-number {
+  display: flex;
+  flex-direction: column;
+  gap: 2pt;
   font-size: 11pt;
   font-weight: 700;
   color: #333;
+}
+.sheet-terrain {
+  font-size: 13pt;
+  color: #000;
+}
+.sheet-terrain.waiting {
+  font-size: 9pt;
+  font-weight: 600;
+  color: #555;
 }
 .sheet-team {
   display: flex;

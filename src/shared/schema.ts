@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
+import { MAX_TERRAINS } from '../engine/contest'
 import { CONTEST_FILE_FORMAT, type ContestAction, type ContestFile } from '../engine/types'
 
 const seed = z.number().int().min(0).max(0xffffffff)
@@ -20,6 +21,7 @@ export const contestActionSchema = z.discriminatedUnion('type', [
     at
   }),
   z.object({ type: z.literal('nextRound'), seed, at }),
+  z.object({ type: z.literal('setTerrains'), count: z.number().int().min(0).max(MAX_TERRAINS), at }),
   z.object({ type: z.literal('finish') })
 ]) satisfies z.ZodType<ContestAction>
 

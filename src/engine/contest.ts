@@ -17,6 +17,7 @@ import {
 } from './types'
 
 export const MAX_SIMULATED_TEAMS = 512
+export const MAX_TERRAINS = 500
 
 export function isEditable(status: ContestStatus): boolean {
   return status === 'WAITING' || status === 'READY'
@@ -64,7 +65,8 @@ export function initialState(file: ContestFile): ContestState {
     nextTeamId: 1,
     startOrder: [],
     rounds: [],
-    autoNextRound: file.version === 1
+    autoNextRound: file.version === 1,
+    terrains: 0
   }
 }
 
@@ -79,7 +81,7 @@ export function replay(file: ContestFile): ContestState {
  */
 export function dispatch(file: ContestFile, action: ContestAction, now: Date): ContestFile {
   const timed =
-    action.type === 'start' || action.type === 'nextRound' || action.type === 'setResult'
+    action.type === 'start' || action.type === 'nextRound' || action.type === 'setResult' || action.type === 'setTerrains'
       ? { ...action, at: now.toISOString() }
       : action
   applyAction(replay(file), timed)
@@ -134,6 +136,8 @@ export function applyAction(state: ContestState, action: ContestAction): Contest
       return setResult(state, action.partyId, action.winner, action.loserScore, createRng(action.seed), action.at ?? null)
     case 'nextRound':
       return nextRound(state, createRng(action.seed), action.at ?? null)
+    case 'setTerrains':
+      return setTerrains(state, action.count, action.at ?? null)
     case 'finish':
       return finish(state)
   }
@@ -227,8 +231,12 @@ export function generateRound(state: ContestState, number: number, rng: Rng, dra
   }
   const parties: Party[] = []
   for (let i = 0; i + 1 < order.length; i += 2) {
+    // Avec des terrains : les premières parties reçoivent les terrains 1, 2… ; les autres attendent.
+    const index = parties.length
+    const terrain = state.terrains > 0 && index < state.terrains ? index + 1 : null
+    const waiting = state.terrains > 0 && terrain === null
     parties.push({
-      id: `r${number}-p${parties.length + 1}`,
+      id: `r${number}-p${index + 1}`,
       round: number,
       teamA: order[i] as number,
       teamB: order[i + 1] as number,
@@ -236,10 +244,53 @@ export function generateRound(state: ContestState, number: number, rng: Rng, dra
       pointsA: null,
       pointsB: null,
       drawnAt,
-      finishedAt: null
+      finishedAt: null,
+      terrain,
+      startedAt: waiting ? null : drawnAt
     })
   }
   return { number, parties, bye }
+}
+
+/** Partie qui attend qu'un terrain se libère pour commencer. */
+export function isWaitingForTerrain(party: Party): boolean {
+  return party.winner === null && party.terrain === null && party.startedAt === null && party.drawnAt !== null
+}
+
+/**
+ * Donne les terrains libres (de 1 au nombre de terrains) aux parties en attente du tour en cours,
+ * dans l'ordre des parties. Sans terrains (0), les parties en attente commencent simplement.
+ */
+function assignFreeTerrains(state: ContestState, at: string | null): ContestState {
+  const current = state.rounds.at(-1)
+  if (state.status !== 'START' || !current) return state
+  const busy = new Set(current.parties.filter((p) => p.winner === null && p.terrain !== null).map((p) => p.terrain))
+  const free: number[] = []
+  for (let terrain = 1; terrain <= state.terrains; terrain++) if (!busy.has(terrain)) free.push(terrain)
+  let changed = false
+  const parties = current.parties.map((party) => {
+    if (party.winner !== null || party.terrain !== null) return party
+    if (state.terrains === 0) {
+      if (party.startedAt !== null) return party
+      changed = true
+      return { ...party, startedAt: at }
+    }
+    const terrain = free.shift()
+    if (terrain === undefined) return party
+    changed = true
+    return { ...party, terrain, startedAt: party.startedAt ?? at }
+  })
+  if (!changed) return state
+  return { ...state, rounds: [...state.rounds.slice(0, -1), { ...current, parties }] }
+}
+
+/** Nombre de terrains, modifiable à tout moment : les parties en attente reçoivent aussitôt les terrains ajoutés. */
+function setTerrains(state: ContestState, count: number, at: string | null): ContestState {
+  if (state.status === 'FINISH') throw new ContestError('terrains_contest_finished')
+  if (!Number.isInteger(count) || count < 0 || count > MAX_TERRAINS) {
+    throw new ContestError('terrains_invalid_count', { max: String(MAX_TERRAINS) })
+  }
+  return assignFreeTerrains({ ...state, terrains: count }, at)
 }
 
 function setResult(
@@ -270,7 +321,8 @@ function setResult(
     ...current,
     parties: current.parties.map((p) => (p.id === partyId ? finished : p))
   }
-  const updated: ContestState = { ...state, rounds: [...state.rounds.slice(0, -1), round] }
+  // Le terrain libéré passe à la première partie qui l'attendait.
+  const updated = assignFreeTerrains({ ...state, rounds: [...state.rounds.slice(0, -1), round] }, at)
   // Anciens fichiers seulement : le tour suivant était tiré tout de suite.
   if (!state.autoNextRound || !isRoundComplete(updated)) return updated
   return { ...updated, rounds: [...updated.rounds, generateRound(updated, round.number + 1, rng, at)] }
@@ -328,9 +380,10 @@ export function canFinish(state: ContestState): boolean {
  * maintenant si elle est en cours. Inconnue (null) pour les parties enregistrées sans heure.
  */
 export function partyMinutes(party: Party, now: Date): number | null {
-  if (!party.drawnAt) return null
+  const began = party.startedAt ?? party.drawnAt
+  if (!began || isWaitingForTerrain(party)) return null
   const end = party.finishedAt ? Date.parse(party.finishedAt) : party.winner === null ? now.getTime() : NaN
-  const start = Date.parse(party.drawnAt)
+  const start = Date.parse(began)
   if (Number.isNaN(start) || Number.isNaN(end)) return null
   return Math.max(0, Math.floor((end - start) / 60000))
 }

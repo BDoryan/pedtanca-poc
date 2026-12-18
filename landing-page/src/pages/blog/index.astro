@@ -1,0 +1,24 @@
+---
+import Site from '../../layouts/Site.astro'
+import Articles from '../../components/Articles.astro'
+import { articles } from '../../blog'
+
+const posts = await articles()
+const description = 'Conseils pratiques pour préparer vos concours de pétanque et prendre en main PedTanca.'
+---
+<Site title="Le blog de PedTanca — Conseils pour les organisateurs" description={description}>
+  <header class="section">
+    <div class="wrap">
+      <h1>Le blog de PedTanca</h1>
+      <p class="lead">{description}</p>
+    </div>
+  </header>
+  <div class="wrap section">
+    {posts.length ? <Articles posts={posts} /> : <p>Aucun article pour le moment.</p>}
+  </div>
+</Site>
+
+<style>
+  header { background: var(--cream); text-align: center; border-bottom: 1px solid var(--line); }
+  p { margin: 1.15rem auto 0; max-width: 38rem; text-wrap: balance; }
+</style>

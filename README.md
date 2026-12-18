@@ -253,7 +253,7 @@ Le paquet `.deb` règle ces droits à l'installation.
 Avec l'accord de la personne seulement (case décochée par défaut dans la présentation, modifiable en bas de la
 barre latérale), l'application envoie quelques événements à PostHog, hébergement européen : `app_opened`,
 `contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`, `public_screen_opened`,
-`print_opened`, `feedback_opened`. Ils ne contiennent que des nombres et des choix de configuration, jamais de nom
+`print_opened`, `feedback_opened`, `terrains_set`. Ils ne contiennent que des nombres et des choix de configuration, jamais de nom
 de concours, d'équipe ou de joueur. Pas de profil de personne, un identifiant d'appareil tiré au hasard, oublié en
 cas de refus. Envoi direct par `fetch`, sans bibliothèque ni script tiers (`src/renderer/src/lib/analytics.ts`).
 

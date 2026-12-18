@@ -19,6 +19,13 @@ export interface Party {
   pointsB: number | null
   /** Heure du tirage du tour (ISO 8601), absente des fichiers enregistrés avant son ajout. */
   drawnAt: string | null
+  /**
+   * Terrain où se joue la partie (1, 2…), ou null : concours sans terrains, ou partie en attente
+   * qu'un terrain se libère.
+   */
+  terrain: number | null
+  /** Heure à laquelle la partie a commencé : le tirage, ou l'attribution de son terrain si elle a attendu. */
+  startedAt: string | null
   /** Heure de la saisie du résultat. */
   finishedAt: string | null
 }
@@ -49,6 +56,7 @@ export type ContestAction =
   | { type: 'start'; seed: number; at?: string }
   | { type: 'setResult'; partyId: string; winner: number; loserScore: number; seed: number; at?: string }
   | { type: 'nextRound'; seed: number; at?: string }
+  | { type: 'setTerrains'; count: number; at?: string }
   | { type: 'finish' }
 
 export const CONTEST_FILE_FORMAT = 'petanquemanager/contest'
@@ -87,6 +95,8 @@ export interface ContestState {
   rounds: Round[]
   /** Fichiers de version 1 : le tour suivant est tiré dès que le tour en cours est terminé. */
   autoNextRound: boolean
+  /** Nombre de terrains disponibles ; 0 : le concours ne gère pas les terrains. */
+  terrains: number
 }
 
 /** Erreur métier : `key` est une clé de traduction, `params` ses variables (%nom%). */
