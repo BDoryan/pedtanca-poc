@@ -126,7 +126,7 @@ export function UpdatePanel() {
       <div className="app-credits">
         {t('created_by')}{' '}
         <button type="button" className="link" onClick={() => void window.pm.openLink('author')}>
-          Doryan Bessière
+          Doryan Bessiere
         </button>
         <span aria-hidden="true"> · </span>
         <button type="button" className="link" onClick={() => void window.pm.openLink('repository')}>

@@ -78,12 +78,13 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const openedUrls = () => app.evaluate(() => (globalThis as { openedUrls?: string[] }).openedUrls ?? [])
     await expect.poll(openedUrls).toHaveLength(1)
     const report = new URL((await openedUrls())[0] ?? '')
-    expect(report.origin + report.pathname).toBe('https://github.com/BDoryan/pedtanca-poc/issues/new')
-    expect(report.searchParams.get('template')).toBe('bug.yml')
-    expect(report.searchParams.get('version')).toMatch(/^\d+\.\d+\.\d+$/)
-    expect(report.searchParams.get('system')).toContain('application de bureau')
+    expect(report.origin + report.pathname).toBe(
+      'https://docs.google.com/forms/d/e/1FAIpQLSc7lOq_-fQID9kS62XIkSnegugh0rUUv0bsEJkVR2HCy-5HYA/viewform'
+    )
+    expect(report.searchParams.get('entry.1500313409')).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(report.searchParams.get('entry.1783423165')).toMatch(/^Application de bureau \((Windows|MacOS|Linux)\)$/)
     // Pied : site du créateur et dépôt GitHub.
-    await updatePanel.getByRole('button', { name: 'Doryan Bessière' }).click()
+    await updatePanel.getByRole('button', { name: 'Doryan Bessiere' }).click()
     await updatePanel.getByRole('button', { name: 'GitHub' }).click()
     await expect.poll(openedUrls).toEqual([
       report.toString(),

@@ -45,8 +45,9 @@ GitHub → *Settings* → *Developer settings* → *Personal access tokens* → 
 
 Si une création échoue (jeton expiré, par exemple), Google envoie un e-mail au propriétaire du formulaire.
 
-## 4. Brancher l'application
+## 4. Branchement dans l'application
 
-Formulaire → **⋮** → **Obtenir le lien prérempli** → écrire `VERSION` dans « Version de PedTanca » et `APPAREIL`
-dans « Appareil » → **Obtenir le lien** → **Copier le lien**. Ce lien contient les numéros des deux champs
-(`entry.…=VERSION`, `entry.…=APPAREIL`) que l'application remplit.
+`src/shared/bugReport.ts` contient l'adresse du formulaire et les numéros de ses champs :
+`entry.1500313409` (Version de PedTanca, réponse courte) et `entry.1783423165` (Appareil, choix multiple :
+« Navigateur web (Google Chrome, Firefox, Edge, ...) », « Application de bureau (Windows) », « (MacOS) », « (Linux) »).
+Si une question est recréée ou un choix renommé dans le formulaire, mettre ce fichier à jour.

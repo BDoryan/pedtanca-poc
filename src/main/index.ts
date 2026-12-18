@@ -1,5 +1,4 @@
 import { writeFile } from 'node:fs/promises'
-import { release } from 'node:os'
 import { join } from 'node:path'
 import {
   app,
@@ -238,8 +237,8 @@ function registerIpc(): void {
     void shell.openExternal(LINKS[linkTarget.parse(target)])
   })
   handle(IPC.reportBug, () => {
-    const system = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[process.platform as string] ?? process.platform
-    void shell.openExternal(bugReportUrl({ version: app.getVersion(), system: `${system} ${release()} · application de bureau` }))
+    const device = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'linux'
+    void shell.openExternal(bugReportUrl({ version: app.getVersion(), device }))
   })
 }
 

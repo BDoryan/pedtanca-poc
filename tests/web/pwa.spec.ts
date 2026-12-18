@@ -32,17 +32,17 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   // Le service worker garde l'application sur l'appareil.
   await page.evaluate(() => (navigator as unknown as ServiceWorkerNavigator).serviceWorker.ready.then(() => undefined))
 
-  // « Signaler un problème » ouvre le formulaire du dépôt dans un nouvel onglet (GitHub est simulé ici).
-  await context.route('https://github.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'formulaire' }))
+  // « Signaler un problème » ouvre le formulaire Google dans un nouvel onglet (simulé ici).
+  await context.route('https://docs.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'formulaire' }))
   const [report] = await Promise.all([
     context.waitForEvent('page'),
     page.getByRole('button', { name: 'Signaler un problème' }).click()
   ])
   await report.waitForLoadState()
   const reportUrl = new URL(report.url())
-  expect(reportUrl.origin + reportUrl.pathname).toBe('https://github.com/BDoryan/pedtanca-poc/issues/new')
-  expect(reportUrl.searchParams.get('template')).toBe('bug.yml')
-  expect(reportUrl.searchParams.get('system')).toContain('version web')
+  expect(reportUrl.hostname).toBe('docs.google.com')
+  expect(reportUrl.searchParams.get('entry.1500313409')).toMatch(/^\d+\.\d+\.\d+$/)
+  expect(reportUrl.searchParams.get('entry.1783423165')).toBe('Navigateur web (Google Chrome, Firefox, Edge, ...)')
   await report.close()
 
   // Création d'un concours et de 4 équipes.

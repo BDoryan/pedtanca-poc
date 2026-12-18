@@ -39,36 +39,6 @@ function pickFile(): Promise<File | null> {
   })
 }
 
-/** Système et navigateur en quelques mots (« Windows · Chrome 131 »), pour un signalement de problème. */
-function describeBrowser(): string {
-  const ua = navigator.userAgent
-  const systems: [string, string][] = [
-    ['iPhone', 'iPhone'],
-    ['iPad', 'iPad'],
-    ['Android', 'Android'],
-    ['Windows', 'Windows'],
-    ['Mac OS X', 'macOS'],
-    ['CrOS', 'ChromeOS'],
-    ['Linux', 'Linux']
-  ]
-  const browsers: [RegExp, string][] = [
-    [/Edg\/(\d+)/, 'Edge'],
-    [/Firefox\/(\d+)/, 'Firefox'],
-    [/Chrome\/(\d+)/, 'Chrome'],
-    [/Version\/(\d+).*Safari/, 'Safari']
-  ]
-  const system = systems.find(([marker]) => ua.includes(marker))?.[1] ?? 'système inconnu'
-  let browser = 'navigateur inconnu'
-  for (const [pattern, name] of browsers) {
-    const match = ua.match(pattern)
-    if (match) {
-      browser = `${name} ${match[1]}`
-      break
-    }
-  }
-  return `${system} · ${browser}`
-}
-
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -136,8 +106,7 @@ export function createWebApi(): PetanqueApi {
       window.open(LINKS[target], '_blank', 'noopener')
     },
     reportBug: async () => {
-      const installed = window.matchMedia('(display-mode: standalone)').matches ? 'installée' : 'navigateur'
-      window.open(bugReportUrl({ version: __APP_VERSION__, system: `${describeBrowser()} · version web (${installed})` }), '_blank', 'noopener')
+      window.open(bugReportUrl({ version: __APP_VERSION__, device: 'web' }), '_blank', 'noopener')
     },
     exportContest: (contestId) =>
       attempt(async () => {
