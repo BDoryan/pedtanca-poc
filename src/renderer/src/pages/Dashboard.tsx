@@ -33,14 +33,12 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
   return (
     <div className={`contest-pane${active ? ' active' : ''}`}>
       <button type="button" className="contest-pane-open" aria-current={active ? 'page' : undefined} onClick={onOpen}>
-        <span className="title" title={file.name}>
+        <span className="title" title={`${file.name} · ${formationLabel(file)}`}>
           {file.name}
         </span>
         <span className="subtitle">
           <span className={`pane-tag ${info.tone}`}>{info.tag}</span>
-          <span className="meta">
-            {formationLabel(file)} · {teamsLabel(state.teams.length)}
-          </span>
+          <span className="meta">{teamsLabel(state.teams.length)}</span>
         </span>
       </button>
       <div className="pane-actions">
@@ -156,7 +154,7 @@ export function Dashboard() {
             {t('create_contest')}
           </button>
           {window.pm.importContest && (
-            <button type="button" className="btn outline-light sm block" onClick={() => void importContest()}>
+            <button type="button" className="btn outline-light block" onClick={() => void importContest()}>
               <Icon icon={faFileImport} />
               {t('import_contest')}
             </button>

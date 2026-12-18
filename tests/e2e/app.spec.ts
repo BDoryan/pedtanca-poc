@@ -351,7 +351,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.getByRole('button', { name: 'Terminer le concours' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
     await expect(page.locator('.contest-pane .pane-tag')).toHaveText('Terminé')
-    await expect(page.locator('.contest-pane .meta')).toHaveText('Doublette · 5 équipes')
+    await expect(page.locator('.contest-pane .meta')).toHaveText('5 équipes')
     await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
     await expect(page.locator('.board .round-row')).toHaveCount(1)
     await expect(page.locator('.ranking-table tbody tr')).toHaveCount(5)

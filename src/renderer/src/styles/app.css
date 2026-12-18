@@ -457,19 +457,13 @@ h3 {
   width: 112px;
   height: 112px;
 }
-/* Accueil : une entrée de menu, surlignée quand on y est. */
+/* Tableau de bord : une entrée de menu, surlignée quand on y est. */
 .sidebar-home {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 0 14px;
-  border: none;
-  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
   background: transparent;
   color: rgba(255, 255, 255, 0.9);
-  font-size: 17px;
-  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
@@ -486,13 +480,28 @@ h3 {
   gap: 8px;
   padding: 0 20px;
 }
-.sidebar .sidebar-actions .btn {
-  min-height: 42px;
+/* Les trois entrées du haut : même hauteur, même texte, icônes dans une même colonne. */
+.sidebar .sidebar-actions .btn,
+.sidebar-home {
+  min-height: 46px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 16px;
+  border-radius: var(--radius-lg);
   font-size: 16px;
+  font-weight: 600;
 }
-.sidebar .sidebar-actions .btn.sm {
-  min-height: 36px;
-  font-size: 15px;
+.sidebar .sidebar-actions svg {
+  width: 18px;
+  flex: 0 0 18px;
+}
+.sidebar .sidebar-actions .btn.outline-light {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.sidebar .sidebar-actions .btn.outline-light:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.7);
 }
 .sidebar .section-title {
   margin: 4px 20px 0;
@@ -760,8 +769,8 @@ h3 {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: 6px;
+  padding: 10px 14px;
   border: none;
   border-radius: var(--radius-lg);
   background: none;
@@ -784,9 +793,9 @@ h3 {
 }
 .contest-pane .subtitle {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 10px;
+  white-space: nowrap;
 }
 .contest-pane .meta {
   font-size: 14px;
@@ -794,9 +803,9 @@ h3 {
 }
 /* État en un mot, comme sur l'accueil. */
 .pane-tag {
-  padding: 3px 12px;
+  padding: 2px 10px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
 }
 .pane-tag.registration {
