@@ -224,7 +224,7 @@
   "first_run_github": "Voir le projet sur GitHub",
   "first_run_start": "Commencer",
   "first_run_consent_label": "Aider à améliorer PedTanca",
-  "first_run_consent_text": "En cochant cette case, vous acceptez l'envoi de statistiques anonymes : seulement les fonctions utilisées (par exemple « un concours a été créé »), jamais les noms des concours, des équipes ou des joueurs. Vous pourrez changer d'avis en bas de la barre latérale.",
+  "first_run_consent_text": "J’accepte que PedTanca envoie à PostHog en Europe des statistiques sur les fonctions utilisées, la version de l’application et mon système. Les noms des concours, des équipes et des joueurs restent privés. Je peux changer d’avis en bas de la barre latérale.",
   "analytics_toggle": "Partager des statistiques anonymes",
   "welcome_hello": "Bonjour !",
   "welcome_today_question": "Que voulez-vous faire aujourd'hui ?",

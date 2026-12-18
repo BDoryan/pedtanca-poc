@@ -8,10 +8,11 @@ import { useSyncExternalStore } from 'react'
  * La clé de projet PostHog (« phc_… ») est publique par nature : elle permet seulement d'envoyer des
  * événements, pas de les lire. Elle peut aussi être fournie à la compilation par VITE_POSTHOG_KEY.
  */
-const POSTHOG_KEY = ''
+const POSTHOG_KEY = 'phc_mgVRFVtzKKU8pwnMaLSM3Bwioujd9TPCq4QNp6KKXYmM'
 const POSTHOG_HOST = 'https://eu.i.posthog.com'
 
-const KEY: string = (import.meta.env.VITE_POSTHOG_KEY as string | undefined) || POSTHOG_KEY
+// Une valeur explicitement vide désactive les statistiques, y compris pour un fork.
+const KEY = import.meta.env.VITE_POSTHOG_KEY?.trim() ?? POSTHOG_KEY
 const CONSENT_KEY = 'pedtanca:analytics'
 const ID_KEY = 'pedtanca:analytics-id'
 
@@ -122,6 +123,7 @@ export function track(event: AnalyticsEvent, properties: Record<string, string |
   }
   void fetch(`${POSTHOG_HOST}/i/v0/e/`, {
     method: 'POST',
+    referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     keepalive: true

@@ -246,13 +246,16 @@ Le paquet `.deb` règle ces droits à l'installation.
 Avec l'accord de la personne seulement (case décochée par défaut dans la présentation, modifiable en bas de la
 barre latérale), l'application envoie quelques événements à PostHog, hébergement européen : `app_opened`,
 `contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`, `public_screen_opened`,
-`print_opened`, `feedback_opened`. Ils ne contiennent que des nombres et des choix de configuration, jamais de nom
-de concours, d'équipe ou de joueur. Pas de profil de personne, un identifiant d'appareil tiré au hasard, oublié en
-cas de refus. Envoi direct par `fetch`, sans bibliothèque ni script tiers (`src/renderer/src/lib/analytics.ts`).
+`print_opened`, `feedback_opened`. Ils indiquent la version de PedTanca, la plateforme (web ou bureau), le système
+d'exploitation et, selon l'action, des compteurs ou des choix de configuration. Les noms des concours, des équipes
+et des joueurs ne sont jamais transmis. L'application utilise un identifiant aléatoire, supprimé en cas de refus,
+sans créer de profil de personne. Envoi direct par `fetch`, sans bibliothèque ni script tiers (`src/renderer/src/lib/analytics.ts`).
 
-La clé de projet (`phc_…`, publique par nature) se met dans `POSTHOG_KEY` de ce fichier, ou à la compilation dans
-`VITE_POSTHOG_KEY`. Sans clé, rien n'est envoyé et la question n'est pas posée. Dans le projet PostHog, activer
-*Discard client IP data*.
+Les versions web et bureau utilisent la clé publique du projet PedTanca (`phc_…`) définie dans `POSTHOG_KEY`.
+Pour utiliser un autre projet européen, définissez `VITE_POSTHOG_KEY` dans un fichier `.env.local` à la racine
+avant de compiler. Laissez cette variable vide (`VITE_POSTHOG_KEY=`) pour désactiver les envois et masquer
+la demande d'accord. N'utilisez jamais de clé personnelle ou secrète dans l'application.
+Dans le projet PostHog, activez *Discard client IP data*.
 
 </details>
 

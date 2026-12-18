@@ -23,6 +23,7 @@ function versionFile(): Plugin {
 
 export default defineConfig({
   root: resolve(import.meta.dirname, 'src/web'),
+  envDir: import.meta.dirname,
   base: './',
   define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {

@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
+import { checkAnalytics } from '../analytics'
 
 const SHOTS = process.env.PM_SCREENSHOTS
 const HEADLESS = process.env.PM_HEADED ? [] : ['--ozone-platform=headless']
@@ -51,6 +52,20 @@ async function okay(page: Page): Promise<void> {
   await page.getByRole('dialog').getByRole('button', { name: "D'accord" }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
+
+test('PostHog respecte le consentement sur ordinateur', async () => {
+  const userData = mkdtempSync(join(tmpdir(), 'pm-analytics-'))
+  try {
+    const { app, page } = await launch(userData)
+    try {
+      await checkAnalytics(page, 'desktop')
+    } finally {
+      await app.close()
+    }
+  } finally {
+    rmSync(userData, { recursive: true, force: true })
+  }
+})
 
 test('parcours complet : création, inscriptions, tours, annuler, écrans publics, impression, fin', async () => {
   const userData = mkdtempSync(join(tmpdir(), 'pm-e2e-'))
