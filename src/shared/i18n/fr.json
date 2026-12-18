@@ -281,5 +281,21 @@
   "home": "Tableau de bord",
   "contest_save_label": "Sauvegarder « %name% »",
   "contest_delete_label": "Supprimer « %name% »",
-  "update_check_short": "Vérifier"
+  "update_check_short": "Vérifier",
+  "terrains_invalid_count": "Indiquez un nombre de terrains entre 0 et %max%.",
+  "terrains_contest_finished": "Le concours est terminé : les terrains ne peuvent plus être modifiés.",
+  "terrains_dialog_title": "Combien de terrains ?",
+  "terrains_dialog_message": "Au tirage, chaque partie reçoit un terrain. S'il y a plus de parties que de terrains, les suivantes attendent qu'un terrain se libère.",
+  "terrains_none": "Pas de terrains",
+  "terrains_save": "Valider",
+  "terrains_less": "Un terrain de moins",
+  "terrains_more": "Un terrain de plus",
+  "terrains_count_label": "Nombre de terrains",
+  "terrains_unit_one": "terrain",
+  "terrains_unit_many": "terrains",
+  "stat_terrains": "Terrains",
+  "terrain": "Terrain %number%",
+  "terrain_waiting": "En attente d'un terrain",
+  "terrain_waiting_short": "En attente",
+  "print_terrain_waiting": "Terrain à venir"
 }

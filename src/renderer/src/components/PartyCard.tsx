@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
-import { faRotateLeft, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
+import { isWaitingForTerrain, newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
+import { faHourglassHalf, faLocationDot, faRotateLeft, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
@@ -171,6 +171,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
       <article className={`party-row card${finished ? ' finished' : ''}`} aria-label={label}>
         <span className="party-row-number">
           {t('party_number', { number })}
+          <TerrainBadge party={party} />
           <PartyTime party={party} compact />
         </span>
         {row(party.teamA, party.pointsA)}
@@ -183,13 +184,35 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   return (
     <article className={`party-card card${finished ? ' finished' : ''}`} aria-label={label}>
       <header className="party-head">
-        <span>{t('party_number', { number })}</span>
+        <span className="party-head-main">
+          {t('party_number', { number })}
+          <TerrainBadge party={party} />
+        </span>
         <PartyTime party={party} />
       </header>
       {row(party.teamA, party.pointsA)}
       {separator}
       {row(party.teamB, party.pointsB)}
     </article>
+  )
+}
+
+/** Terrain de la partie, ou « En attente » tant qu'aucun terrain n'est libre. */
+function TerrainBadge({ party }: { party: Party }) {
+  if (party.terrain !== null) {
+    return (
+      <span className="terrain-badge">
+        <Icon icon={faLocationDot} />
+        {t('terrain', { number: party.terrain })}
+      </span>
+    )
+  }
+  if (!isWaitingForTerrain(party)) return null
+  return (
+    <span className="terrain-badge waiting" title={t('terrain_waiting')}>
+      <Icon icon={faHourglassHalf} />
+      {t('terrain_waiting_short')}
+    </span>
   )
 }
 
@@ -211,6 +234,7 @@ function useMinutes(party: Party): number | null {
  */
 function PartyTime({ party, compact = false }: { party: Party; compact?: boolean }) {
   const minutes = useMinutes(party)
+  if (isWaitingForTerrain(party)) return null
   if (party.winner === null && !compact) {
     return (
       <span className="party-time running" title={minutes === null ? undefined : t('party_running_for', { duration: formatMinutes(minutes) })}>

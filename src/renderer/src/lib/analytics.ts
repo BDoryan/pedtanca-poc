@@ -28,6 +28,7 @@ export type AnalyticsEvent =
   | 'public_screen_opened'
   | 'print_opened'
   | 'feedback_opened'
+  | 'terrains_set'
 
 /** Vrai quand une clé de projet est configurée : la question de l'accord peut alors être posée. */
 export const analyticsAvailable = KEY !== ''

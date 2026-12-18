@@ -1,0 +1,215 @@
+---
+import { Image } from 'astro:assets'
+import Site from '../layouts/Site.astro'
+import Articles from '../components/Articles.astro'
+import Demo from '../components/Demo.astro'
+import Icon from '../components/Icon.astro'
+import { articles } from '../blog'
+import { application, download, repository } from '../links'
+import court from '../assets/boulodrome.webp'
+import drawings from '../assets/illustrations.webp'
+
+const recent = (await articles()).slice(0, 3)
+const features = [
+  ['Inscriptions', 'Enregistrez les joueurs en tête-à-tête, doublette ou triplette.'],
+  ['Tirage des parties', 'Lancez chaque tour quand les équipes sont prêtes.'],
+  ['Saisie des scores', 'Sélectionnez le gagnant et les points de son adversaire.'],
+  ['Classement', 'Affichez les résultats en direct ou imprimez le classement.']
+]
+---
+<Site title="PedTanca — Logiciel gratuit de gestion de concours de pétanque"
+  description="Organisez vos concours de pétanque avec PedTanca. Inscriptions, tirages, scores et classements sur ordinateur ou tablette, même hors ligne.">
+  <section class="hero">
+    <Image class="court" src={court} alt="" widths={[750, 1050, 1536]} sizes="(max-width: 760px) 118vw, 68vw" quality={87} priority />
+    <div class="wrap">
+      <h1>Vos concours<br />de pétanque,<br /><span>simplifiés.<svg viewBox="0 0 360 20" fill="currentColor" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M2 14C55 4 194-6 329 6l30 6-14 1 11 3C228 6 120 10 5 19l11-3Z" />
+      </svg></span></h1>
+      <p class="lead">PedTanca vous accompagne de l’inscription des équipes au classement final, même sans Internet.</p>
+      <div class="actions">
+        <a class="button" href={application}><Icon name="screen" />Ouvrir l’application</a>
+        <Demo />
+      </div>
+      <ul class="benefits">
+        {['100 % gratuit', 'Sans compte', 'Hors ligne'].map(label => (
+          <li><Icon name="check" />{label}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section id="fonctionnalites" aria-label="Fonctionnalités">
+    <div class="wrap features">
+      {features.map(([title, detail], i) => (
+        <div>
+          <div class="art" aria-hidden="true">
+            <Image src={drawings} width={760} alt="" style={`transform: translateX(${i % 2 ? -75 : -25}%); top: ${i < 2 ? 0 : -100}%`} />
+          </div>
+          <h2>{title}</h2>
+          <p>{detail}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+  {recent.length > 0 && (
+    <section class="wrap section">
+      <div class="blog-heading">
+        <h2>Le blog de PedTanca</h2>
+        <a href="/blog/" class="link">Tous les articles</a>
+      </div>
+      <Articles posts={recent} />
+    </section>
+  )}
+  <section id="faq" class="section">
+    <div class="wrap">
+      <h2>Questions fréquentes</h2>
+      <div>
+        <details>
+          <summary>PedTanca est-il vraiment gratuit ?</summary>
+          <p>Oui. Vous pouvez l’utiliser sans abonnement et sans créer de compte. C’est un logiciel libre créé par Doryan Bessiere pour son club. Son <a class="link" href={repository}>code source</a> est public.</p>
+        </details>
+        <details>
+          <summary>Peut-on organiser un concours sans Internet ?</summary>
+          <p>Oui. <a class="link" href={download}>Téléchargez le logiciel</a> pour Windows, macOS ou Linux avant de partir. Si vous préférez la <a class="link" href={application}>version web</a>, ouvrez-la une première fois avec Internet sur l’appareil que vous utiliserez au club.</p>
+        </details>
+        <details>
+          <summary>Quels concours peut-on organiser ?</summary>
+          <p>À partir de quatre équipes déjà formées, en tête-à-tête, doublette ou triplette. Les parties se jouent en 13 points. À la fin de chaque tour, vous décidez d’en lancer un autre ou de terminer le concours.</p>
+        </details>
+        <details>
+          <summary>Quel matériel faut-il prévoir ?</summary>
+          <p>Un ordinateur ou une tablette à l’horizontale avec un écran d’au moins 1 024 pixels de large. Pour afficher les rencontres au public, vous pouvez brancher un deuxième écran sur l’ordinateur.</p>
+        </details>
+        <details>
+          <summary>Où sont enregistrés mes concours ?</summary>
+          <p>Vos concours restent sur votre appareil. Sur la version web, utilisez « Télécharger une sauvegarde » dans « Mes concours » avant de vider les données du navigateur ou de changer d’appareil. Vous pourrez ensuite utiliser « Restaurer une sauvegarde ».</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #fff5df;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    opacity: .14;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.85'/%3E%3C/svg%3E");
+  }
+  .court {
+    width: 68%;
+    height: 100%;
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    object-fit: cover;
+    object-position: 70% 80%;
+    mask-image: linear-gradient(90deg, transparent 3%, #000 29%);
+  }
+  .hero .wrap { padding-block: clamp(3rem, 5vw, 5rem); }
+  h1 { font-size: clamp(3.2rem, 5.05vw, 4.65rem); line-height: 1.08; letter-spacing: -.035em; }
+  h1 span { color: var(--wine); position: relative; }
+  h1 svg { position: absolute; width: 100%; height: .27em; left: 0; bottom: -.06em; color: var(--gold); }
+  .lead { max-width: min(41%, 30rem); margin-block: 2rem 1.7rem; }
+  .actions, .benefits, .benefits li { display: flex; align-items: center; }
+  .actions { gap: 1rem; }
+  .benefits { list-style: none; gap: 1.35rem; padding: 0; margin: 1.5rem 0 0; }
+  .benefits li { gap: .45rem; font-size: .94rem; font-weight: 580; }
+  .benefits svg { width: 1.15rem; color: var(--wine); }
+
+  #fonctionnalites { border-block: 1px solid var(--line); }
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); padding: 2.8rem 0; text-align: center; }
+  .features > div { position: relative; padding-inline: clamp(.85rem, 1.6vw, 1.55rem); }
+  .features > div + div::before {
+    content: "";
+    position: absolute;
+    inset: 8% auto 8% 0;
+    border-left: 1px dashed #cfbfa6;
+  }
+  .art { position: relative; margin: 0 auto 1rem; height: 4.65rem; width: 7.5rem; overflow: hidden; mix-blend-mode: multiply; }
+  .art img { position: absolute; max-width: none; left: 50%; width: auto; height: 200%; }
+  .features h2 { font-size: clamp(1.15rem, 1.55vw, 1.4rem); margin-bottom: .5rem; }
+  .features p { max-width: 17rem; margin-inline: auto; line-height: 1.55; }
+  .blog-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+  #faq { background: var(--cream); border-top: 1px solid var(--line); }
+  #faq .wrap { display: grid; grid-template-columns: 1fr 1.8fr; gap: 2rem; }
+  details { border-bottom: 1px solid #d6c5a5; }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.12rem;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 0;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--wine); font-size: 1.5rem; font-weight: 500; line-height: 1; }
+  details[open] summary::after { content: '−'; }
+  details p { padding-bottom: 1.5rem; }
+
+  @media (min-width: 94rem) {
+    .hero .wrap { padding-block: min(6vw, 7rem); }
+    .court { width: calc(50% + 17rem); }
+  }
+  @media (max-width: 74rem) {
+    .hero .button, .actions :global(.button) { font-size: 1rem; padding-inline: 1rem; }
+    .court { width: 63%; mask-image: linear-gradient(90deg, transparent 4%, #000 30%); }
+    .lead { max-width: 45%; }
+  }
+  @media (max-width: 62rem) {
+    .features { grid-template-columns: 1fr 1fr; gap: 2.5rem 0; }
+    .features > div:nth-child(3)::before { display: none; }
+    #faq .wrap { grid-template-columns: 1fr; gap: 1.25rem; }
+    .court { width: 58%; mask-image: linear-gradient(90deg, transparent, #000 40%); }
+    .lead { max-width: 50%; }
+    .benefits { gap: .9rem; }
+    .benefits li { font-size: .875rem; gap: .3rem; }
+    .actions { gap: .65rem; }
+    .actions :global(.button) { padding-inline: .8rem; gap: .45rem; }
+  }
+  @media (max-width: 47.5rem) {
+    .hero { display: flex; flex-direction: column-reverse; text-align: center; }
+    .hero .wrap { padding-block: 2.8rem 0; }
+    h1 { font-size: clamp(2.35rem, 9.5vw, 3.65rem); }
+    .court {
+      position: relative;
+      max-width: none;
+      width: 120%;
+      margin: -1rem 0 0 -20%;
+      height: auto;
+      mask-image: linear-gradient(transparent, #000 23%);
+    }
+    .lead { margin: 1.65rem auto 1.25rem; max-width: 29rem; }
+    .benefits, .actions { justify-content: center; }
+    .benefits { margin-top: 1rem; flex-wrap: wrap; gap: .3rem .9rem; }
+    .actions :global(.button) { min-height: 3.15rem; font-size: .95rem; }
+    .features { padding: 2rem 0; }
+    .features > div { padding: 0 .65rem; }
+    .art { width: 6rem; height: 3.75rem; }
+    .features h2 { font-size: 1.08rem; }
+  }
+  @media (max-width: 27rem) {
+    .actions :global(.button) { padding-inline: .65rem; gap: .35rem; }
+    .actions :global(svg) { width: 1.1rem; }
+    .benefits { gap: .25rem .65rem; }
+    .benefits li { font-size: .82rem; }
+    .benefits svg { width: 1rem; }
+  }
+  @media (max-width: 23rem) {
+    .actions { flex-direction: column; }
+    .actions :global(.button) { width: 100%; }
+    .features { grid-template-columns: 1fr; }
+    .features > div::before { display: none; }
+  }
+</style>

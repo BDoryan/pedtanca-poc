@@ -1,0 +1,163 @@
+---
+import '@fontsource/bevan/latin-400.css'
+import '@fontsource-variable/inter'
+import '../styles/global.css'
+import Icon from '../components/Icon.astro'
+import { application, download, repository } from '../links'
+
+interface Props {
+  title: string
+  description: string
+  article?: boolean
+}
+const { title, description, article } = Astro.props
+const home = Astro.url.pathname === '/'
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#7c2b25" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="masthead">
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/pedtanca.png" alt="" width="72" height="72" />
+          PedTanca
+        </a>
+        <button class="toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+          <Icon name="menu" /><Icon name="close" />
+        </button>
+        <nav id="navigation" aria-label="Navigation principale">
+          <a href="/" aria-current={home ? 'page' : undefined}>Accueil</a>
+          <a href="/#fonctionnalites">Fonctionnalités</a>
+          <a href="/blog/" aria-current={home ? undefined : article ? 'location' : 'page'}>Blog</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <a class="button download" href={download}><Icon name="download" />Télécharger</a>
+      </div>
+    </header>
+    <main id="contenu"><slot /></main>
+    <footer>
+      <div class="wrap bar">
+        <a class="brand" href="/">PedTanca</a>
+        <nav aria-label="Pied de page">
+          <a href={application}>Application web</a>
+          <a href={download}>Télécharger</a>
+          <a href="/blog/">Blog</a>
+          <a href={repository}>Code source</a>
+        </nav>
+        <span>Créé par <a href="https://www.doryanbessiere.fr">Doryan Bessiere</a></span>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>('.toggle')!
+      const bar = menu.closest('header')!
+      menu.addEventListener('click', () => {
+        menu.ariaExpanded = String(menu.ariaExpanded !== 'true')
+      })
+      document.addEventListener('click', (event) => {
+        if (!menu.contains(event.target as Node)) menu.ariaExpanded = 'false'
+      })
+      bar.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.ariaExpanded === 'true') {
+          menu.ariaExpanded = 'false'
+          menu.focus()
+        }
+      })
+      bar.addEventListener('focusout', (event) => {
+        if (!bar.contains(event.relatedTarget as Node)) menu.ariaExpanded = 'false'
+      })
+    </script>
+  </body>
+</html>
+
+<style>
+  .masthead {
+    position: relative;
+    z-index: 1;
+    border-bottom: 1px solid var(--line);
+    background-color: var(--paper);
+  }
+
+  .bar, nav, .brand {
+    display: flex;
+    align-items: center;
+  }
+
+  .bar { min-height: 94px; justify-content: space-between; gap: 1.5rem; }
+  .brand { font: 1.75rem var(--display); gap: .75rem; letter-spacing: -.04em; }
+  nav { gap: clamp(1.25rem, 3vw, 3rem); }
+  nav a { position: relative; font-weight: 650; }
+  header nav a { padding-block: .7rem; font-size: 1.05rem; }
+  header nav a:is(:hover, [aria-current]) { color: var(--wine); }
+  header nav a[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 .22rem;
+    height: 3px;
+    background: var(--wine);
+    border-radius: 50% 30%;
+    transform: rotate(-1.5deg);
+  }
+
+  .download { min-height: 3.05rem; padding-inline: 1.35rem; font-size: 1rem; }
+  .toggle { display: none; }
+  footer { color: var(--paper); background: var(--brown); padding-block: 1rem; }
+  footer span { font-size: .9rem; }
+  footer span a, footer a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  @media (max-width: 62rem) {
+    .brand { font-size: 1.45rem; gap: .55rem; }
+    .brand img { width: 3.75rem; height: auto; }
+    footer .bar { flex-direction: column; padding: 1.5rem 0; }
+    footer nav { flex-wrap: wrap; justify-content: center; gap: .9rem 1.5rem; }
+  }
+  @media (max-width: 56rem) {
+    .bar { min-height: 76px; gap: .75rem; }
+    .download { margin-left: auto; padding: .6rem 1rem; min-height: 2.75rem; }
+    .toggle {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      background: none;
+      border: none;
+      order: 1;
+    }
+    .toggle[aria-expanded="true"] svg:first-child,
+    .toggle[aria-expanded="false"] svg:last-child,
+    .toggle[aria-expanded="false"] + nav { display: none; }
+    header nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: .25rem;
+      padding: .75rem 6% 1.5rem;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 14px #452a1e10;
+    }
+    header nav a[aria-current]::after { display: none; }
+  }
+  @media (max-width: 31rem) {
+    .bar { gap: .35rem; }
+    .brand { font-size: 1.18rem; gap: .35rem; }
+    .brand img { width: 3rem; }
+    .download { padding: .5rem .75rem; gap: .4rem; font-size: .875rem; }
+    .download svg { width: 1.05rem; }
+  }
+  @media (max-width: 23rem) {
+    .brand { font-size: 0; }
+    footer .brand { font-size: 1.25rem; }
+  }
+</style>

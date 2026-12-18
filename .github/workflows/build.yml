@@ -1,9 +1,11 @@
 # Construit PedTanca à chaque envoi sur GitHub.
-# 1. Vérifications : types, tests unitaires, parcours complet dans Electron.
-# 2. Installeurs Linux (AppImage, deb), Windows (exe) et macOS (dmg, zip), numérotés
-#    <majeure>.<mineure>.<numéro du lancement>, téléchargeables dans « Artifacts ».
-# 3. Sur main : publication automatique d'une Release GitHub avec les installeurs et les
-#    fichiers latest*.yml que lisent les applications installées pour se mettre à jour.
+# Les modifications se préparent sur une branche version/X.Y.Z, puis rejoignent main pour être publiées.
+# 1. Vérifications : version et journal des modifications, types, tests unitaires, parcours complets.
+# 2. Installeurs Linux (AppImage, deb), Windows (exe) et macOS (dmg, zip), numérotés comme
+#    package.json, téléchargeables dans « Artifacts » (sur toutes les branches).
+# 3. Sur main : publication de la Release vX.Y.Z, avec les installeurs, les fichiers latest*.yml
+#    que lisent les applications installées, et la section du CHANGELOG comme notes.
+#    Une version déjà publiée n'est jamais republiée.
 # 4. Sur main : publication de la version web installable (PWA) sur GitHub Pages.
 name: Build
 
@@ -30,6 +32,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
+      # La version de package.json a sa section dans le journal ; une branche version/X.Y.Z porte bien X.Y.Z.
+      - name: Version et journal des modifications
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if ! grep -qF "## [$version]" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::Aucune section « ## [$version] » pour la version de package.json."
+            exit 1
+          fi
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          if [[ "$branch" == version/* && "${branch#version/}" != "$version" ]]; then
+            echo "::error file=package.json::La branche $branch ne correspond pas à la version $version."
+            exit 1
+          fi
+          echo "Version $version sur la branche $branch."
 
       - uses: actions/setup-node@v4
         with:
@@ -99,12 +117,6 @@ jobs:
       - name: Installation des dépendances
         run: npm ci
 
-      - name: Numéro de version
-        shell: bash
-        run: |
-          base=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
-          npm version "$base.${{ github.run_number }}" --no-git-tag-version
-
       - name: Compilation
         run: npm run build
 
@@ -137,6 +149,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - name: Récupération des installeurs
         uses: actions/download-artifact@v4
         with:
@@ -149,7 +163,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^version: //p' installeurs/latest-linux.yml)
-          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          draft=$(gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = "false" ]; then
+            echo "La version $version est déjà publiée : rien à faire."
+            exit 0
+          fi
+          # Notes : la section « ## [X.Y.Z] » du journal des modifications, sans son titre.
+          awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } on && /^## \[/ { exit } on' CHANGELOG.md > notes.md
+          if [ "$draft" = "true" ]; then
             # Relance après un essai interrompu : on complète la version déjà créée.
             gh release upload "v$version" installeurs/* --repo "$GITHUB_REPOSITORY" --clobber
           else
@@ -158,10 +179,10 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "PedTanca $version" \
-              --generate-notes \
+              --notes-file notes.md \
               --draft
           fi
-          gh release edit "v$version" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release edit "v$version" --repo "$GITHUB_REPOSITORY" --notes-file notes.md --draft=false --latest
 
   pages:
     name: Version web (GitHub Pages)
@@ -185,12 +206,6 @@ jobs:
 
       - name: Installation des dépendances
         run: npm ci
-
-      - name: Numéro de version
-        shell: bash
-        run: |
-          base=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
-          npm version "$base.${{ github.run_number }}" --no-git-tag-version
 
       - name: Compilation de la version web
         run: npm run build:web

@@ -13,6 +13,7 @@ import {
   isRoundComplete,
   partiesInProgress,
   partyMinutes,
+  isWaitingForTerrain,
   playerRanking,
   redo,
   replay,
@@ -247,6 +248,59 @@ describe('tours', () => {
     expect(partiesInProgress(state)).toHaveLength(2)
     const party = state.rounds[0]?.parties[0]
     expect(currentPartyOf(state, party?.teamA ?? -1)?.id).toBe(party?.id)
+  })
+})
+
+describe('terrains', () => {
+  const at = (minutes: number) => new Date(Date.UTC(2026, 11, 19, 14, minutes))
+  const current = (file: ReturnType<typeof withTeams>) => replay(file).rounds.at(-1)?.parties ?? []
+
+  it('donne un terrain aux premières parties du tirage, les autres attendent', () => {
+    const ready = dispatch(withTeams(10), { type: 'setTerrains', count: 3 }, at(0))
+    const parties = current(dispatch(ready, { type: 'start', seed: 4 }, at(0)))
+    expect(parties.map((party) => party.terrain)).toEqual([1, 2, 3, null, null])
+    expect(parties.map(isWaitingForTerrain)).toEqual([false, false, false, true, true])
+    expect(partyMinutes(parties[3]!, at(30))).toBeNull()
+    expect(partyMinutes(parties[0]!, at(30))).toBe(30)
+  })
+
+  it('passe le terrain libéré à la première partie qui attend', () => {
+    let file = dispatch(dispatch(withTeams(10), { type: 'setTerrains', count: 3 }, at(0)), { type: 'start', seed: 4 }, at(0))
+    const second = current(file)[1]!
+    file = dispatch(file, { type: 'setResult', partyId: second.id, winner: second.teamA, loserScore: 5, seed: 1 }, at(20))
+    let parties = current(file)
+    expect(parties[1]).toMatchObject({ terrain: 2, finishedAt: at(20).toISOString() })
+    expect(parties[3]).toMatchObject({ terrain: 2, startedAt: at(20).toISOString() })
+    expect(parties[4]?.terrain).toBeNull()
+    expect(partyMinutes(parties[3]!, at(45))).toBe(25)
+
+    const first = parties[0]!
+    file = dispatch(file, { type: 'setResult', partyId: first.id, winner: first.teamB, loserScore: 2, seed: 1 }, at(30))
+    parties = current(file)
+    expect(parties[4]).toMatchObject({ terrain: 1, startedAt: at(30).toISOString() })
+  })
+
+  it('attribue tout de suite les terrains ajoutés en cours de tour, et retire l’attente sans terrains', () => {
+    let file = dispatch(dispatch(withTeams(10), { type: 'setTerrains', count: 2 }, at(0)), { type: 'start', seed: 4 }, at(0))
+    file = dispatch(file, { type: 'setTerrains', count: 4 }, at(10))
+    expect(current(file).map((party) => party.terrain)).toEqual([1, 2, 3, 4, null])
+    expect(current(file)[2]?.startedAt).toBe(at(10).toISOString())
+
+    file = dispatch(file, { type: 'setTerrains', count: 0 }, at(15))
+    const last = current(file)[4]!
+    expect(last).toMatchObject({ terrain: null, startedAt: at(15).toISOString() })
+    expect(isWaitingForTerrain(last)).toBe(false)
+    // Annuler remet la partie en attente.
+    expect(isWaitingForTerrain(current(undo(file, NOW))[4]!)).toBe(true)
+  })
+
+  it('refuse un nombre invalide et un concours terminé ; sans terrains, rien ne change', () => {
+    expect(errorKey(() => apply(withTeams(4), { type: 'setTerrains', count: -1 }))).toBe('terrains_invalid_count')
+    expect(errorKey(() => apply(withTeams(4), { type: 'setTerrains', count: 1.5 }))).toBe('terrains_invalid_count')
+    const finished = apply(playCurrentRound(apply(withTeams(4), { type: 'start', seed: 2 })), { type: 'finish' })
+    expect(errorKey(() => apply(finished, { type: 'setTerrains', count: 3 }))).toBe('terrains_contest_finished')
+    const parties = current(apply(withTeams(6), { type: 'start', seed: 2 }))
+    expect(parties.every((party) => party.terrain === null && !isWaitingForTerrain(party))).toBe(true)
   })
 })
 

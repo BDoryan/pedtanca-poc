@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { faFilePdf, faPrint, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
+import { isWaitingForTerrain, partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
@@ -42,7 +42,13 @@ function Confrontations({ state }: { state: ContestState }) {
       <ol className="sheet-parties">
         {parties.map((party) => (
           <li key={party.id} className="sheet-party">
-            <span className="sheet-party-number">{t('party_number', { number: numbers.get(party.id) ?? 0 })}</span>
+            <span className="sheet-party-number">
+              {t('party_number', { number: numbers.get(party.id) ?? 0 })}
+              {party.terrain !== null && <strong className="sheet-terrain">{t('terrain', { number: party.terrain })}</strong>}
+              {party.terrain === null && isWaitingForTerrain(party) && (
+                <span className="sheet-terrain waiting">{t('print_terrain_waiting')}</span>
+              )}
+            </span>
             <SheetTeam state={state} team={party.teamA} />
             <span className="sheet-versus">{t('versus')}</span>
             <SheetTeam state={state} team={party.teamB} />

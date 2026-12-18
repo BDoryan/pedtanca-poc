@@ -11,7 +11,7 @@
 [![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://bdoryan.github.io/pedtanca-poc/)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-DDA200)](LICENSE)
 
-[**Télécharger**](https://github.com/BDoryan/pedtanca-poc/releases/latest) · [**Ouvrir la version web**](https://bdoryan.github.io/pedtanca-poc/) · [Captures](#captures) · [Pour les développeurs](#pour-les-développeurs)
+[**Télécharger**](https://github.com/BDoryan/pedtanca-poc/releases/latest) · [**Ouvrir la version web**](https://bdoryan.github.io/pedtanca-poc/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
 
 <img src="docs/captures/tableau.png" alt="Tableau des rencontres d'un concours en doublette" width="900" />
 
@@ -201,14 +201,21 @@ déjà enregistrés soient retrouvés. Les fichiers de version 1 gardent leur ti
 <details>
 <summary><b>Intégration et publication continues</b></summary>
 
+Chaque version se prépare sur sa propre branche, `version/X.Y.Z`, puis rejoint `main` pour être publiée :
+
+1. créer la branche depuis `main` et fixer le numéro : `npm version X.Y.Z --no-git-tag-version` ;
+2. noter chaque modification dans [`CHANGELOG.md`](CHANGELOG.md), section `## [X.Y.Z] — non publiée` ;
+3. pousser la branche : la CI vérifie tout et fabrique les installeurs, sans rien publier ;
+4. pour publier, dater la section du journal et fusionner la branche dans `main`.
+
 `.github/workflows/build.yml` lance GitHub Actions à chaque envoi et sur chaque pull request :
 
-1. **Vérifications** : types, tests unitaires, parcours complets dans Electron et dans Chrome (captures jointes au lancement).
+1. **Vérifications** : section du journal pour la version de `package.json` (et branche `version/X.Y.Z` cohérente),
+   types, tests unitaires, parcours complets dans Electron et dans Chrome (captures jointes au lancement).
 2. **Installeurs** Linux, Windows et macOS, téléchargeables dans « Artifacts » pendant 30 jours.
-3. **Sur `main`** : publication d'une Release numérotée `<majeure>.<mineure>.<numéro du lancement>` avec les installeurs
-   et les fichiers `latest*.yml` lus par les applications installées, et mise en ligne de la version web sur GitHub Pages.
-
-Pour passer à `2.1.x` ou `3.0.x`, changer la version dans `package.json`.
+3. **Sur `main`** : publication de la Release `vX.Y.Z` avec les installeurs, les fichiers `latest*.yml` lus par les
+   applications installées et la section du journal comme notes ; mise en ligne de la version web sur GitHub Pages.
+   Une version déjà publiée n'est jamais republiée.
 
 </details>
 
@@ -246,7 +253,7 @@ Le paquet `.deb` règle ces droits à l'installation.
 Avec l'accord de la personne seulement (case décochée par défaut dans la présentation, modifiable en bas de la
 barre latérale), l'application envoie quelques événements à PostHog, hébergement européen : `app_opened`,
 `contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`, `public_screen_opened`,
-`print_opened`, `feedback_opened`. Ils indiquent la version de PedTanca, la plateforme (web ou bureau), le système
+`print_opened`, `feedback_opened`, `terrains_set`. Ils indiquent la version de PedTanca, la plateforme (web ou bureau), le système
 d'exploitation et, selon l'action, des compteurs ou des choix de configuration. Les noms des concours, des équipes
 et des joueurs ne sont jamais transmis. L'application utilise un identifiant aléatoire, supprimé en cas de refus,
 sans créer de profil de personne. Envoi direct par `fetch`, sans bibliothèque ni script tiers (`src/renderer/src/lib/analytics.ts`).

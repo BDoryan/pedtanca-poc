@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
+import { dateFr } from '../blog'
+import fallback from '../assets/essai.webp'
+
+interface Props { posts: CollectionEntry<'blog'>[] }
+const { posts } = Astro.props
+---
+<div class="articles">
+  {posts.map(({ id, data }) => (
+    <article>
+      <a href={'/blog/' + id + '/'}>
+        <div class="cover">
+          <Image src={data.couverture ?? fallback} alt="" widths={[480, 800]}
+            sizes="(max-width: 760px) 90vw, 26vw" width={800} />
+        </div>
+        <div class="meta">
+          <strong>{data.rubrique}</strong>
+          <time datetime={data.date.toISOString()}>{dateFr.format(data.date)}</time>
+        </div>
+        <h3>{data.titre}</h3>
+        <p>{data.description}</p>
+      </a>
+    </article>
+  ))}
+</div>
+<style>
+  .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6rem clamp(1.25rem, 2.5vw, 2.25rem); }
+  a { display: block; }
+  .cover { border-radius: .75rem; overflow: hidden; }
+  img { aspect-ratio: 1.65; width: 100%; height: auto; object-fit: cover; }
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; font-size: .875rem; margin: 1.25rem 0 .65rem; }
+  strong { color: var(--wine); }
+  time { color: #705c4e; }
+  p { margin-top: .65rem; }
+  a:hover h3 { color: var(--wine); text-decoration: underline; text-underline-offset: .2em; }
+  @media (prefers-reduced-motion: no-preference) {
+    img { transition: transform .35s ease; }
+    a:hover img { transform: scale(1.035); }
+  }
+  @media (max-width: 47.5rem) {
+    .articles { grid-template-columns: 1fr; }
+  }
+</style>
