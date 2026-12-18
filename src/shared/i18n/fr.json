@@ -90,9 +90,6 @@
   "print_confrontation": "Les rencontres",
   "print_launch": "Lancer l'impression",
   "print_save_pdf": "Enregistrer en PDF",
-  "print_confrontations_header": "Liste des rencontres (%count% parties)",
-  "print_ranking_teams_header": "Classement des équipes (%count% éléments)",
-  "print_ranking_players_header": "Classement des joueurs (%count% éléments)",
   "print_pdf_saved_title": "PDF enregistré",
   "print_pdf_saved_message": "Le fichier a été enregistré dans %path%.",
   "player_names": "Nom des joueurs",
@@ -261,5 +258,10 @@
   "welcome_row_round_done": "%turn% terminé, tirage suivant à lancer",
   "welcome_teams_one": "%count% équipe",
   "welcome_teams_many": "%count% équipes",
-  "welcome_created_on": "créé le %date%"
+  "welcome_created_on": "créé le %date%",
+  "print_confrontations_details": "%count% parties à jouer · %date%",
+  "print_bye": "%team% exemptée ce tour-ci (gagne 13 à 6) :",
+  "print_find_team": "Trouver son équipe",
+  "print_ranking_teams_details": "%count% équipes classées",
+  "print_ranking_players_details": "%count% joueurs classés"
 }

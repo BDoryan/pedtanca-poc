@@ -302,9 +302,27 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
       })()
     ])
     await fitWindows(app)
-    await expect(printWindow.getByRole('heading', { name: 'Classement des équipes (5 éléments)' })).toBeVisible()
+    await expect(printWindow.getByRole('heading', { name: 'Classement par équipes' })).toBeVisible()
+    await expect(printWindow.locator('.sheet-details')).toHaveText('5 équipes classées')
     await shot(printWindow, '09-apercu-impression')
     await printWindow.close()
+
+    // Feuille des rencontres : une ligne par partie, et l'index « équipe → partie ».
+    const [sheetWindow] = await Promise.all([
+      app.waitForEvent('window'),
+      (async () => {
+        await page.getByRole('button', { name: 'Imprimer' }).click()
+        await page.getByRole('dialog').locator('.choice-tile').first().click()
+      })()
+    ])
+    await fitWindows(app)
+    await expect(sheetWindow.getByRole('heading', { level: 1 })).toHaveText(/^Tour numéro \d+$/)
+    await expect(sheetWindow.locator('.sheet-party')).toHaveCount(2)
+    await expect(sheetWindow.locator('.sheet-party').first()).toContainText(/Partie \d+Équipe n°\d+.+contreÉquipe n°\d+/)
+    await expect(sheetWindow.locator('.sheet-lookup li')).toHaveCount(4)
+    await expect(sheetWindow.locator('.sheet-bye')).toContainText('exemptée ce tour-ci')
+    await shot(sheetWindow, '09b-feuille-rencontres')
+    await sheetWindow.close()
 
     // Au milieu d'un tour commencé, le concours ne peut pas être terminé.
     await mainPanel.locator('.party-row').first().getByRole('button').first().click()
