@@ -1,0 +1,39 @@
+name: Signaler un problème
+description: Quelque chose ne marche pas comme prévu dans PedTanca.
+title: '[Problème] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème. Décrivez-le avec vos mots, sans jargon :
+        chaque détail aide à le corriger. N'indiquez pas de noms de joueurs ni d'informations personnelles.
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ?
+      placeholder: "Ex. : après avoir saisi le score de la partie 3, le tableau est resté sur le tour 2."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qu'attendiez-vous ?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment refaire le problème ?
+      placeholder: |
+        1. Créer un concours en doublette
+        2. Inscrire 5 équipes
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Version de PedTanca
+      description: Remplie automatiquement depuis l'application (en bas de la barre latérale).
+  - type: input
+    id: system
+    attributes:
+      label: Appareil
+      description: Rempli automatiquement depuis l'application.

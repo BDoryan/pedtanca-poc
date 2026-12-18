@@ -44,6 +44,8 @@ export interface PetanqueApi {
   getUpdateStatus(): Promise<UpdateStatus>
   checkForUpdates(): Promise<void>
   installUpdate(): Promise<void>
+  /** Ouvre le formulaire « Signaler un problème » du dépôt GitHub, version et appareil remplis. */
+  reportBug(): Promise<void>
   onUpdateChanged(listener: (status: UpdateStatus) => void): () => void
   /** Version web : sauvegarde d'un concours dans un fichier, et restauration. */
   exportContest?(contestId: string): Promise<Result<null>>
@@ -69,5 +71,6 @@ export const IPC = {
   updateStatus: 'update:status',
   checkForUpdates: 'update:check',
   installUpdate: 'update:install',
-  updateChanged: 'update:changed'
+  updateChanged: 'update:changed',
+  reportBug: 'bug:report'
 } as const

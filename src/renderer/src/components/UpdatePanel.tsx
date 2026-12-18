@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { faArrowRotateRight, faCircleCheck, faDesktop, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRotateRight, faBug, faCircleCheck, faDesktop, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
 import type { UpdateStatus } from '@shared/api'
 import { t } from '@shared/i18n'
 import { Icon } from './ui'
@@ -101,6 +101,10 @@ export function UpdatePanel() {
         </button>
       )}
       <UpdateNotice status={status} />
+      <button type="button" className="btn outline-light sm block" onClick={() => void window.pm.reportBug()}>
+        <Icon icon={faBug} />
+        {t('report_bug')}
+      </button>
       <div className="app-version">
         <span>
           {t('update_version', { version: status.current })}

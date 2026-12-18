@@ -66,7 +66,22 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Mise à jour automatique : désactivée hors application installée, seule la version s'affiche.
     const updatePanel = page.getByRole('region', { name: 'Mise à jour de PedTanca' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
-    await expect(updatePanel.getByRole('button')).toHaveCount(0)
+    await expect(updatePanel.getByRole('button')).toHaveCount(1)
+    // « Signaler un problème » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
+    await app.evaluate(({ shell }) => {
+      ;(globalThis as { openedUrls?: string[] }).openedUrls = []
+      shell.openExternal = async (url: string) => {
+        ;(globalThis as { openedUrls?: string[] }).openedUrls?.push(url)
+      }
+    })
+    await updatePanel.getByRole('button', { name: 'Signaler un problème' }).click()
+    const openedUrls = () => app.evaluate(() => (globalThis as { openedUrls?: string[] }).openedUrls ?? [])
+    await expect.poll(openedUrls).toHaveLength(1)
+    const report = new URL((await openedUrls())[0] ?? '')
+    expect(report.origin + report.pathname).toBe('https://github.com/BDoryan/pedtanca-poc/issues/new')
+    expect(report.searchParams.get('template')).toBe('bug.yml')
+    expect(report.searchParams.get('version')).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(report.searchParams.get('system')).toContain('application de bureau')
     // États envoyés comme le ferait le module de mise à jour.
     const sendUpdate = (status: object) =>
       app.evaluate(({ BrowserWindow }, payload) => {

@@ -26,6 +26,7 @@ const api: PetanqueApi = {
   getUpdateStatus: () => ipcRenderer.invoke(IPC.updateStatus),
   checkForUpdates: () => ipcRenderer.invoke(IPC.checkForUpdates),
   installUpdate: () => ipcRenderer.invoke(IPC.installUpdate),
+  reportBug: () => ipcRenderer.invoke(IPC.reportBug),
   onUpdateChanged: (listener) => subscribe(IPC.updateChanged, listener)
 }
 

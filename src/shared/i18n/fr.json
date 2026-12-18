@@ -235,5 +235,6 @@
   "contest_import_invalid": "Le fichier « %file_name% » n'est pas une sauvegarde de concours PedTanca valide.",
   "install_app": "Installer l'application",
   "update_ready_caption_web": "Elle s'appliquera à la prochaine ouverture.",
-  "print_launch_web": "Imprimer ou enregistrer en PDF"
+  "print_launch_web": "Imprimer ou enregistrer en PDF",
+  "report_bug": "Signaler un problème"
 }

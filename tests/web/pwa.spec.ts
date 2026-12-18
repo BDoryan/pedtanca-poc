@@ -32,6 +32,19 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   // Le service worker garde l'application sur l'appareil.
   await page.evaluate(() => (navigator as unknown as ServiceWorkerNavigator).serviceWorker.ready.then(() => undefined))
 
+  // « Signaler un problème » ouvre le formulaire du dépôt dans un nouvel onglet (GitHub est simulé ici).
+  await context.route('https://github.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'formulaire' }))
+  const [report] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Signaler un problème' }).click()
+  ])
+  await report.waitForLoadState()
+  const reportUrl = new URL(report.url())
+  expect(reportUrl.origin + reportUrl.pathname).toBe('https://github.com/BDoryan/pedtanca-poc/issues/new')
+  expect(reportUrl.searchParams.get('template')).toBe('bug.yml')
+  expect(reportUrl.searchParams.get('system')).toContain('version web')
+  await report.close()
+
   // Création d'un concours et de 4 équipes.
   await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
   await page.getByLabel('Nom de votre concours').fill('Concours du club')

@@ -1,5 +1,6 @@
 import { ContestError, type ContestFile } from '@engine/index'
 import type { PetanqueApi, Result } from '@shared/api'
+import { bugReportUrl } from '@shared/bugReport'
 import { BrowserContestStore } from './storage'
 import { WebUpdater } from './updates'
 
@@ -35,6 +36,36 @@ function pickFile(): Promise<File | null> {
     input.addEventListener('cancel', () => resolve(null))
     input.click()
   })
+}
+
+/** Système et navigateur en quelques mots (« Windows · Chrome 131 »), pour un signalement de problème. */
+function describeBrowser(): string {
+  const ua = navigator.userAgent
+  const systems: [string, string][] = [
+    ['iPhone', 'iPhone'],
+    ['iPad', 'iPad'],
+    ['Android', 'Android'],
+    ['Windows', 'Windows'],
+    ['Mac OS X', 'macOS'],
+    ['CrOS', 'ChromeOS'],
+    ['Linux', 'Linux']
+  ]
+  const browsers: [RegExp, string][] = [
+    [/Edg\/(\d+)/, 'Edge'],
+    [/Firefox\/(\d+)/, 'Firefox'],
+    [/Chrome\/(\d+)/, 'Chrome'],
+    [/Version\/(\d+).*Safari/, 'Safari']
+  ]
+  const system = systems.find(([marker]) => ua.includes(marker))?.[1] ?? 'système inconnu'
+  let browser = 'navigateur inconnu'
+  for (const [pattern, name] of browsers) {
+    const match = ua.match(pattern)
+    if (match) {
+      browser = `${name} ${match[1]}`
+      break
+    }
+  }
+  return `${system} · ${browser}`
 }
 
 interface InstallPromptEvent extends Event {
@@ -100,6 +131,10 @@ export function createWebApi(): PetanqueApi {
     checkForUpdates: () => updater.check(true),
     installUpdate: async () => updater.install(),
     onUpdateChanged: (listener) => updater.subscribe(listener),
+    reportBug: async () => {
+      const installed = window.matchMedia('(display-mode: standalone)').matches ? 'installée' : 'navigateur'
+      window.open(bugReportUrl({ version: __APP_VERSION__, system: `${describeBrowser()} · version web (${installed})` }), '_blank', 'noopener')
+    },
     exportContest: (contestId) =>
       attempt(async () => {
         const file = await store.get(contestId)

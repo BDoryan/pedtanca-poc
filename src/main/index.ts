@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises'
+import { release } from 'node:os'
 import { join } from 'node:path'
 import {
   app,
@@ -13,6 +14,7 @@ import {
 import { z } from 'zod'
 import { ContestError } from '../engine/types'
 import { IPC, type PrintKind, type PublicKind, type Result } from '../shared/api'
+import { bugReportUrl } from '../shared/bugReport'
 import { t } from '../shared/i18n'
 import { contestActionSchema } from '../shared/schema'
 import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
@@ -230,6 +232,10 @@ function registerIpc(): void {
   handle(IPC.updateStatus, () => updater.status)
   handle(IPC.checkForUpdates, () => updater.check(true))
   handle(IPC.installUpdate, () => updater.install())
+  handle(IPC.reportBug, () => {
+    const system = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[process.platform as string] ?? process.platform
+    void shell.openExternal(bugReportUrl({ version: app.getVersion(), system: `${system} ${release()} · application de bureau` }))
+  })
 }
 
 function safeFileName(name: string): string {
