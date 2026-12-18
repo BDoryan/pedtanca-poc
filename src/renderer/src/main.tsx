@@ -5,7 +5,6 @@ import { DialogProvider } from './lib/dialogs'
 import { Dashboard } from './pages/Dashboard'
 import { PrintPreview } from './pages/PrintPreview'
 import { PublicPartiesWindow, PublicRankingWindow } from './pages/PublicWindows'
-import posthog from 'posthog-js'
 import { config } from '@fortawesome/fontawesome-svg-core'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import '@fontsource-variable/inter/index.css'
@@ -14,28 +13,6 @@ import './styles/app.css'
 
 // Les styles des icônes sont fournis par la feuille importée ci-dessus.
 config.autoAddCss = false
-
-// PostHog : initialisé une seule fois (Electron et version web partagent ce point d'entrée).
-// Les autres fichiers importent `posthog` depuis 'posthog-js' pour capturer des événements.
-const posthogToken = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN as string | undefined
-const posthogHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST as string | undefined
-if (posthogToken && posthogHost) {
-  posthog.init(posthogToken, {
-    api_host: posthogHost,
-    defaults: '2025-05-24',
-    // Erreurs non interceptées (window.onerror, promesses rejetées) envoyées à PostHog.
-    capture_exceptions: {
-      capture_unhandled_errors: true,
-      capture_unhandled_rejections: true,
-      capture_console_errors: false
-    }
-  })
-} else if (import.meta.env.DEV) {
-  const missing = posthogToken ? 'VITE_PUBLIC_POSTHOG_HOST' : 'VITE_PUBLIC_POSTHOG_PROJECT_TOKEN'
-  throw new Error(
-    `${missing} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missing} is configured`
-  )
-}
 
 /** Chaque fenêtre est ouverte sur sa propre adresse (#/, #/public/…, #/print/…). */
 function route(hash: string): ReactNode {

@@ -7,4 +7,3 @@ playwright-report/
 *.tsbuildinfo
 .env
 .env.local
-.env

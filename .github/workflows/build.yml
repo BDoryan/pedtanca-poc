@@ -107,6 +107,9 @@ jobs:
 
       - name: Compilation
         run: npm run build
+        env:
+          # Clé publique du projet PostHog (variable du dépôt) ; vide : statistiques désactivées.
+          VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
 
       - name: Fabrication de l'installeur
         run: npx electron-builder ${{ matrix.targets }} --publish never
@@ -194,6 +197,9 @@ jobs:
 
       - name: Compilation de la version web
         run: npm run build:web
+        env:
+          # Clé publique du projet PostHog (variable du dépôt) ; vide : statistiques désactivées.
+          VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
 
       # Un nom par essai : une relance du lancement ne trouve pas plusieurs sites du même nom.
       - name: Envoi du site

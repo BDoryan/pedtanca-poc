@@ -1,4 +1,4 @@
-import posthog from 'posthog-js'
+import { track } from '../lib/analytics'
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons'
 import { isEditable, type ContestState, type Team } from '@engine/index'
 import { t } from '@shared/i18n'
@@ -26,7 +26,7 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'removeTeam', teamId: team.id }))
     if (file) {
       upsertContest(file)
-      posthog.capture('team_removed', { contest_id: state.id })
+      track('team_removed', { contest_id: state.id })
     }
   }
 

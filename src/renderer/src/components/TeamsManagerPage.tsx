@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import posthog from 'posthog-js'
 import {
   faCircleInfo,
   faDisplay,
@@ -32,6 +31,7 @@ import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
 import { Icon, StatusBadge } from './ui'
+import { track } from '../lib/analytics'
 
 /** Recherche sur le nom d'un joueur ou le numéro d'équipe. */
 function matches(search: string, teamId: number, players: string[]): boolean {
@@ -98,7 +98,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     const file = dialogs.check(result, t('contest_add_team_error'))
     if (!file) return
     upsertContest(file)
-    posthog.capture('team_added', {
+    track('team_added', {
       contest_id: state.id,
       team_count: replay(file).teams.length,
       formation: state.configuration.formation
@@ -234,7 +234,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                   type="button"
                   className="btn outline-secondary"
                   onClick={() => {
-                    posthog.capture('public_screen_opened', { contest_id: state.id, screen: 'parties' })
+                    track('public_screen_opened', { contest_id: state.id, screen: 'parties' })
                     void window.pm.openPublicWindow(state.id, 'parties')
                   }}
                 >
@@ -245,7 +245,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                   type="button"
                   className="btn outline-secondary"
                   onClick={() => {
-                    posthog.capture('public_screen_opened', { contest_id: state.id, screen: 'ranking' })
+                    track('public_screen_opened', { contest_id: state.id, screen: 'ranking' })
                     void window.pm.openPublicWindow(state.id, 'ranking')
                   }}
                 >

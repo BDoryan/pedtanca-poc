@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import posthog from 'posthog-js'
 import { faCheck, faChevronLeft, faChevronRight, faCircleInfo, faUser } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
@@ -19,6 +18,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
+import { track } from '../lib/analytics'
 
 const STEPS = [
   { label: 'step_name', subtitle: 'contest_create_subtitle_step_one' },
@@ -118,7 +118,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
     setBusy(false)
     if (file) {
       upsertContest(file)
-      posthog.capture('contest_created', {
+      track('contest_created', {
         contest_id: file.id,
         discipline: configuration.discipline,
         course: configuration.course,

@@ -5,7 +5,7 @@
   "private": true,
   "description": "Gestion de concours de pétanque (réécriture TypeScript / Electron)",
   "author": "Doryan BESSIERE",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BDoryan/pedtanca-poc.git"
@@ -29,17 +29,13 @@
     "preview:web": "vite preview --config vite.web.config.ts"
   },
   "dependencies": {
-    "@opentelemetry/api-logs": "^0.223.0",
-    "@opentelemetry/exporter-logs-otlp-http": "^0.303.0",
-    "@opentelemetry/resources": "^3.2.0",
-    "@opentelemetry/sdk-logs": "^3.2.0",
-    "electron-updater": "^6.8.11",
-    "posthog-js": "^1.467.1"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/bevan": "^5.3.1",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@playwright/test": "^1.66.0",
@@ -50,6 +46,7 @@
     "electron": "^45.8.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "posthog-js": "^1.467.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",

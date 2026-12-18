@@ -58,6 +58,15 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     let { app, page } = await launch(userData)
 
     // Accueil : plus de journal de bord, ni d'import, ni de paramètres.
+    // Première ouverture : présentation du projet, puis « Commencer ».
+    const firstRun = page.getByRole('dialog', { name: 'Bienvenue !' })
+    await expect(firstRun).toBeVisible()
+    for (const point of ['Un projet étudiant', 'Entièrement gratuit', 'Libre et open source', 'Vos données restent chez vous']) {
+      await expect(firstRun).toContainText(point)
+    }
+    await expect(firstRun.getByRole('button', { name: 'Commencer' })).toBeFocused()
+    await shot(page, '00a-premiere-ouverture')
+    await firstRun.getByRole('button', { name: 'Commencer' }).click()
     await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
@@ -67,14 +76,14 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const updatePanel = page.getByRole('region', { name: 'Mise à jour de PedTanca' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
     await expect(updatePanel.getByRole('button')).toHaveCount(3)
-    // « Signaler un problème » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
+    // « Un problème ? Une idée ? » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
     await app.evaluate(({ shell }) => {
       ;(globalThis as { openedUrls?: string[] }).openedUrls = []
       shell.openExternal = async (url: string) => {
         ;(globalThis as { openedUrls?: string[] }).openedUrls?.push(url)
       }
     })
-    await updatePanel.getByRole('button', { name: 'Signaler un problème' }).click()
+    await updatePanel.getByRole('button', { name: 'Un problème ? Une idée ?' }).click()
     const openedUrls = () => app.evaluate(() => (globalThis as { openedUrls?: string[] }).openedUrls ?? [])
     await expect.poll(openedUrls).toHaveLength(1)
     const report = new URL((await openedUrls())[0] ?? '')

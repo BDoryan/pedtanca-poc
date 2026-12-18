@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import posthog from 'posthog-js'
 import { faDownload, faFileImport, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons'
 import { LABELS, replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
+import { FirstRunWelcome } from '../components/FirstRunWelcome'
+import { track } from '../lib/analytics'
 import { UpdatePanel } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
 import { upsertContest, useContest, useContests } from '../lib/contests'
@@ -27,7 +28,7 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
     if (!confirmed) return
     const result = await window.pm.deleteContest(file.id)
     if (dialogs.check(result) !== undefined) {
-      posthog.capture('contest_deleted', { contest_id: file.id, status: state.status })
+      track('contest_deleted', { contest_id: file.id, status: state.status })
       onDeleted()
     }
   }
@@ -66,7 +67,7 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
             onClick={(event) => {
               event.stopPropagation()
               void window.pm.exportContest?.(file.id).then((result) => {
-                if (dialogs.check(result) !== undefined) posthog.capture('contest_exported', { contest_id: file.id })
+                if (dialogs.check(result) !== undefined) track('contest_exported', { contest_id: file.id })
               })
             }}
           >
@@ -104,6 +105,8 @@ export function Dashboard() {
   const startupDone = useRef(false)
 
   // Au démarrage : signale les fichiers de concours illisibles.
+  useEffect(() => track('app_opened'), [])
+
   useEffect(() => {
     if (!loaded || startupDone.current) return
     startupDone.current = true
@@ -130,7 +133,7 @@ export function Dashboard() {
     const file = dialogs.check((await window.pm.importContest?.()) ?? { ok: true, value: null }, t('import_failed_title'))
     if (!file) return
     upsertContest(file)
-    posthog.capture('contest_imported', { contest_id: file.id })
+    track('contest_imported', { contest_id: file.id })
     setView({ kind: 'contest', id: file.id })
   }
 
@@ -175,6 +178,7 @@ export function Dashboard() {
         {view.kind === 'form' && <ContestForm key={view.key} onCreated={(file) => setView({ kind: 'contest', id: file.id })} />}
         {view.kind === 'contest' && <OpenContest id={view.id} />}
       </main>
+      <FirstRunWelcome />
     </div>
   )
 }

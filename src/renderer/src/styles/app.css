@@ -550,6 +550,135 @@ h3 {
 .app-credits .link:hover {
   color: #fff;
 }
+.app-credits .link svg {
+  margin-right: 4px;
+}
+
+/* ---------- Présentation à la première ouverture ---------- */
+
+.first-run {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(69, 42, 30, 0.88);
+}
+.first-run-card {
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 40px 44px 36px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+.first-run-head {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.first-run-logo {
+  flex: 0 0 auto;
+  width: 112px;
+  height: 112px;
+}
+.first-run-head h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 36px;
+  color: var(--secondary);
+}
+.first-run-lead {
+  margin: 8px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--secondary-color);
+}
+.first-run-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.first-run-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.first-run-points strong {
+  display: block;
+  font-size: 17px;
+  color: var(--secondary);
+}
+.first-run-icon {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-size: 20px;
+}
+.first-run-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--secondary-color);
+}
+.first-run-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--tertiary-bg);
+  cursor: pointer;
+}
+.first-run-consent input,
+.app-consent input {
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+}
+.first-run-consent input {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+}
+.first-run-consent strong {
+  display: block;
+  font-size: 16px;
+  color: var(--secondary);
+}
+.app-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+}
+.first-run-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+.first-run-actions .btn.lg {
+  min-width: 200px;
+}
 .icon-btn.light {
   width: 36px;
   height: 36px;

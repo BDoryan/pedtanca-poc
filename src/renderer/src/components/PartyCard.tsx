@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import posthog from 'posthog-js'
+import { track } from '../lib/analytics'
 import { newSeed, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
 import { faRotateLeft, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
@@ -127,7 +127,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
           const file = dialogs.check(result)
           if (file) {
             upsertContest(file)
-            posthog.capture('match_result_recorded', {
+            track('match_result_recorded', {
               contest_id: state.id,
               round_number: state.rounds.length,
               loser_score: loserScore

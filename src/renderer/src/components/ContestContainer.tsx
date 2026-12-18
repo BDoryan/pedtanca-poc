@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import posthog from 'posthog-js'
 import {
   faHandshake,
   faPlay,
@@ -20,6 +19,7 @@ import { ContestBoard } from './ContestBoard'
 import { useSimulation } from './Simulation'
 import { TeamsManagerPage } from './TeamsManagerPage'
 import { Icon } from './ui'
+import { track } from '../lib/analytics'
 
 interface ContestContainerProps {
   file: ContestFile
@@ -64,7 +64,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
     const next = dialogs.check(await window.pm.dispatch(state.id, { type: 'start', seed: newSeed() }))
     if (next) {
       upsertContest(next)
-      posthog.capture('contest_started', {
+      track('contest_started', {
         contest_id: state.id,
         team_count: state.teams.length,
         had_rule_warnings: conditions.length > 0,
@@ -94,7 +94,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
     )
     const kind = kinds[choice]
     if (kind) {
-      posthog.capture('contest_print_opened', { contest_id: state.id, print_kind: kind })
+      track('contest_print_opened', { contest_id: state.id, print_kind: kind })
       await window.pm.openPrintPreview(state.id, kind)
     }
   }

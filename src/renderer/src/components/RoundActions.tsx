@@ -1,10 +1,10 @@
-import posthog from 'posthog-js'
 import { faCircleCheck, faFlagCheckered, faShuffle } from '@fortawesome/free-solid-svg-icons'
 import { isRoundComplete, newSeed, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
+import { track } from '../lib/analytics'
 
 /** Tirage du tour suivant et fin du concours, lancés par l'organisateur. */
 export function useRoundActions(state: ContestState) {
@@ -14,7 +14,7 @@ export function useRoundActions(state: ContestState) {
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'nextRound', seed: newSeed() }))
     if (file) {
       upsertContest(file)
-      posthog.capture('next_round_drawn', { contest_id: state.id, round_number: state.rounds.length + 1 })
+      track('next_round_drawn', { contest_id: state.id, round_number: state.rounds.length + 1 })
     }
   }
 
@@ -24,7 +24,7 @@ export function useRoundActions(state: ContestState) {
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'finish' }))
     if (file) {
       upsertContest(file)
-      posthog.capture('contest_finished', {
+      track('contest_finished', {
         contest_id: state.id,
         round_count: state.rounds.length,
         team_count: state.teams.length

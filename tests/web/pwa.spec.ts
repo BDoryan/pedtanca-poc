@@ -26,17 +26,18 @@ test.use({ viewport: { width: 1440, height: 900 } })
 
 test('version web : concours hors ligne, écran public, sauvegarde et restauration', async ({ page, context }, testInfo) => {
   await page.goto('./')
+  await page.getByRole('dialog', { name: 'Bienvenue !' }).getByRole('button', { name: 'Commencer' }).click()
   await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
   const manifest = await page.request.get('manifest.webmanifest')
   expect((await manifest.json()).name).toBe('PedTanca')
   // Le service worker garde l'application sur l'appareil.
   await page.evaluate(() => (navigator as unknown as ServiceWorkerNavigator).serviceWorker.ready.then(() => undefined))
 
-  // « Signaler un problème » ouvre le formulaire Google dans un nouvel onglet (simulé ici).
+  // « Un problème ? Une idée ? » ouvre le formulaire Google dans un nouvel onglet (simulé ici).
   await context.route('https://docs.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'formulaire' }))
   const [report] = await Promise.all([
     context.waitForEvent('page'),
-    page.getByRole('button', { name: 'Signaler un problème' }).click()
+    page.getByRole('button', { name: 'Un problème ? Une idée ?' }).click()
   ])
   await report.waitForLoadState()
   const reportUrl = new URL(report.url())
