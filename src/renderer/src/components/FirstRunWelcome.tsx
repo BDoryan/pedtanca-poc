@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faArrowRight, faGraduationCap, faHandHoldingHeart, faHouseLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faCookieBite, faGraduationCap, faHandHoldingHeart, faHouseLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { t } from '@shared/i18n'
-import { analyticsAvailable, getConsent, setConsent } from '../lib/analytics'
+import { setConsent, type Consent } from '../lib/analytics'
+import { useDialogs } from '../lib/dialogs'
 import { IMAGES } from '../lib/icons'
 import { Icon } from './ui'
 
@@ -25,20 +26,55 @@ const POINTS: { icon: IconDefinition; title: string; text: string }[] = [
   { icon: faHouseLock, title: 'first_run_private_title', text: 'first_run_private_text' }
 ]
 
-/** La question des statistiques n'a jamais reçu de réponse sur cet appareil. */
-function consentPending(): boolean {
-  return analyticsAvailable && getConsent() === null
+/** Le bandeau reste facultatif et n'empêche pas d'utiliser le tableau de bord. */
+function ConsentBanner() {
+  const dialogs = useDialogs()
+  const [dismissed, setDismissed] = useState(false)
+  const choose = (choice: Consent) => {
+    setConsent(choice)
+    // Même si le navigateur bloque le stockage, le bandeau doit pouvoir se fermer.
+    setDismissed(true)
+  }
+  if (dismissed) return null
+
+  const showDetails = () => {
+    void dialogs.message(
+      'primary',
+      t('analytics_details_title'),
+      [t('analytics_data'), t('analytics_privacy'), t('analytics_choice')],
+      [{ label: t('close'), style: 'info' }]
+    )
+  }
+
+  return (
+    <section className="consent-banner" aria-labelledby="consent-title">
+      <span className="consent-icon">
+        <Icon icon={faCookieBite} size={26} />
+      </span>
+      <div className="consent-copy">
+        <h2 id="consent-title">{t('analytics_title')}</h2>
+        <p>
+          {t('analytics_question')}{' '}
+          <button type="button" className="consent-details" onClick={showDetails}>
+            {t('analytics_more')}
+          </button>
+        </p>
+      </div>
+      <div className="consent-actions">
+        <button type="button" className="btn outline-secondary" onClick={() => choose('denied')}>
+          {t('analytics_decline')}
+        </button>
+        <button type="button" className="btn" onClick={() => choose('granted')}>
+          {t('analytics_accept')}
+        </button>
+      </div>
+    </section>
+  )
 }
 
-/**
- * Présentation à la première ouverture : ce qu'est PedTanca, en mots simples,
- * pour des personnes peu habituées à l'informatique. Elle revient une fois si la question
- * des statistiques anonymes n'a pas encore été posée.
- */
-export function FirstRunWelcome() {
-  const [open, setOpen] = useState(() => !alreadySeen() || consentPending())
-  const [askConsent] = useState(consentPending)
-  const [share, setShare] = useState(false)
+/** La présentation ne revient pas si seule la question des statistiques reste en attente. */
+export function FirstRunWelcome({ askConsent }: { askConsent: boolean }) {
+  const [open, setOpen] = useState(() => !alreadySeen())
   const start = useRef<HTMLButtonElement>(null)
 
   const close = () => {
@@ -47,8 +83,6 @@ export function FirstRunWelcome() {
     } catch {
       // Stockage indisponible : la présentation reviendra à la prochaine ouverture.
     }
-    // Fermer sans cocher, c'est refuser : rien n'est envoyé sans accord explicite.
-    if (askConsent) setConsent(share ? 'granted' : 'denied')
     setOpen(false)
   }
 
@@ -62,7 +96,7 @@ export function FirstRunWelcome() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  if (!open) return null
+  if (!open) return askConsent ? <ConsentBanner /> : null
 
   return (
     <div className="first-run">
@@ -88,16 +122,6 @@ export function FirstRunWelcome() {
             </li>
           ))}
         </ul>
-
-        {askConsent && (
-          <label className="first-run-consent">
-            <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} />
-            <span>
-              <strong>{t('first_run_consent_label')}</strong>
-              <span className="first-run-text">{t('first_run_consent_text')}</span>
-            </span>
-          </label>
-        )}
 
         <footer className="first-run-actions">
           <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('repository')}>

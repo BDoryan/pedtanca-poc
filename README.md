@@ -250,10 +250,14 @@ Le paquet `.deb` règle ces droits à l'installation.
 <details>
 <summary><b>Statistiques anonymes (PostHog)</b></summary>
 
-Avec l'accord de la personne seulement (case décochée par défaut dans la présentation, modifiable en bas de la
-barre latérale), l'application envoie quelques événements à PostHog, hébergement européen : `app_opened`,
-`contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`, `public_screen_opened`,
-`print_opened`, `feedback_opened`, `terrains_set`. Ils indiquent la version de PedTanca, la plateforme (web ou bureau), le système
+Après la présentation, un bandeau propose d'accepter ou de refuser les statistiques. Vous pouvez continuer
+sans répondre. Vous pouvez aussi modifier votre choix en bas du menu. Seul un accord explicite déclenche
+l'envoi des événements suivants à PostHog en Europe.
+
+`app_opened`, `contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`,
+`public_screen_opened`, `print_opened`, `feedback_opened`, `terrains_set`.
+
+Ces événements indiquent la version de PedTanca, la plateforme (web ou bureau), le système
 d'exploitation et, selon l'action, des compteurs ou des choix de configuration. Les noms des concours, des équipes
 et des joueurs ne sont jamais transmis. L'application utilise un identifiant aléatoire, supprimé en cas de refus,
 sans créer de profil de personne. Envoi direct par `fetch`, sans bibliothèque ni script tiers (`src/renderer/src/lib/analytics.ts`).

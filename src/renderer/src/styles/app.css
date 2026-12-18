@@ -425,6 +425,9 @@ h3 {
 .dashboard {
   position: relative;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-left: 300px;
 }
 
 /* Barre latérale : le brun chocolat de la barre de navigation du site. */
@@ -677,29 +680,63 @@ h3 {
   line-height: 1.5;
   color: var(--secondary-color);
 }
-.first-run-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px 18px;
-  border-radius: 8px;
-  background: var(--tertiary-bg);
+/* Le bandeau occupe sa propre ligne sous le contenu, sans masquer les commandes du concours. */
+.consent-banner {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 20px clamp(24px, 3.3vw, 48px);
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  background: var(--body-bg);
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 -4px 18px rgba(var(--secondary-rgb), 0.06);
+  z-index: 1;
+}
+.consent-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--warning-subtle);
+  color: var(--secondary);
+}
+.consent-copy h2 {
+  font-size: 19px;
+  color: var(--secondary);
+}
+.consent-copy p {
+  margin: 4px 0 0;
+  color: var(--secondary-color);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.consent-details {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
-.first-run-consent input,
+.consent-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.consent-actions .btn {
+  min-width: 120px;
+  min-height: 48px;
+  font-weight: 600;
+  border-radius: var(--radius-lg);
+}
 .app-consent input {
   flex: 0 0 auto;
   accent-color: var(--primary);
-}
-.first-run-consent input {
-  width: 22px;
-  height: 22px;
-  margin: 2px 0 0;
-}
-.first-run-consent strong {
-  display: block;
-  font-size: 16px;
-  color: var(--secondary);
 }
 .app-consent {
   display: flex;
@@ -847,8 +884,9 @@ h3 {
 }
 
 .dashboard-content {
-  position: absolute;
-  inset: 0 0 0 300px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
   background: var(--tertiary-bg);
 }
 
@@ -2776,8 +2814,8 @@ button.party-team:hover {
     width: 40px;
     height: 40px;
   }
-  .dashboard-content {
-    inset: 56px 0 0;
+  .dashboard {
+    padding: 56px 0 0;
   }
   .sidebar {
     top: 56px;
@@ -2896,6 +2934,26 @@ button.party-team:hover {
 
 /* Téléphone : tout sur une colonne, grands boutons sur toute la largeur. */
 @media (max-width: 640px) {
+  .consent-banner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .consent-icon {
+    align-self: start;
+    width: 40px;
+    height: 40px;
+  }
+  .consent-copy h2 {
+    font-size: 17px;
+  }
+  .consent-actions {
+    grid-column: 1 / -1;
+  }
+  .consent-actions .btn {
+    min-width: 0;
+  }
   .welcome-hero,
   .welcome-body {
     padding: 18px 16px;

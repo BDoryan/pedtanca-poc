@@ -5,7 +5,7 @@ import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
 import { FirstRunWelcome } from '../components/FirstRunWelcome'
-import { track, useConsent } from '../lib/analytics'
+import { analyticsAvailable, track, useConsent } from '../lib/analytics'
 import { UpdatePanel } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
 import { upsertContest, useContest, useContests } from '../lib/contests'
@@ -187,7 +187,7 @@ export function Dashboard() {
         {view.kind === 'form' && <ContestForm key={view.key} onCreated={(file) => setView({ kind: 'contest', id: file.id })} />}
         {view.kind === 'contest' && <OpenContest id={view.id} />}
       </main>
-      <FirstRunWelcome />
+      <FirstRunWelcome askConsent={analyticsAvailable && consent === null} />
     </div>
   )
 }

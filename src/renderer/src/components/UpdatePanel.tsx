@@ -145,8 +145,9 @@ export function UpdatePanel() {
 /** Accord pour les statistiques anonymes, modifiable à tout moment. */
 function ConsentToggle() {
   const consent = useConsent()
+  if (consent === null) return null
   return (
-    <label className="app-consent" title={t('first_run_consent_text')}>
+    <label className="app-consent" title={t('analytics_data')}>
       <input
         type="checkbox"
         checked={consent === 'granted'}

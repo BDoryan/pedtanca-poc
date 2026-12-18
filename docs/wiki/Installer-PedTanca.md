@@ -50,7 +50,7 @@ Après un premier chargement complet, vérifiez que PedTanca s'ouvre hors connex
 
 ![Présentation affichée à la première ouverture](images/premiere-ouverture.png)
 
-L'écran de bienvenue présente le logiciel. Cliquez sur **Commencer**. Si le choix de partager des statistiques anonymes vous est proposé, vous pouvez le laisser décoché et le modifier à tout moment en bas du menu.
+Cliquez sur **Commencer**. Un bandeau en bas de l'écran vous propose de partager des statistiques anonymes. Cliquez sur **Accepter** ou **Refuser**, ou continuez sans répondre. Aucun envoi ne démarre sans votre accord. Vous pouvez changer d'avis en bas du menu.
 
 Sur un écran étroit, le bouton **Menu** permet d'accéder à la liste des concours et aux autres actions. Sur tablette, la position horizontale est pratique pour consulter les rencontres.
 
