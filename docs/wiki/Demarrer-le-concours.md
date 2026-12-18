@@ -6,7 +6,7 @@ Vérifiez les équipes inscrites, leurs numéros et leurs compositions. Il faut 
 2. Si le nombre d'équipes est impair, PedTanca vous présente un avertissement. Cliquez sur **Continuer** pour accepter le principe de l'exemption.
 3. Le tableau des rencontres s'ouvre automatiquement et affiche le premier tour.
 
-![Tableau des rencontres](https://raw.githubusercontent.com/BDoryan/pedtanca-poc/main/docs/captures/tableau.png)
+![Tableau des rencontres](images/tableau.png)
 
 Les inscriptions sont maintenant fermées. Chaque carte indique un numéro de partie et les deux équipes qui doivent se rencontrer.
 
@@ -26,6 +26,6 @@ Avec 7 équipes, par exemple, le premier tour contient 3 rencontres et 1 exempti
 
 ## Communiquer les rencontres
 
-Vous pouvez [afficher les parties sur un écran public](Afficher-pour-le-public), ou [imprimer la feuille des rencontres](Imprimer-et-exporter-en-PDF) pour que les joueurs retrouvent leurs adversaires.
+Vous pouvez [afficher les parties sur un écran public](Afficher-pour-le-public.md), ou [imprimer la feuille des rencontres](Imprimer-et-exporter-en-PDF.md) pour que les joueurs retrouvent leurs adversaires.
 
-**Prochaine étape** — [Saisir les scores](Saisir-les-scores).
+**Prochaine étape** — [Saisir les scores](Saisir-les-scores.md).

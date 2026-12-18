@@ -28,4 +28,4 @@ Si d'autres actions ont déjà été enregistrées après l'erreur, notez leurs 
 
 **Annuler** est grisé lorsque l'historique n'a aucune action à annuler. **Rétablir** est disponible seulement s'il reste une action annulée à rejouer.
 
-Ces boutons concernent les actions à l'intérieur d'un concours. Pour retrouver un concours entier supprimé, il faut disposer d'une [sauvegarde](Sauvegarder-et-restaurer).
+Ces boutons concernent les actions à l'intérieur d'un concours. Pour retrouver un concours entier supprimé, il faut disposer d'une [sauvegarde](Sauvegarder-et-restaurer.md).

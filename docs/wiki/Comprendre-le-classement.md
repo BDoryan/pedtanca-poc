@@ -21,7 +21,9 @@ Une exemption vaut une victoire de 13 à 6, soit une différence de +7.
 
 Les trois équipes ont le même nombre de points de parcours. L'équipe n°4 est première grâce à ses deux victoires et à sa meilleure différence de points. L'équipe n°1 vient ensuite.
 
-Dans le classement de PedTanca, la colonne **Point(s)** affiche cette différence de points.
+Dans le classement de PedTanca, la colonne **points** affiche cette différence de points.
+
+![Classement final dans la vue Équipes](images/classement-final.png)
 
 ## Où consulter le classement ?
 
@@ -32,4 +34,4 @@ Dans le classement de PedTanca, la colonne **Point(s)** affiche cette différenc
 
 Le classement par joueurs attribue à chaque joueur les résultats de son équipe.
 
-**À lire aussi** — [Imprimer le classement](Imprimer-et-exporter-en-PDF).
+**À lire aussi** — [Imprimer le classement](Imprimer-et-exporter-en-PDF.md).

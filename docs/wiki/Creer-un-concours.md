@@ -6,6 +6,8 @@ Depuis l'accueil, cliquez sur **Créer un nouveau concours**. Le bouton **Créer
 
 Cliquez sur **Suivant**.
 
+![Nom du concours dans l’assistant](images/creation-nom.png)
+
 ## 2. Choisir la formation et le jeu
 
 À la question **Combien de joueurs par équipe ?**, choisissez la formation prévue.
@@ -20,11 +22,15 @@ Dans **Jeu**, sélectionnez la discipline appropriée (Pétanque, Pétanque prov
 
 Cliquez sur **Suivant**.
 
+![Choix de la formation et de la discipline](images/creation-formation.png)
+
 ## 3. Vérifier la configuration
 
 L'écran **Tout est bon ?** récapitule le nom du concours, sa formation et son déroulement. Utilisez **Modifier** pour revenir au choix concerné.
 
 Cliquez sur **Créer le concours**. Il apparaît dans la liste **Mes concours** et l'écran d'inscription s'ouvre.
+
+![Récapitulatif de la création du concours](images/creation-verification.png)
 
 ## Quel déroulement choisir ?
 
@@ -34,4 +40,4 @@ Les parcours par poules, les éliminations directes, le parcours où toutes les 
 
 Chaque concours a ses propres inscriptions et résultats. Vous pouvez en créer plusieurs et revenir sur chacun depuis **Mes concours**.
 
-**Prochaine étape** — [Inscrire les équipes](Inscrire-les-equipes).
+**Prochaine étape** — [Inscrire les équipes](Inscrire-les-equipes.md).

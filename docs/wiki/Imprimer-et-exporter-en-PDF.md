@@ -2,6 +2,8 @@
 
 Ouvrez votre concours, puis cliquez sur **Imprimer** dans la barre d'outils.
 
+![Fenêtre du choix du document à imprimer](images/choix-impression.png)
+
 Trois documents sont disponibles.
 
 | Choix | Contenu |
@@ -13,6 +15,8 @@ Trois documents sont disponibles.
 Le document s'ouvre dans une fenêtre ou un onglet d'aperçu. Vérifiez le contenu avant de l'imprimer.
 
 Pour afficher les rencontres près des terrains, imprimez-les juste après le tirage, avant de saisir les résultats. Une rencontre terminée disparaît de la feuille des parties en cours.
+
+![Aperçu de la feuille des rencontres et index des équipes](images/apercu-impression.png)
 
 ## Sur l'application de bureau
 
@@ -31,4 +35,4 @@ Cliquez sur **Fermer** dans l'aperçu pour revenir à la gestion du concours.
 
 Après avoir terminé le concours, créez le PDF du classement par équipes ou par joueurs. Vous pouvez le conserver dans les archives du club ou l'imprimer pour la remise des prix.
 
-Un PDF permet de relire les résultats. Pour poursuivre un concours et conserver l'historique de ses actions, créez également une [sauvegarde du concours](Sauvegarder-et-restaurer).
+Un PDF permet de relire les résultats. Pour poursuivre un concours et conserver l'historique de ses actions, créez également une [sauvegarde du concours](Sauvegarder-et-restaurer.md).

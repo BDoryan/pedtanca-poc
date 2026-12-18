@@ -9,6 +9,8 @@ Vos concours sont enregistrés automatiquement sur votre appareil. Une copie de 
 
 Vous pouvez effectuer cette opération à tout moment, y compris au milieu d'un concours. Faites une nouvelle sauvegarde lorsque les résultats évoluent.
 
+![Accueil web avec les commandes de téléchargement et de restauration dans le menu](images/sauvegarde.png)
+
 ## Version web — Restaurer une sauvegarde
 
 1. Ouvrez [PedTanca](https://bdoryan.github.io/pedtanca-poc/) sur l'appareil souhaité.
@@ -43,4 +45,4 @@ L'application de bureau actuelle ne propose pas les deux boutons d'import et d'e
 
 Dans **Mes concours**, cliquez sur la corbeille de la fiche du concours, puis vérifiez et confirmez la suppression. Cette suppression ne peut pas être annulée depuis le logiciel. Créez une sauvegarde avant de supprimer un concours que vous pourriez vouloir retrouver.
 
-**À lire aussi** — [Reprendre un concours après une pause](Gerer-les-tours#reprendre-un-concours-après-une-pause).
+**À lire aussi** — [Reprendre un concours après une pause](Gerer-les-tours.md#reprendre-un-concours-après-une-pause).

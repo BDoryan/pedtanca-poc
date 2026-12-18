@@ -44,12 +44,14 @@ sudo apt install ./PedTanca-VERSION-linux-amd64.deb
 Après un premier chargement complet, vérifiez que PedTanca s'ouvre hors connexion avant de partir sur les terrains.
 
 > [!IMPORTANT]
-> Sur le web, vos concours sont conservés dans les données du navigateur. Téléchargez régulièrement une [sauvegarde](Sauvegarder-et-restaurer), notamment avant de changer d'appareil.
+> Sur le web, vos concours sont conservés dans les données du navigateur. Téléchargez régulièrement une [sauvegarde](Sauvegarder-et-restaurer.md), notamment avant de changer d'appareil.
 
 ## Première ouverture
+
+![Présentation affichée à la première ouverture](images/premiere-ouverture.png)
 
 L'écran de bienvenue présente le logiciel. Cliquez sur **Commencer**. Si le choix de partager des statistiques anonymes vous est proposé, vous pouvez le laisser décoché et le modifier à tout moment en bas du menu.
 
 Sur un écran étroit, le bouton **Menu** permet d'accéder à la liste des concours et aux autres actions. Sur tablette, la position horizontale est pratique pour consulter les rencontres.
 
-**Prochaine étape** — [Organiser un concours d'essai](Organiser-un-concours-essai).
+**Prochaine étape** — [Organiser un concours d'essai](Organiser-un-concours-essai.md).

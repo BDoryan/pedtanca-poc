@@ -8,7 +8,7 @@ Les écrans publics permettent aux joueurs de suivre les rencontres et le classe
 
 Depuis l'accueil, le bouton **Afficher pour le public** d'un concours en cours donne aussi accès à cet écran.
 
-![Écran public des parties en cours](https://raw.githubusercontent.com/BDoryan/pedtanca-poc/main/docs/captures/ecran-public.png)
+![Écran public des parties en cours](images/ecran-public.png)
 
 Les numéros d'équipe et les noms des joueurs sont affichés en grand. Lorsqu'une partie est terminée dans la fenêtre de gestion, elle disparaît de cet écran. Après la fin du tour, un message indique que le prochain tirage est en préparation.
 
@@ -30,4 +30,4 @@ Sur la version web, les écrans publics s'ouvrent dans un autre onglet ou une fe
 
 Les écrans publics suivent les données locales. Ils peuvent être utilisés sans internet sur un même appareil. Un lien ouvert sur le téléphone d'un joueur ne donne pas accès au concours enregistré sur votre ordinateur.
 
-**À lire aussi** — [Imprimer les rencontres](Imprimer-et-exporter-en-PDF).
+**À lire aussi** — [Imprimer les rencontres](Imprimer-et-exporter-en-PDF.md).

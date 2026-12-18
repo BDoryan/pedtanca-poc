@@ -28,11 +28,11 @@ Vérifiez que toutes les rencontres du tour actuel ont un résultat. Le panneau 
 
 ## Pourquoi ne puis-je plus cliquer sur une partie ?
 
-Une partie dont le résultat est enregistré ne peut plus être saisie directement. Utilisez [Annuler](Corriger-une-erreur) si vous devez revenir sur une erreur.
+Une partie dont le résultat est enregistré ne peut plus être saisie directement. Utilisez [Annuler](Corriger-une-erreur.md) si vous devez revenir sur une erreur.
 
 ## Le classement affiche un nombre de points négatif
 
-La colonne Point(s) représente la différence entre les points marqués et les points encaissés. Par exemple, une défaite de 6 à 13 représente −7.
+La colonne points représente la différence entre les points marqués et les points encaissés. Par exemple, une défaite de 6 à 13 représente −7.
 
 ## L'écran public ou l'aperçu d'impression ne s'ouvre pas
 
@@ -40,7 +40,7 @@ Sur la version web, vérifiez si votre navigateur a bloqué l'ouverture d'un nou
 
 ## Je ne retrouve pas mes concours
 
-Ouvrez PedTanca sur l'appareil, dans la version et le profil utilisateur utilisés lors du concours. Dans un navigateur, vérifiez que vous n'avez pas changé de profil ou supprimé les données du site. Si vous avez une sauvegarde, suivez le guide [Sauvegarder et restaurer](Sauvegarder-et-restaurer).
+Ouvrez PedTanca sur l'appareil, dans la version et le profil utilisateur utilisés lors du concours. Dans un navigateur, vérifiez que vous n'avez pas changé de profil ou supprimé les données du site. Si vous avez une sauvegarde, suivez le guide [Sauvegarder et restaurer](Sauvegarder-et-restaurer.md).
 
 ## Que deviennent mes données ?
 
@@ -48,4 +48,4 @@ Les inscriptions et résultats restent dans l'espace de stockage local du logici
 
 ## Je rencontre un autre problème
 
-Retrouvez la version affichée en bas du menu, notez ce qui s'est passé, puis [signalez le problème](Signaler-un-probleme).
+Retrouvez la version affichée en bas du menu, notez ce qui s'est passé, puis [signalez le problème](Signaler-un-probleme.md).

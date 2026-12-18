@@ -13,6 +13,8 @@ Entraînez-vous à organiser un concours complet avec des équipes fictives avan
 2. Indiquez **8** équipes.
 3. Cliquez sur **Continuer**.
 
+![Saisie du nombre d’équipes à simuler](images/simulation.png)
+
 La liste contient maintenant 8 équipes de 2 joueurs fictifs. Vous pouvez rechercher un joueur ou supprimer une équipe pour vous entraîner. Le bouton Simulation accepte de 1 à 512 nouvelles équipes avant le démarrage.
 
 ## 3. Faire jouer deux tours
@@ -23,7 +25,7 @@ La liste contient maintenant 8 équipes de 2 joueurs fictifs. Vous pouvez recher
 4. Enregistrez les quatre résultats de ce nouveau tour.
 5. Cliquez sur **Terminer le concours** et confirmez.
 
-![Exemple de tableau des rencontres](https://raw.githubusercontent.com/BDoryan/pedtanca-poc/main/docs/captures/tableau.png)
+![Exemple de tableau des rencontres](images/tableau.png)
 
 ## 4. Consulter et conserver le résultat
 
@@ -33,4 +35,4 @@ Pour essayer le cas d'un nombre impair d'équipes, créez un autre concours avec
 
 Une fois l'entraînement terminé, vous pouvez supprimer le concours d'essai avec sa corbeille dans **Mes concours**.
 
-**À vous de jouer** — [Créer un vrai concours](Creer-un-concours).
+**À vous de jouer** — [Créer un vrai concours](Creer-un-concours.md).

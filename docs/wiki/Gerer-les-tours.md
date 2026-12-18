@@ -4,7 +4,7 @@ Pendant un tour, saisissez les résultats au fur et à mesure. Le compteur indiq
 
 Lorsque la dernière partie est enregistrée, le panneau **Tour numéro … terminé** apparaît.
 
-![Fin d'un tour et choix du tirage suivant](https://raw.githubusercontent.com/BDoryan/pedtanca-poc/main/docs/captures/tour-termine.png)
+![Fin d’un tour et choix du tirage suivant](images/tour-termine.png)
 
 1. Attendez que les joueurs soient prêts à reprendre.
 2. Cliquez sur **Tirer le tour n°…**.
@@ -31,8 +31,8 @@ PedTanca enregistre les actions au fur et à mesure. Vous pouvez fermer le logic
 2. Ouvrez le concours depuis **Mes concours** ou cliquez sur **Continuer le concours** sur l'accueil.
 3. Reprenez la saisie des scores ou tirez le tour suivant selon l'avancement affiché.
 
-Pour une fin de concours ou un tirage lancé par erreur, consultez [Corriger une erreur](Corriger-une-erreur).
+Pour une fin de concours ou un tirage lancé par erreur, consultez [Corriger une erreur](Corriger-une-erreur.md).
 
 > Les anciens fichiers de concours PedTanca au format 1 conservent leur fonctionnement historique avec tirage automatique du tour suivant. Les nouveaux concours utilisent le tirage manuel décrit ici.
 
-**Prochaine étape** — [Comprendre le classement](Comprendre-le-classement).
+**Prochaine étape** — [Comprendre le classement](Comprendre-le-classement.md).

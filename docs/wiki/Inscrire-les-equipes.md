@@ -1,6 +1,6 @@
 Ouvrez votre concours depuis **Mes concours**. Avant le démarrage, PedTanca affiche les inscriptions.
 
-![Page des équipes](https://raw.githubusercontent.com/BDoryan/pedtanca-poc/main/docs/captures/equipes.png)
+![Page des équipes](images/inscriptions.png)
 
 ## Ajouter une équipe
 
@@ -30,10 +30,10 @@ Si vous venez de vous tromper, le bouton **Annuler** en haut de l'écran permet 
 
 ## Inscrire des équipes fictives
 
-Le bouton **Simulation** de la barre d'outils ajoute des équipes fictives à la liste actuelle. Pour vous entraîner, utilisez un [concours d'essai](Organiser-un-concours-essai) distinct.
+Le bouton **Simulation** de la barre d'outils ajoute des équipes fictives à la liste actuelle. Pour vous entraîner, utilisez un [concours d'essai](Organiser-un-concours-essai.md) distinct.
 
 ## Quand peut-on démarrer ?
 
 Il faut au minimum 4 équipes. Le bouton **Démarrer le concours** devient disponible lorsque ce minimum est atteint.
 
-**Prochaine étape** — [Démarrer le concours](Demarrer-le-concours).
+**Prochaine étape** — [Démarrer le concours](Demarrer-le-concours.md).
