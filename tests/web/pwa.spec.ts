@@ -27,7 +27,7 @@ test.use({ viewport: { width: 1440, height: 900 } })
 test('version web : concours hors ligne, écran public, sauvegarde et restauration', async ({ page, context }, testInfo) => {
   await page.goto('./')
   await page.getByRole('dialog', { name: 'Bienvenue !' }).getByRole('button', { name: 'Commencer' }).click()
-  await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
   const manifest = await page.request.get('manifest.webmanifest')
   expect((await manifest.json()).name).toBe('PedTanca')
   // Le service worker garde l'application sur l'appareil.
@@ -79,6 +79,13 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   // Rechargement : le concours est toujours là, résultat compris.
   await page.reload()
   await expect(page.locator('.contest-pane')).toHaveCount(1)
+  // Accueil : le concours en cours est mis en avant, avec son avancement en clair.
+  const live = page.locator('.live-contest')
+  await expect(live).toContainText('Concours du club')
+  await expect(live).toContainText('Tour numéro 1 : 1 sur 2 parties terminées')
+  await expect(live.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+  await expect(page.locator('.contest-row')).toContainText('En cours')
+  if (process.env.PM_SCREENSHOTS) await page.screenshot({ path: `${process.env.PM_SCREENSHOTS}/web-accueil-en-cours.png` })
   await page.locator('.contest-pane').click()
   await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
   await expect(board.locator('.party-team.winner')).toHaveCount(1)
@@ -118,7 +125,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
     .toBe(true)
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
   await expect(page.locator('.contest-pane')).toHaveCount(2)
   await expect(page.locator('.welcome-hero')).toHaveCSS('font-family', /Inter/)
   await shot(page, '02-hors-ligne')

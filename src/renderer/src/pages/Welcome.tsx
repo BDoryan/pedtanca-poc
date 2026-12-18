@@ -1,11 +1,10 @@
 import { faChevronRight, faDisplay, faPlay, faPlus, faTrophy } from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { isRoundComplete, LABELS, partiesInProgress, replay, teamRanking, type ContestFile, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
-import { Icon, StatusBadge } from '../components/ui'
+import { Icon } from '../components/ui'
 import { track } from '../lib/analytics'
 
-const RECENT_CONTESTS = 6
+const RECENT_CONTESTS = 8
 
 interface WelcomeProps {
   contests: ContestFile[]
@@ -13,139 +12,178 @@ interface WelcomeProps {
   onOpen: (contestId: string) => void
 }
 
-/** Où en est un concours, en une phrase. */
-function progressOf(state: ContestState): { text: string; icon?: IconDefinition } {
-  if (state.status === 'FINISH') {
-    const first = teamRanking(state)[0]
-    return first
-      ? { text: t('welcome_progress_winner', { team: t('team', { id: first.team.id }) }), icon: faTrophy }
-      : { text: '' }
-  }
-  const round = state.rounds.at(-1)
-  if (state.status === 'START' && round && isRoundComplete(state)) {
-    return { text: t('welcome_progress_round_done', { turn: t('turn', { round: round.number }) }) }
-  }
-  if (state.status === 'START' && round) {
-    return {
-      text: t('welcome_progress_round', { turn: t('turn', { round: round.number }), count: partiesInProgress(state).length })
-    }
-  }
-  return { text: t('welcome_progress_registration') }
+interface Entry {
+  file: ContestFile
+  state: ContestState
 }
 
-function ActionTile({
-  icon,
-  title,
-  caption,
-  primary = false,
-  onClick
-}: {
-  icon: IconDefinition
-  title: string
-  caption: string
-  primary?: boolean
-  onClick: () => void
-}) {
+function teamsLabel(count: number): string {
+  return t(count > 1 ? 'welcome_teams_many' : 'welcome_teams_one', { count })
+}
+
+function formationLabel(file: ContestFile): string {
+  return t(LABELS.formation[file.configuration.formation][0])
+}
+
+/** Date en toutes lettres : « vendredi 18 décembre », ou « 18 décembre 2026 ». */
+function longDate(date: Date, withYear = false): string {
+  return date.toLocaleDateString('fr-FR', {
+    weekday: withYear ? undefined : 'long',
+    day: 'numeric',
+    month: 'long',
+    year: withYear ? 'numeric' : undefined
+  })
+}
+
+/** Étiquette d'état en un mot, et la phrase qui dit où en est le concours. */
+function describe({ state }: Entry): { tag: string; tone: string; text: string; winner: boolean } {
+  if (state.status === 'FINISH') {
+    const first = teamRanking(state)[0]
+    return {
+      tag: t('welcome_tag_finished'),
+      tone: 'finished',
+      text: first ? t('welcome_progress_winner', { team: t('team', { id: first.team.id }) }) : '',
+      winner: Boolean(first)
+    }
+  }
+  const round = state.rounds.at(-1)
+  if (state.status === 'START' && round) {
+    const turn = t('turn', { round: round.number })
+    return {
+      tag: t('welcome_tag_live'),
+      tone: 'live',
+      text: isRoundComplete(state) ? t('welcome_row_round_done', { turn }) : t('welcome_row_round', { turn }),
+      winner: false
+    }
+  }
+  return {
+    tag: t('welcome_tag_registration'),
+    tone: 'registration',
+    text: t('welcome_row_registration', { teams: teamsLabel(state.teams.length) }),
+    winner: false
+  }
+}
+
+/** Concours en cours : où il en est, et les deux gestes utiles, en grand. */
+function LiveContest({ entry, onOpen }: { entry: Entry; onOpen: (id: string) => void }) {
+  const { file, state } = entry
+  const round = state.rounds.at(-1)
+  const total = round?.parties.length ?? 0
+  const done = total - partiesInProgress(state).length
+  const complete = isRoundComplete(state)
+  const turn = round ? t('turn', { round: round.number }) : ''
+  const progress = complete ? t('welcome_live_round_done', { turn }) : t('welcome_live_round', { turn, done, total })
+
   return (
-    <button type="button" className={`action-tile${primary ? ' primary' : ''}`} onClick={onClick}>
-      <span className="action-tile-icon">
-        <Icon icon={icon} />
-      </span>
-      <span className="action-tile-text">
-        <span className="action-tile-title">{title}</span>
-        <span className="action-tile-caption">{caption}</span>
-      </span>
-      <Icon icon={faChevronRight} />
-    </button>
+    <section className="live-contest" aria-label={t('welcome_live_label')}>
+      <div className="live-contest-head">
+        <span className="live-dot" aria-hidden="true" />
+        {t('welcome_live_label')}
+      </div>
+      <h2 className="live-contest-name">{file.name}</h2>
+      <p className="live-contest-meta">
+        {formationLabel(file)} · {teamsLabel(state.teams.length)}
+      </p>
+
+      {round && (
+        <div className="live-progress">
+          <p className="live-progress-text">{progress}</p>
+          <div
+            className="live-progress-bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={done}
+            aria-label={progress}
+          >
+            <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+          </div>
+        </div>
+      )}
+
+      <div className="live-contest-actions">
+        <button type="button" className="btn lg" onClick={() => onOpen(file.id)}>
+          <Icon icon={faPlay} />
+          {t('welcome_continue')}
+        </button>
+        <button
+          type="button"
+          className="btn lg outline-secondary"
+          title={t('welcome_show_public_hint')}
+          onClick={() => {
+            track('public_screen_opened', { contest_id: file.id, screen: 'parties' })
+            void window.pm.openPublicWindow(file.id, 'parties')
+          }}
+        >
+          <Icon icon={faDisplay} />
+          {t('welcome_show_public')}
+        </button>
+      </div>
+    </section>
   )
 }
 
-/** Accueil : bienvenue et chiffres, choix rapides, puis les concours récents (ou le mode d'emploi). */
+/**
+ * Accueil, pensé pour des personnes peu habituées à l'informatique : une salutation, un seul gros
+ * bouton pour commencer, le concours en cours mis en avant, puis la liste des concours en phrases simples.
+ */
 export function Welcome({ contests, onCreate, onOpen }: WelcomeProps) {
-  const recent = [...contests]
+  const entries: Entry[] = [...contests]
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .map((file) => ({ file, state: replay(file) }))
-  const last = recent[0]
-  const live = recent.find(({ state }) => state.status === 'START')
-  const counters = [
-    { label: t('stat_contests'), value: recent.length },
-    { label: t('stat_teams'), value: recent.reduce((total, { state }) => total + state.teams.length, 0) },
-    { label: t('stat_parties'), value: recent.reduce((total, { state }) => total + partiesInProgress(state).length, 0) }
-  ]
+  const live = entries.filter(({ state }) => state.status === 'START')
 
   return (
     <div className="welcome scroll">
       <section className="welcome-hero">
         <div className="welcome-intro">
-          <h1>{t('welcome_title')}</h1>
-          <p>{t('welcome_message')}</p>
+          <p className="welcome-date">{longDate(new Date())}</p>
+          <h1>{t('welcome_hello')}</h1>
+          <p>{t(entries.length ? 'welcome_today_question' : 'welcome_message')}</p>
         </div>
-        <div className="welcome-counters">
-          {counters.map((counter) => (
-            <div key={counter.label} className="welcome-counter">
-              <span className="welcome-counter-value">{counter.value}</span>
-              <span className="welcome-counter-label">{counter.label}</span>
-            </div>
-          ))}
-        </div>
+        <button type="button" className="btn lg welcome-create" onClick={onCreate}>
+          <Icon icon={faPlus} />
+          {t('welcome_create_new')}
+        </button>
       </section>
 
       <div className="welcome-body">
-        <section>
-          <h2 className="welcome-heading">{t('welcome_question')}</h2>
-          <div className="action-tiles">
-            <ActionTile icon={faPlus} title={t('create_contest')} caption={t('welcome_create_caption')} primary onClick={onCreate} />
-            {last && (
-              <ActionTile
-                icon={faPlay}
-                title={t('welcome_resume')}
-                caption={t('welcome_resume_caption', { name: last.file.name })}
-                onClick={() => onOpen(last.file.id)}
-              />
-            )}
-            {live && (
-              <ActionTile
-                icon={faDisplay}
-                title={t('welcome_public')}
-                caption={t('welcome_public_caption', { name: live.file.name })}
-                onClick={() => {
-                  track('public_screen_opened', { contest_id: live.file.id, screen: 'parties' })
-                  void window.pm.openPublicWindow(live.file.id, 'parties')
-                }}
-              />
-            )}
-          </div>
-        </section>
+        {live.map((entry) => (
+          <LiveContest key={entry.file.id} entry={entry} onOpen={onOpen} />
+        ))}
 
-        {recent.length > 0 ? (
+        {entries.length > 0 ? (
           <section>
             <h2 className="welcome-heading">{t('welcome_contests')}</h2>
-            <div className="contest-cards">
-              {recent.slice(0, RECENT_CONTESTS).map(({ file, state }) => {
-                const progress = progressOf(state)
+            <p className="welcome-hint">{t('welcome_list_hint')}</p>
+            <ul className="contest-rows">
+              {entries.slice(0, RECENT_CONTESTS).map((entry) => {
+                const { file, state } = entry
+                const info = describe(entry)
                 return (
-                  <button key={file.id} type="button" className="contest-card" onClick={() => onOpen(file.id)}>
-                    <span className="contest-card-name">{file.name}</span>
-                    <span className="contest-card-meta">
-                      <StatusBadge status={state.status} />
-                      {t(LABELS.discipline[file.configuration.discipline][0])} ·{' '}
-                      {t(LABELS.formation[file.configuration.formation][0])} ·{' '}
-                      {t('contest_teams_count', { count: state.teams.length })}
-                    </span>
-                    <span className="contest-card-foot">
-                      <span className="contest-card-progress">
-                        {progress.icon && <Icon icon={progress.icon} />}
-                        {progress.text}
+                  <li key={file.id}>
+                    <button type="button" className="contest-row" onClick={() => onOpen(file.id)}>
+                      <span className={`contest-row-tag ${info.tone}`}>{info.tag}</span>
+                      <span className="contest-row-main">
+                        <span className="contest-row-name">{file.name}</span>
+                        <span className="contest-row-progress">
+                          {info.winner && <Icon icon={faTrophy} />}
+                          {info.text}
+                        </span>
+                        <span className="contest-row-meta">
+                          {formationLabel(file)} · {teamsLabel(state.teams.length)} ·{' '}
+                          {t('welcome_created_on', { date: longDate(new Date(file.createdAt), true) })}
+                        </span>
                       </span>
-                      <span className="contest-card-open">
+                      <span className="contest-row-open">
                         {t('welcome_open')}
                         <Icon icon={faChevronRight} />
                       </span>
-                    </span>
-                  </button>
+                    </button>
+                  </li>
                 )
               })}
-            </div>
+            </ul>
           </section>
         ) : (
           <section>

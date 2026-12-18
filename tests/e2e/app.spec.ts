@@ -67,7 +67,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(firstRun.getByRole('button', { name: 'Commencer' })).toBeFocused()
     await shot(page, '00a-premiere-ouverture')
     await firstRun.getByRole('button', { name: 'Commencer' }).click()
-    await expect(page.getByRole('heading', { name: 'Bienvenue sur PedTanca' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
     await expect(page.locator('.how-steps li')).toHaveCount(3)
@@ -302,9 +302,27 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
       })()
     ])
     await fitWindows(app)
-    await expect(printWindow.getByRole('heading', { name: 'Classement des équipes (5 éléments)' })).toBeVisible()
+    await expect(printWindow.getByRole('heading', { name: 'Classement par équipes' })).toBeVisible()
+    await expect(printWindow.locator('.sheet-details')).toHaveText('5 équipes classées')
     await shot(printWindow, '09-apercu-impression')
     await printWindow.close()
+
+    // Feuille des rencontres : une ligne par partie, et l'index « équipe → partie ».
+    const [sheetWindow] = await Promise.all([
+      app.waitForEvent('window'),
+      (async () => {
+        await page.getByRole('button', { name: 'Imprimer' }).click()
+        await page.getByRole('dialog').locator('.choice-tile').first().click()
+      })()
+    ])
+    await fitWindows(app)
+    await expect(sheetWindow.getByRole('heading', { level: 1 })).toHaveText(/^Tour numéro \d+$/)
+    await expect(sheetWindow.locator('.sheet-party')).toHaveCount(2)
+    await expect(sheetWindow.locator('.sheet-party').first()).toContainText(/Partie \d+Équipe n°\d+.+contreÉquipe n°\d+/)
+    await expect(sheetWindow.locator('.sheet-lookup li')).toHaveCount(4)
+    await expect(sheetWindow.locator('.sheet-bye')).toContainText('exemptée ce tour-ci')
+    await shot(sheetWindow, '09b-feuille-rencontres')
+    await sheetWindow.close()
 
     // Au milieu d'un tour commencé, le concours ne peut pas être terminé.
     await mainPanel.locator('.party-row').first().getByRole('button').first().click()
@@ -329,10 +347,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     ;({ app, page } = await launch(userData))
     await expect(page.locator('.contest-pane')).toHaveCount(1)
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    // Accueil : choix rapides et concours récents avec leur avancement.
-    await expect(page.locator('.action-tile')).toHaveCount(2)
-    await expect(page.locator('.contest-card')).toHaveCount(1)
-    await expect(page.locator('.contest-card')).toContainText('Vainqueur : Équipe n°')
+    // Accueil : concours terminé, donc pas de carte « en cours » ; la liste dit qui a gagné.
+    await expect(page.getByRole('button', { name: 'Créer un nouveau concours' })).toBeVisible()
+    await expect(page.locator('.live-contest')).toHaveCount(0)
+    await expect(page.locator('.contest-row')).toHaveCount(1)
+    await expect(page.locator('.contest-row')).toContainText('Terminé')
+    await expect(page.locator('.contest-row')).toContainText('Vainqueur : Équipe n°')
     await shot(page, '11-accueil-avec-concours')
     await page.locator('.contest-pane').click()
     await expect(page.locator('.ranking-table tbody tr')).toHaveCount(5)

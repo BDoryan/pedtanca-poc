@@ -8,38 +8,74 @@ import { useDialogs } from '../lib/dialogs'
 import { formatDifference, playersOf } from '../lib/format'
 import { Icon } from '../components/ui'
 
+/** En-tête commun des feuilles : nom du concours, puis ce que la feuille contient. */
+function SheetHeader({ state, title, details }: { state: ContestState; title: string; details: string }) {
+  return (
+    <header className="sheet-header">
+      <p className="sheet-contest">{state.name}</p>
+      <h1>{title}</h1>
+      <p className="sheet-details">{details}</p>
+    </header>
+  )
+}
+
+/**
+ * Feuille des rencontres à afficher près des terrains : une partie par ligne, numéros d'équipe en grand,
+ * joueurs en dessous ; puis un index « équipe → partie » pour que chacun se retrouve vite.
+ */
 function Confrontations({ state }: { state: ContestState }) {
+  const round = state.rounds.at(-1)
+  const numbers = new Map(round?.parties.map((party, index) => [party.id, index + 1]))
   const parties = partiesInProgress(state)
+  const lookup = parties
+    .flatMap((party) => [party.teamA, party.teamB].map((team) => ({ team, number: numbers.get(party.id) ?? 0 })))
+    .sort((a, b) => a.team - b.team)
+  const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+
   return (
     <>
-      <h1>{t('print_confrontations_header', { count: parties.length })}</h1>
-      <table>
-        <tbody>
-          {parties.map((party) => (
-            <ConfrontationRows key={party.id} state={state} teamA={party.teamA} teamB={party.teamB} />
-          ))}
-        </tbody>
-      </table>
+      <SheetHeader
+        state={state}
+        title={round ? t('turn', { round: round.number }) : t('print_confrontation')}
+        details={t('print_confrontations_details', { count: parties.length, date })}
+      />
+      <ol className="sheet-parties">
+        {parties.map((party) => (
+          <li key={party.id} className="sheet-party">
+            <span className="sheet-party-number">{t('party_number', { number: numbers.get(party.id) ?? 0 })}</span>
+            <SheetTeam state={state} team={party.teamA} />
+            <span className="sheet-versus">{t('versus')}</span>
+            <SheetTeam state={state} team={party.teamB} />
+          </li>
+        ))}
+      </ol>
+      {round?.bye != null && parties.length > 0 && (
+        <p className="sheet-bye">
+          <strong>{t('print_bye', { team: t('team', { id: round.bye }) })}</strong> {playersOf(state, round.bye)}
+        </p>
+      )}
+      {lookup.length > 0 && (
+        <section className="sheet-lookup">
+          <h2>{t('print_find_team')}</h2>
+          <ul>
+            {lookup.map(({ team, number }) => (
+              <li key={team}>
+                <strong>n°{team}</strong> → {t('party_number', { number })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   )
 }
 
-function ConfrontationRows({ state, teamA, teamB }: { state: ContestState; teamA: number; teamB: number }) {
+function SheetTeam({ state, team }: { state: ContestState; team: number }) {
   return (
-    <>
-      <tr className="confrontation-row">
-        <td>
-          n°{teamA} - {playersOf(state, teamA)}
-        </td>
-        <td className="versus">{t('versus')}</td>
-        <td>
-          n°{teamB} - {playersOf(state, teamB)}
-        </td>
-      </tr>
-      <tr className="spacer">
-        <td colSpan={3} />
-      </tr>
-    </>
+    <span className="sheet-team">
+      <span className="sheet-team-id">{t('team', { id: team })}</span>
+      <span className="sheet-team-players">{playersOf(state, team)}</span>
+    </span>
   )
 }
 
@@ -54,8 +90,12 @@ function Ranking({ state, byPlayers }: { state: ContestState; byPlayers: boolean
       }))
   return (
     <>
-      <h1>{t(byPlayers ? 'print_ranking_players_header' : 'print_ranking_teams_header', { count: rows.length })}</h1>
-      <table>
+      <SheetHeader
+        state={state}
+        title={t(byPlayers ? 'print_ranking_per_players' : 'print_ranking_per_teams')}
+        details={t(byPlayers ? 'print_ranking_players_details' : 'print_ranking_teams_details', { count: rows.length })}
+      />
+      <table className="sheet-ranking">
         <thead>
           <tr>
             <th>#</th>
