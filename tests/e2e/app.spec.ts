@@ -76,14 +76,14 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const updatePanel = page.getByRole('region', { name: 'Mise à jour de PedTanca' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
     await expect(updatePanel.getByRole('button')).toHaveCount(3)
-    // « Signaler un problème » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
+    // « Un problème ? Une idée ? » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
     await app.evaluate(({ shell }) => {
       ;(globalThis as { openedUrls?: string[] }).openedUrls = []
       shell.openExternal = async (url: string) => {
         ;(globalThis as { openedUrls?: string[] }).openedUrls?.push(url)
       }
     })
-    await updatePanel.getByRole('button', { name: 'Signaler un problème' }).click()
+    await updatePanel.getByRole('button', { name: 'Un problème ? Une idée ?' }).click()
     const openedUrls = () => app.evaluate(() => (globalThis as { openedUrls?: string[] }).openedUrls ?? [])
     await expect.poll(openedUrls).toHaveLength(1)
     const report = new URL((await openedUrls())[0] ?? '')

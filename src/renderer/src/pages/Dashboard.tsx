@@ -5,6 +5,7 @@ import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
 import { FirstRunWelcome } from '../components/FirstRunWelcome'
+import { track } from '../lib/analytics'
 import { UpdatePanel } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
 import { upsertContest, useContest, useContests } from '../lib/contests'
@@ -99,6 +100,8 @@ export function Dashboard() {
   const startupDone = useRef(false)
 
   // Au démarrage : signale les fichiers de concours illisibles.
+  useEffect(() => track('app_opened'), [])
+
   useEffect(() => {
     if (!loaded || startupDone.current) return
     startupDone.current = true

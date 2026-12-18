@@ -3,6 +3,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { isRoundComplete, LABELS, partiesInProgress, replay, teamRanking, type ContestFile, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { Icon, StatusBadge } from '../components/ui'
+import { track } from '../lib/analytics'
 
 const RECENT_CONTESTS = 6
 
@@ -107,7 +108,10 @@ export function Welcome({ contests, onCreate, onOpen }: WelcomeProps) {
                 icon={faDisplay}
                 title={t('welcome_public')}
                 caption={t('welcome_public_caption', { name: live.file.name })}
-                onClick={() => void window.pm.openPublicWindow(live.file.id, 'parties')}
+                onClick={() => {
+                  track('public_screen_opened', { kind: 'parties' })
+                  void window.pm.openPublicWindow(live.file.id, 'parties')
+                }}
               />
             )}
           </div>

@@ -31,6 +31,7 @@ import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
 import { Icon, StatusBadge } from './ui'
+import { track } from '../lib/analytics'
 
 /** Recherche sur le nom d'un joueur ou le numéro d'équipe. */
 function matches(search: string, teamId: number, players: string[]): boolean {
@@ -227,7 +228,10 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 <button
                   type="button"
                   className="btn outline-secondary"
-                  onClick={() => void window.pm.openPublicWindow(state.id, 'parties')}
+                  onClick={() => {
+                    track('public_screen_opened', { kind: 'parties' })
+                    void window.pm.openPublicWindow(state.id, 'parties')
+                  }}
                 >
                   <Icon icon={faDisplay} />
                   {t('contest_show_parties_started')}
@@ -235,7 +239,10 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 <button
                   type="button"
                   className="btn outline-secondary"
-                  onClick={() => void window.pm.openPublicWindow(state.id, 'ranking')}
+                  onClick={() => {
+                    track('public_screen_opened', { kind: 'ranking' })
+                    void window.pm.openPublicWindow(state.id, 'ranking')
+                  }}
                 >
                   <Icon icon={faListOl} />
                   {t('contest_show_ranking')}

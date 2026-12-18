@@ -234,7 +234,7 @@
   "install_app": "Installer l'application",
   "update_ready_caption_web": "Elle s'appliquera à la prochaine ouverture.",
   "print_launch_web": "Imprimer ou enregistrer en PDF",
-  "report_bug": "Signaler un problème",
+  "report_bug": "Un problème ? Une idée ?",
   "simulate_short": "Simulation",
   "created_by": "Créé par",
   "first_run_title": "Bienvenue !",
@@ -246,7 +246,10 @@
   "first_run_open_title": "Libre et open source",
   "first_run_open_text": "Son code est public : chacun peut le consulter, le vérifier et proposer des améliorations.",
   "first_run_private_title": "Vos données restent chez vous",
-  "first_run_private_text": "Pas besoin d'internet pour s'en servir : vos concours sont enregistrés sur cet appareil, rien n'est envoyé ailleurs.",
+  "first_run_private_text": "Pas besoin d'internet pour s'en servir : vos concours sont enregistrés sur cet appareil et ne sont jamais envoyés ailleurs.",
   "first_run_github": "Voir le projet sur GitHub",
-  "first_run_start": "Commencer"
+  "first_run_start": "Commencer",
+  "first_run_consent_label": "Aider à améliorer PedTanca",
+  "first_run_consent_text": "En cochant cette case, vous acceptez l'envoi de statistiques anonymes : seulement les fonctions utilisées (par exemple « un concours a été créé »), jamais les noms des concours, des équipes ou des joueurs. Vous pourrez changer d'avis en bas de la barre latérale.",
+  "analytics_toggle": "Partager des statistiques anonymes"
 }

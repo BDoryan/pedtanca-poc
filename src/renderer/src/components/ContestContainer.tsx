@@ -19,6 +19,7 @@ import { ContestBoard } from './ContestBoard'
 import { useSimulation } from './Simulation'
 import { TeamsManagerPage } from './TeamsManagerPage'
 import { Icon } from './ui'
+import { track } from '../lib/analytics'
 
 interface ContestContainerProps {
   file: ContestFile
@@ -62,6 +63,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
     }
     const next = dialogs.check(await window.pm.dispatch(state.id, { type: 'start', seed: newSeed() }))
     if (next) {
+      track('contest_started', { teams: state.teams.length })
       upsertContest(next)
       setPanel('board')
     }
@@ -86,7 +88,9 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
       ]
     )
     const kind = kinds[choice]
-    if (kind) await window.pm.openPrintPreview(state.id, kind)
+    if (!kind) return
+    track('print_opened', { kind })
+    await window.pm.openPrintPreview(state.id, kind)
   }
 
   const started = !isEditable(state.status)

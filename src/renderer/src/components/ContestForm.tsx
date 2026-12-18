@@ -18,6 +18,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
+import { track } from '../lib/analytics'
 
 const STEPS = [
   { label: 'step_name', subtitle: 'contest_create_subtitle_step_one' },
@@ -116,6 +117,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
     const file = dialogs.check(await window.pm.createContest(name.trim(), configuration), t('add_contest_failed_title'))
     setBusy(false)
     if (file) {
+      track('contest_created', { course: configuration.course, composition: configuration.composition, formation: configuration.formation })
       upsertContest(file)
       onCreated(file)
     }

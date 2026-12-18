@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { faArrowRotateRight, faBug, faCircleCheck, faDesktop, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRotateRight, faCircleCheck, faComments, faDesktop, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import type { UpdateStatus } from '@shared/api'
 import { t } from '@shared/i18n'
+import { analyticsAvailable, setConsent, track, useConsent } from '../lib/analytics'
 import { Icon } from './ui'
 
 function useUpdateStatus(): UpdateStatus | null {
@@ -102,8 +103,15 @@ export function UpdatePanel() {
         </button>
       )}
       <UpdateNotice status={status} />
-      <button type="button" className="btn outline-light sm block" onClick={() => void window.pm.reportBug()}>
-        <Icon icon={faBug} />
+      <button
+        type="button"
+        className="btn outline-light sm block"
+        onClick={() => {
+          track('feedback_opened')
+          void window.pm.reportBug()
+        }}
+      >
+        <Icon icon={faComments} />
         {t('report_bug')}
       </button>
       <div className="app-version">
@@ -135,6 +143,22 @@ export function UpdatePanel() {
           GitHub
         </button>
       </div>
+      {analyticsAvailable && <ConsentToggle />}
     </section>
+  )
+}
+
+/** Accord pour les statistiques anonymes, modifiable à tout moment. */
+function ConsentToggle() {
+  const consent = useConsent()
+  return (
+    <label className="app-consent" title={t('first_run_consent_text')}>
+      <input
+        type="checkbox"
+        checked={consent === 'granted'}
+        onChange={(event) => setConsent(event.target.checked ? 'granted' : 'denied')}
+      />
+      {t('analytics_toggle')}
+    </label>
   )
 }

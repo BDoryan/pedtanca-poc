@@ -3,6 +3,7 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faArrowRight, faGraduationCap, faHandHoldingHeart, faHouseLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { t } from '@shared/i18n'
+import { analyticsAvailable, getConsent, setConsent } from '../lib/analytics'
 import { IMAGES } from '../lib/icons'
 import { Icon } from './ui'
 
@@ -24,12 +25,20 @@ const POINTS: { icon: IconDefinition; title: string; text: string }[] = [
   { icon: faHouseLock, title: 'first_run_private_title', text: 'first_run_private_text' }
 ]
 
+/** La question des statistiques n'a jamais reçu de réponse sur cet appareil. */
+function consentPending(): boolean {
+  return analyticsAvailable && getConsent() === null
+}
+
 /**
  * Présentation à la première ouverture : ce qu'est PedTanca, en mots simples,
- * pour des personnes peu habituées à l'informatique.
+ * pour des personnes peu habituées à l'informatique. Elle revient une fois si la question
+ * des statistiques anonymes n'a pas encore été posée.
  */
 export function FirstRunWelcome() {
-  const [open, setOpen] = useState(() => !alreadySeen())
+  const [open, setOpen] = useState(() => !alreadySeen() || consentPending())
+  const [askConsent] = useState(consentPending)
+  const [share, setShare] = useState(false)
   const start = useRef<HTMLButtonElement>(null)
 
   const close = () => {
@@ -38,6 +47,8 @@ export function FirstRunWelcome() {
     } catch {
       // Stockage indisponible : la présentation reviendra à la prochaine ouverture.
     }
+    // Fermer sans cocher, c'est refuser : rien n'est envoyé sans accord explicite.
+    if (askConsent) setConsent(share ? 'granted' : 'denied')
     setOpen(false)
   }
 
@@ -77,6 +88,16 @@ export function FirstRunWelcome() {
             </li>
           ))}
         </ul>
+
+        {askConsent && (
+          <label className="first-run-consent">
+            <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} />
+            <span>
+              <strong>{t('first_run_consent_label')}</strong>
+              <span className="first-run-text">{t('first_run_consent_text')}</span>
+            </span>
+          </label>
+        )}
 
         <footer className="first-run-actions">
           <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('repository')}>

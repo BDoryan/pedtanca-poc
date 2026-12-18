@@ -1,0 +1,131 @@
+import { useSyncExternalStore } from 'react'
+
+/**
+ * Statistiques d'usage anonymes (PostHog, hébergement européen), envoyées seulement si la personne
+ * l'a accepté. Jamais de nom de concours, d'équipe ou de joueur : uniquement le nom d'une action et
+ * quelques nombres. Sans clé de projet, rien n'est envoyé et la question n'est pas posée.
+ *
+ * La clé de projet PostHog (« phc_… ») est publique par nature : elle permet seulement d'envoyer des
+ * événements, pas de les lire. Elle peut aussi être fournie à la compilation par VITE_POSTHOG_KEY.
+ */
+const POSTHOG_KEY = ''
+const POSTHOG_HOST = 'https://eu.i.posthog.com'
+
+const KEY: string = (import.meta.env.VITE_POSTHOG_KEY as string | undefined) || POSTHOG_KEY
+const CONSENT_KEY = 'pedtanca:analytics'
+const ID_KEY = 'pedtanca:analytics-id'
+
+export type Consent = 'granted' | 'denied'
+
+export type AnalyticsEvent =
+  | 'app_opened'
+  | 'contest_created'
+  | 'contest_started'
+  | 'round_drawn'
+  | 'contest_finished'
+  | 'simulation_used'
+  | 'public_screen_opened'
+  | 'print_opened'
+  | 'feedback_opened'
+
+/** Vrai quand une clé de projet est configurée : la question de l'accord peut alors être posée. */
+export const analyticsAvailable = KEY !== ''
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function write(key: string, value: string | null): void {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  } catch {
+    // Stockage indisponible : le choix ne sera pas retenu.
+  }
+}
+
+const listeners = new Set<() => void>()
+
+export function getConsent(): Consent | null {
+  const value = read(CONSENT_KEY)
+  return value === 'granted' || value === 'denied' ? value : null
+}
+
+export function setConsent(consent: Consent): void {
+  write(CONSENT_KEY, consent)
+  // Refus : l'identifiant anonyme de l'appareil est oublié.
+  if (consent === 'denied') write(ID_KEY, null)
+  for (const listener of listeners) listener()
+}
+
+export function useConsent(): Consent | null {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === CONSENT_KEY) listener()
+      }
+      window.addEventListener('storage', onStorage)
+      return () => {
+        listeners.delete(listener)
+        window.removeEventListener('storage', onStorage)
+      }
+    },
+    getConsent
+  )
+}
+
+/** Identifiant tiré au hasard, propre à cet appareil : il ne dit rien de la personne. */
+function deviceId(): string {
+  const existing = read(ID_KEY)
+  if (existing) return existing
+  const id = crypto.randomUUID()
+  write(ID_KEY, id)
+  return id
+}
+
+function operatingSystem(): string {
+  const agent = navigator.userAgent
+  if (/Android/i.test(agent)) return 'android'
+  if (/iPhone|iPad|iPod/i.test(agent)) return 'ios'
+  if (/Windows/i.test(agent)) return 'windows'
+  if (/Mac OS X|Macintosh/i.test(agent)) return 'macos'
+  if (/Linux|X11/i.test(agent)) return 'linux'
+  return 'other'
+}
+
+let opened = false
+
+/** Envoie un événement si la personne l'a accepté ; ne bloque jamais l'application. */
+export function track(event: AnalyticsEvent, properties: Record<string, string | number | boolean> = {}): void {
+  if (!analyticsAvailable || getConsent() !== 'granted') return
+  if (event === 'app_opened') {
+    if (opened) return
+    opened = true
+  }
+  const body = {
+    api_key: KEY,
+    event,
+    distinct_id: deviceId(),
+    timestamp: new Date().toISOString(),
+    properties: {
+      ...properties,
+      app_version: __APP_VERSION__,
+      platform: window.pm.platform,
+      os: operatingSystem(),
+      $process_person_profile: false
+    }
+  }
+  void fetch(`${POSTHOG_HOST}/i/v0/e/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true
+  }).catch(() => {
+    // Hors ligne ou service indisponible : l'événement est simplement perdu.
+  })
+}

@@ -4,6 +4,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
+import { track } from '../lib/analytics'
 
 /** Tirage du tour suivant et fin du concours, lancés par l'organisateur. */
 export function useRoundActions(state: ContestState) {
@@ -11,14 +12,18 @@ export function useRoundActions(state: ContestState) {
 
   const drawNextRound = async () => {
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'nextRound', seed: newSeed() }))
-    if (file) upsertContest(file)
+    if (!file) return
+    track('round_drawn', { round: state.rounds.length + 1, teams: state.teams.length })
+    upsertContest(file)
   }
 
   const finish = async () => {
     const confirmed = await dialogs.confirm('danger', t('stop_are_you_sure_title'), [t('stop_are_you_sure_message')])
     if (!confirmed) return
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'finish' }))
-    if (file) upsertContest(file)
+    if (!file) return
+    track('contest_finished', { rounds: state.rounds.length, teams: state.teams.length })
+    upsertContest(file)
   }
 
   return { drawNextRound, finish }

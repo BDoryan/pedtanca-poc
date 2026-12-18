@@ -9,6 +9,7 @@
 [![Build](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml)
 [![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-poc?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-poc/releases/latest)
 [![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://bdoryan.github.io/pedtanca-poc/)
+[![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-DDA200)](LICENSE)
 
 [**Télécharger**](https://github.com/BDoryan/pedtanca-poc/releases/latest) · [**Ouvrir la version web**](https://bdoryan.github.io/pedtanca-poc/) · [Captures](#captures) · [Pour les développeurs](#pour-les-développeurs)
 
@@ -18,11 +19,16 @@
 
 ---
 
-PedTanca est la nouvelle version de **PetanqueManager**, le logiciel de gestion de concours de pétanque.
-Elle reprend la même organisation des écrans pour que les habitués s'y retrouvent tout de suite, avec une
-interface plus lisible, pensée pour être utilisée au bord des terrains.
+> [!NOTE]
+> **PedTanca est la reprise de PetanqueManager**, un logiciel de gestion de concours que j'ai réalisé il y a
+> plusieurs années pour le club de pétanque dont je suis membre. Je ne le maintenais plus : PedTanca le
+> réécrit entièrement, avec des outils actuels, pour qu'il puisse servir à nouveau, à mon club comme aux autres.
 
-Elle fonctionne **entièrement sans internet** : rien n'est envoyé en ligne, les concours restent sur votre appareil.
+PedTanca reprend la même organisation des écrans que PetanqueManager pour que les habitués s'y retrouvent tout de
+suite, avec une interface plus lisible, pensée pour être utilisée au bord des terrains.
+
+C'est un **projet étudiant, gratuit, libre et open source** (licence [GPL-3.0](LICENSE)).
+Il fonctionne **entièrement sans internet** : les concours restent sur votre appareil et ne sont jamais envoyés en ligne.
 
 ## Ce que fait PedTanca
 
@@ -40,6 +46,7 @@ Elle fonctionne **entièrement sans internet** : rien n'est envoyé en ligne, le
 - **Écrans publics** pour la buvette ou le panneau d'affichage : parties en cours et classement, en grand, en plein écran.
 - **Impression et PDF** : rencontres, classement par équipes, classement par joueurs.
 - **Mises à jour automatiques** depuis ce dépôt.
+- **Un problème ? Une idée ?** Un formulaire, sans compte à créer, pour signaler un souci ou proposer une amélioration.
 
 ## Installer
 
@@ -80,8 +87,9 @@ Pour vous rassurer :
 - le code source est entièrement public, dans ce dépôt ;
 - les installeurs ne sont pas fabriqués sur mon ordinateur, mais par GitHub Actions à partir de ce code
   (voir l'onglet [Actions](https://github.com/BDoryan/pedtanca-poc/actions)) ;
-- l'application n'envoie aucune donnée de vos concours : elle consulte seulement ce dépôt pour savoir si une nouvelle
-  version existe, et « Signaler un problème » n'envoie que ce que vous y écrivez ;
+- l'application n'envoie aucune donnée de vos concours : elle consulte ce dépôt pour savoir si une nouvelle version
+  existe, n'envoie des statistiques anonymes que si vous l'avez accepté, et « Un problème ? Une idée ? » n'envoie que
+  ce que vous y écrivez ;
 - vous pouvez aussi utiliser la [version web](https://bdoryan.github.io/pedtanca-poc/), qui ne demande aucune installation.
 
 </details>
@@ -231,3 +239,27 @@ Le paquet `.deb` règle ces droits à l'installation.
   base de joueurs, rapport de bug, extensions, console développeur, et tout ce qui dépendait de l'ancien site.
 
 </details>
+
+<details>
+<summary><b>Statistiques anonymes (PostHog)</b></summary>
+
+Avec l'accord de la personne seulement (case décochée par défaut dans la présentation, modifiable en bas de la
+barre latérale), l'application envoie quelques événements à PostHog, hébergement européen : `app_opened`,
+`contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`, `public_screen_opened`,
+`print_opened`, `feedback_opened`. Ils ne contiennent que des nombres et des choix de configuration, jamais de nom
+de concours, d'équipe ou de joueur. Pas de profil de personne, un identifiant d'appareil tiré au hasard, oublié en
+cas de refus. Envoi direct par `fetch`, sans bibliothèque ni script tiers (`src/renderer/src/lib/analytics.ts`).
+
+La clé de projet (`phc_…`, publique par nature) se met dans `POSTHOG_KEY` de ce fichier, ou à la compilation dans
+`VITE_POSTHOG_KEY`. Sans clé, rien n'est envoyé et la question n'est pas posée. Dans le projet PostHog, activer
+*Discard client IP data*.
+
+</details>
+
+## Licence
+
+PedTanca est un logiciel libre, distribué sous licence [GNU GPL version 3 ou ultérieure](LICENSE) : vous pouvez
+l'utiliser, l'étudier, le modifier et le redistribuer, à condition que les versions modifiées restent libres
+sous la même licence.
+
+Créé par [Doryan Bessiere](https://www.doryanbessiere.fr).

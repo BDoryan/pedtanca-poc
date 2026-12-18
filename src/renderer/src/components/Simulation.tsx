@@ -3,6 +3,7 @@ import { MAX_SIMULATED_TEAMS, newSeed, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
+import { track } from '../lib/analytics'
 
 function SimulationDialog({ onSubmit, close }: { onSubmit: (count: number) => void; close: () => void }) {
   const [value, setValue] = useState('')
@@ -53,7 +54,9 @@ export function useSimulation(state: ContestState): () => void {
         close={close}
         onSubmit={async (count) => {
           const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'simulate', count, seed: newSeed() }))
-          if (file) upsertContest(file)
+          if (!file) return
+          track('simulation_used', { teams: count })
+          upsertContest(file)
         }}
       />
     ))

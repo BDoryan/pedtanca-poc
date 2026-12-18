@@ -635,6 +635,39 @@ h3 {
   line-height: 1.5;
   color: var(--secondary-color);
 }
+.first-run-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--tertiary-bg);
+  cursor: pointer;
+}
+.first-run-consent input,
+.app-consent input {
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+}
+.first-run-consent input {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+}
+.first-run-consent strong {
+  display: block;
+  font-size: 16px;
+  color: var(--secondary);
+}
+.app-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+}
 .first-run-actions {
   display: flex;
   align-items: center;
