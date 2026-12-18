@@ -77,6 +77,31 @@ montre la version et permet de relancer la vérification.
   version et « Télécharger » ouvre sa page.
 - En développement (`npm run dev`) et dans les tests, la mise à jour est désactivée.
 
+## Version web installable (PWA)
+
+La même application existe en version web, publiée sur GitHub Pages à chaque envoi sur `main` :
+https://bdoryan.github.io/pedtanca-poc/
+
+- **Installation** : bouton « Installer l'application » en bas de la barre latérale (Chrome, Edge, Android),
+  ou « Ajouter à l'écran d'accueil » dans Safari sur iPhone et iPad.
+- **Sans internet** : après une première ouverture en ligne, le service worker garde toute l'application
+  sur l'appareil. Une nouvelle version se télécharge dès qu'il y a du réseau et s'applique à l'ouverture suivante.
+- **Données** : les concours sont enregistrés dans le navigateur (IndexedDB), sur cet appareil seulement.
+  « Télécharger une sauvegarde » (sur chaque concours) et « Restaurer une sauvegarde » permettent de les
+  sauvegarder ou de les passer d'un appareil à l'autre. Vider les données du navigateur efface les concours ;
+  Safari les efface aussi au bout de 7 jours sans utilisation si l'application n'est pas sur l'écran d'accueil.
+- **Écrans publics et aperçus** : ils s'ouvrent dans des onglets, tenus à jour en direct ; F11 pour le plein écran.
+  L'impression passe par le navigateur, qui propose aussi « Enregistrer en PDF ».
+
+```bash
+npm run dev:web       # version web en développement
+npm run build:web     # compilation dans out/web
+npm run preview:web   # aperçu de la compilation
+```
+
+Le code propre à la version web est dans `src/web` : il fournit `window.pm` à la place du preload d'Electron.
+Première mise en ligne : dans les réglages du dépôt, *Pages* → *Build and deployment* → *Source* : **GitHub Actions**.
+
 ## Organisation du code
 
 | Dossier | Rôle |

@@ -10,6 +10,7 @@ function subscribe<T>(channel: string, listener: (payload: T) => void): () => vo
 }
 
 const api: PetanqueApi = {
+  platform: 'desktop',
   listContests: () => ipcRenderer.invoke(IPC.listContests),
   createContest: (name, configuration) => ipcRenderer.invoke(IPC.createContest, name, configuration),
   dispatch: (contestId, action) => ipcRenderer.invoke(IPC.dispatch, contestId, action),

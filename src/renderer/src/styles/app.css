@@ -450,11 +450,18 @@ h3 {
   height: 132px;
 }
 .sidebar .sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   padding: 0 20px;
 }
 .sidebar .sidebar-actions .btn {
   min-height: 42px;
   font-size: 16px;
+}
+.sidebar .sidebar-actions .btn.sm {
+  min-height: 36px;
+  font-size: 15px;
 }
 .sidebar .section-title {
   margin: 0 20px;
@@ -612,16 +619,20 @@ h3 {
 .status-dot.FINISH {
   background: var(--warning);
 }
-.contest-pane .delete {
+.contest-pane .pane-actions {
   position: absolute;
   top: 50%;
   right: 6px;
   transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+}
+.contest-pane .pane-actions .icon-btn {
   width: 36px;
   height: 36px;
   color: rgba(255, 255, 255, 0.55);
 }
-.contest-pane .delete:hover {
+.contest-pane .pane-actions .icon-btn:hover {
   background: rgba(0, 0, 0, 0.2);
   border-color: transparent;
   color: #fff;

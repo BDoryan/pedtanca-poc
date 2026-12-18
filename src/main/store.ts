@@ -5,7 +5,6 @@ import {
   createContestFile,
   dispatch,
   redo,
-  replay,
   undo,
   type ContestAction,
   type ContestConfiguration,
@@ -13,16 +12,9 @@ import {
 } from '../engine'
 import { ContestError } from '../engine/types'
 import type { LoadError } from '../shared/api'
-import { contestFileSchema } from '../shared/schema'
+import { parseContestFile } from '../shared/contestFile'
 
 const EXTENSION = '.json'
-
-/** Vérifie qu'un contenu JSON est un concours valide et cohérent (son historique se rejoue). */
-export function parseContestFile(raw: string): ContestFile {
-  const file = contestFileSchema.parse(JSON.parse(raw)) as ContestFile
-  replay(file)
-  return file
-}
 
 /**
  * Concours enregistrés dans un dossier, un fichier JSON par concours.
@@ -87,7 +79,6 @@ export class ContestStore {
       this.contests.delete(id)
     })
   }
-
 
   private update(id: string, change: (file: ContestFile) => ContestFile): Promise<ContestFile> {
     return this.serialize(async () => {

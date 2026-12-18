@@ -22,8 +22,11 @@
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "npm run build && playwright test",
-    "dist": "npm run build && electron-builder"
+    "test:e2e": "npm run build && npm run build:web && playwright test",
+    "dist": "npm run build && electron-builder",
+    "dev:web": "vite --config vite.web.config.ts",
+    "build:web": "vite build --config vite.web.config.ts",
+    "preview:web": "vite preview --config vite.web.config.ts"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -46,7 +49,9 @@
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1",
     "zod": "^4.6.7"
   },
   "build": {
@@ -58,6 +63,7 @@
     },
     "files": [
       "out/**",
+      "!out/web/**",
       "resources/**",
       "package.json"
     ],

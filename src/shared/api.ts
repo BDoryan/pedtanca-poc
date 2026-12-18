@@ -25,8 +25,10 @@ export type UpdateState =
 
 export type UpdateStatus = UpdateState & { current: string }
 
-/** API exposée au rendu par le preload (`window.pm`). */
+/** API exposée au rendu : par le preload dans Electron, par src/web/api.ts dans la version web. */
 export interface PetanqueApi {
+  /** « desktop » : application Electron ; « web » : version navigateur installable (PWA). */
+  platform: 'desktop' | 'web'
   listContests(): Promise<{ contests: ContestFile[]; loadErrors: LoadError[] }>
   createContest(name: string, configuration: ContestConfiguration): Promise<Result<ContestFile>>
   dispatch(contestId: string, action: ContestAction): Promise<Result<ContestFile>>
@@ -43,6 +45,12 @@ export interface PetanqueApi {
   checkForUpdates(): Promise<void>
   installUpdate(): Promise<void>
   onUpdateChanged(listener: (status: UpdateStatus) => void): () => void
+  /** Version web : sauvegarde d'un concours dans un fichier, et restauration. */
+  exportContest?(contestId: string): Promise<Result<null>>
+  importContest?(): Promise<Result<ContestFile | null>>
+  /** Version web : installation proposée par le navigateur, quand elle est possible. */
+  onInstallAvailable?(listener: (available: boolean) => void): () => void
+  installApp?(): Promise<void>
 }
 
 export const IPC = {

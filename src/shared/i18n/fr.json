@@ -228,5 +228,12 @@
   "draw_next_round": "Tirer le tour n°%round%",
   "finish_blocked": "Encore %count% partie(s) à jouer dans ce tour : chaque équipe doit avoir joué autant de parties avant la fin.",
   "public_waiting_draw": "Tirage du tour suivant en préparation",
-  "welcome_progress_round_done": "%turn% terminé · tirage du suivant à lancer"
+  "welcome_progress_round_done": "%turn% terminé · tirage du suivant à lancer",
+  "export_contest": "Télécharger une sauvegarde",
+  "import_contest": "Restaurer une sauvegarde",
+  "import_failed_title": "Restauration impossible",
+  "contest_import_invalid": "Le fichier « %file_name% » n'est pas une sauvegarde de concours PedTanca valide.",
+  "install_app": "Installer l'application",
+  "update_ready_caption_web": "Elle s'appliquera à la prochaine ouverture.",
+  "print_launch_web": "Imprimer ou enregistrer en PDF"
 }

@@ -107,12 +107,15 @@ export function PrintPreview({ contestId, kind }: { contestId: string; kind: Pri
       <div className="print-toolbar">
         <button type="button" className="btn" onClick={() => void window.pm.print()}>
           <Icon icon={faPrint} />
-          {t('print_launch')}
+          {window.pm.platform === 'web' ? t('print_launch_web') : t('print_launch')}
         </button>
-        <button type="button" className="btn" onClick={() => void savePdf()}>
-          <Icon icon={faFilePdf} />
-          {t('print_save_pdf')}
-        </button>
+        {/* Version web : l'impression du navigateur propose aussi « Enregistrer en PDF ». */}
+        {window.pm.platform === 'desktop' && (
+          <button type="button" className="btn" onClick={() => void savePdf()}>
+            <Icon icon={faFilePdf} />
+            {t('print_save_pdf')}
+          </button>
+        )}
         <button type="button" className="btn outline-light" onClick={() => window.close()}>
           <Icon icon={faXmark} />
           {t('close')}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { faArrowRotateRight, faCircleCheck, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRotateRight, faCircleCheck, faDesktop, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
 import type { UpdateStatus } from '@shared/api'
 import { t } from '@shared/i18n'
 import { Icon } from './ui'
@@ -43,7 +43,9 @@ function UpdateNotice({ status }: { status: UpdateStatus }) {
             <Icon icon={faCircleCheck} />
             {t('update_ready_title', { version: status.version })}
           </div>
-          <div className="update-notice-caption">{t('update_ready_caption')}</div>
+          <div className="update-notice-caption">
+            {t(window.pm.platform === 'web' ? 'update_ready_caption_web' : 'update_ready_caption')}
+          </div>
           <button type="button" className="btn warning sm block" onClick={() => void window.pm.installUpdate()}>
             <Icon icon={faArrowRotateRight} />
             {t('update_restart')}
@@ -75,15 +77,29 @@ const RESULT: Partial<Record<UpdateStatus['state'], string>> = {
   error: 'update_error'
 }
 
+/** Version web : installation proposée par le navigateur (Chrome, Edge, Android). */
+function useInstallAvailable(): boolean {
+  const [available, setAvailable] = useState(false)
+  useEffect(() => window.pm.onInstallAvailable?.(setAvailable), [])
+  return available
+}
+
 /** Pied de la barre latérale : version installée et mise à jour automatique. */
 export function UpdatePanel() {
   const status = useUpdateStatus()
+  const installAvailable = useInstallAvailable()
   if (!status) return null
   const result = RESULT[status.state]
   const canCheck = ['idle', 'up-to-date', 'error'].includes(status.state)
 
   return (
     <section className="update-panel" aria-label={t('update_section')}>
+      {installAvailable && (
+        <button type="button" className="btn outline-light sm block" onClick={() => void window.pm.installApp?.()}>
+          <Icon icon={faDesktop} />
+          {t('install_app')}
+        </button>
+      )}
       <UpdateNotice status={status} />
       <div className="app-version">
         <span>
