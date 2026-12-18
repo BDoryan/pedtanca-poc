@@ -17,6 +17,10 @@ export interface Party {
   winner: number | null
   pointsA: number | null
   pointsB: number | null
+  /** Heure du tirage du tour (ISO 8601), absente des fichiers enregistrés avant son ajout. */
+  drawnAt: string | null
+  /** Heure de la saisie du résultat. */
+  finishedAt: string | null
 }
 
 export interface Round {
@@ -42,9 +46,9 @@ export type ContestAction =
   | { type: 'addTeam'; players: string[] }
   | { type: 'removeTeam'; teamId: number }
   | { type: 'simulate'; count: number; seed: number }
-  | { type: 'start'; seed: number }
-  | { type: 'setResult'; partyId: string; winner: number; loserScore: number; seed: number }
-  | { type: 'nextRound'; seed: number }
+  | { type: 'start'; seed: number; at?: string }
+  | { type: 'setResult'; partyId: string; winner: number; loserScore: number; seed: number; at?: string }
+  | { type: 'nextRound'; seed: number; at?: string }
   | { type: 'finish' }
 
 export const CONTEST_FILE_FORMAT = 'petanquemanager/contest'

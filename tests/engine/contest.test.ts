@@ -12,6 +12,7 @@ import {
   dispatch,
   isRoundComplete,
   partiesInProgress,
+  partyMinutes,
   playerRanking,
   redo,
   replay,
@@ -175,6 +176,31 @@ describe('tours', () => {
         )
       )
     ).toBe('contest_party_already_finished')
+  })
+
+  it("garde l'heure du tirage et du résultat pour la durée des parties", () => {
+    const drawn = dispatch(withTeams(4), { type: 'start', seed: 5 }, new Date('2026-12-16T14:00:00Z'))
+    const party = replay(drawn).rounds[0]?.parties[0]
+    if (!party) throw new Error('pas de partie')
+    expect(party).toMatchObject({ drawnAt: '2026-12-16T14:00:00.000Z', finishedAt: null })
+    expect(partyMinutes(party, new Date('2026-12-16T14:25:30Z'))).toBe(25)
+
+    const played = dispatch(
+      drawn,
+      { type: 'setResult', partyId: party.id, winner: party.teamA, loserScore: 7, seed: 1 },
+      new Date('2026-12-16T14:42:10Z')
+    )
+    const done = replay(played).rounds[0]?.parties[0]
+    if (!done) throw new Error('pas de partie')
+    expect(done.finishedAt).toBe('2026-12-16T14:42:10.000Z')
+    expect(partyMinutes(done, new Date('2026-12-16T18:00:00Z'))).toBe(42)
+
+    // Fichier enregistré avant l'ajout des heures : pas de durée, et rien d'autre ne change.
+    const old = { ...played, actions: played.actions.map(({ ...action }) => ('at' in action ? (delete action.at, action) : action)) }
+    const oldParty = replay(old).rounds[0]?.parties[0]
+    if (!oldParty) throw new Error('pas de partie')
+    expect(partyMinutes(oldParty, new Date('2026-12-16T18:00:00Z'))).toBeNull()
+    expect(oldParty).toMatchObject({ winner: party.teamA, pointsB: 7 })
   })
 
   it("attend que l'organisateur lance le tirage du tour suivant", () => {

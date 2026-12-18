@@ -9,7 +9,7 @@ import {
 import { isRoundComplete, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
-import { Icon, Num } from './ui'
+import { Icon } from './ui'
 import { PartyCard } from './PartyCard'
 import { RankingTable } from './RankingTable'
 import { NextRoundPanel } from './RoundActions'
@@ -176,7 +176,6 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
                         <span>{t('bye_label')}</span>
                       </header>
                       <div className="party-team">
-                        <Num value={round.bye} size={38} />
                         <span className="party-team-body">
                           <span className="party-team-name">{t('team', { id: round.bye })}</span>
                           {showPlayers && (

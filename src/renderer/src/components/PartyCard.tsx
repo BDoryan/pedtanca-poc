@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { newSeed, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
-import { faRotateLeft, faTrophy } from '@fortawesome/free-solid-svg-icons'
+import { useEffect, useState } from 'react'
+import { newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
+import { faRotateLeft, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
-import { playersOf, sideOf } from '../lib/format'
-import { Icon, Num } from './ui'
+import { formatMinutes, playersOf, sideOf } from '../lib/format'
+import { Icon } from './ui'
 
 interface ScoreDialogProps {
   state: ContestState
@@ -24,7 +24,6 @@ function ScoreSide({ state, teamId, winner, points }: { state: ContestState; tea
         {t(winner ? 'score_winner' : 'score_loser')}
       </span>
       <div className="score-side-team">
-        <Num value={teamId} size={44} />
         <div className="score-side-body">
           <div className="score-side-name">{t('team', { id: teamId })}</div>
           <div className="score-side-players">{playersOf(state, teamId)}</div>
@@ -130,20 +129,25 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
     ))
   }
 
+  const finished = party.winner !== null
+
+  /** Une équipe : son nom et ses joueurs à gauche, ses points à droite dans une case à part. */
   const row = (teamId: number, score: number | null) => {
     const side = sideOf(party, teamId)
     const players = playersOf(state, teamId)
     const content = (
       <>
-        <Num value={teamId} size={38} />
         <span className="party-team-body">
-          <span className="party-team-name">{t('team', { id: teamId })}</span>
+          <span className="party-team-name">
+            {side === 'winner' && <Icon icon={faTrophy} />}
+            {t('team', { id: teamId })}
+          </span>
           {showPlayers && players && <span className="party-team-players">{players}</span>}
         </span>
         {score !== null && (
-          <span className="party-score">
-            {side === 'winner' && <Icon icon={faTrophy} size={18} />}
+          <span className="party-points">
             {score}
+            <span className="sr-only"> {t('points')}</span>
           </span>
         )}
       </>
@@ -159,34 +163,69 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   }
 
   const label = `${t('party_number', { number })} : ${t('team', { id: party.teamA })} ${t('versus')} ${t('team', { id: party.teamB })}`
+  // « contre » seulement tant que la partie se joue : ensuite, la colonne des points sépare les équipes.
+  const separator = finished ? null : <span className="party-versus">{t('versus')}</span>
 
   if (inline) {
     return (
-      <article className="party-row card" aria-label={label}>
-        <span className="party-row-number">{t('party_number', { number })}</span>
+      <article className={`party-row card${finished ? ' finished' : ''}`} aria-label={label}>
+        <span className="party-row-number">
+          {t('party_number', { number })}
+          <PartyTime party={party} compact />
+        </span>
         {row(party.teamA, party.pointsA)}
-        <span className="party-versus">{t('versus')}</span>
+        {separator ?? <span aria-hidden="true" />}
         {row(party.teamB, party.pointsB)}
       </article>
     )
   }
 
   return (
-    <article
-      className="party-card card"
-      aria-label={label}
-    >
+    <article className={`party-card card${finished ? ' finished' : ''}`} aria-label={label}>
       <header className="party-head">
         <span>{t('party_number', { number })}</span>
-        {party.winner === null ? (
-          <span className="badge warning">{t('party_in_progress')}</span>
-        ) : (
-          <span className="badge success">{t('party_finished')}</span>
-        )}
+        <PartyTime party={party} />
       </header>
       {row(party.teamA, party.pointsA)}
-      <span className="party-versus">{t('versus')}</span>
+      {separator}
       {row(party.teamB, party.pointsB)}
     </article>
+  )
+}
+
+/** Minutes écoulées, rafraîchies chaque minute tant que la partie se joue. */
+function useMinutes(party: Party): number | null {
+  const running = party.winner === null && party.drawnAt !== null
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(timer)
+  }, [running])
+  return partyMinutes(party, now)
+}
+
+/**
+ * « En cours · 25 min » pendant la partie, « ⏱ 42 min » une fois terminée.
+ * En version compacte (liste des parties en cours), seulement le chronomètre.
+ */
+function PartyTime({ party, compact = false }: { party: Party; compact?: boolean }) {
+  const minutes = useMinutes(party)
+  if (party.winner === null && !compact) {
+    return (
+      <span className="party-time running" title={minutes === null ? undefined : t('party_running_for', { duration: formatMinutes(minutes) })}>
+        {t('party_in_progress')}
+        {minutes !== null && ` · ${formatMinutes(minutes)}`}
+      </span>
+    )
+  }
+  if (minutes === null) return null
+  const duration = formatMinutes(minutes)
+  const label = t(party.winner === null ? 'party_running_for' : 'party_duration', { duration })
+  return (
+    <span className="party-time" title={label} aria-label={label}>
+      <Icon icon={faStopwatch} />
+      {duration}
+    </span>
   )
 }

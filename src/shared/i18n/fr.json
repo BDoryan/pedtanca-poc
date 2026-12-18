@@ -101,7 +101,7 @@
   "no": "Non",
   "wins": "Victoire(s)",
   "loses": "Défaite(s)",
-  "points": "Point(s)",
+  "points": "points",
   "username": "Nom de joueur",
   "cancel": "Annuler",
   "okay": "D'accord",
@@ -133,7 +133,6 @@
   "no_team_found": "Aucune équipe ne correspond à votre recherche.",
   "party_number": "Partie %number%",
   "party_in_progress": "En cours",
-  "party_finished": "Terminée",
   "click_winner_hint": "Cliquez sur l'équipe gagnante",
   "bye_label": "Exemptée",
   "bye_result": "Gagne 13 à 6",
@@ -273,5 +272,10 @@
   "wizard_summary_course_text": "Vous lancez chaque tour, et vous arrêtez le concours quand vous voulez.",
   "wizard_change": "Modifier",
   "menu": "Menu",
-  "start_contest_short": "Démarrer"
+  "start_contest_short": "Démarrer",
+  "party_duration": "Durée de la partie : %duration%",
+  "party_running_for": "En cours depuis %duration%",
+  "duration_minutes": "%minutes% min",
+  "duration_hours": "%hours% h %minutes%",
+  "duration_under_minute": "moins d'1 min"
 }

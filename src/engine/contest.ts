@@ -73,10 +73,17 @@ export function replay(file: ContestFile): ContestState {
   return file.actions.reduce(applyAction, initialState(file))
 }
 
-/** Ajoute une action à l'historique après l'avoir validée ; vide la pile « rétablir ». */
+/**
+ * Ajoute une action à l'historique après l'avoir validée ; vide la pile « rétablir ».
+ * Le tirage d'un tour et la saisie d'un résultat gardent leur heure, pour la durée des parties.
+ */
 export function dispatch(file: ContestFile, action: ContestAction, now: Date): ContestFile {
-  applyAction(replay(file), action)
-  return { ...file, actions: [...file.actions, action], redo: [], updatedAt: now.toISOString() }
+  const timed =
+    action.type === 'start' || action.type === 'nextRound' || action.type === 'setResult'
+      ? { ...action, at: now.toISOString() }
+      : action
+  applyAction(replay(file), timed)
+  return { ...file, actions: [...file.actions, timed], redo: [], updatedAt: now.toISOString() }
 }
 
 export function canUndo(file: ContestFile): boolean {
@@ -122,11 +129,11 @@ export function applyAction(state: ContestState, action: ContestAction): Contest
     case 'simulate':
       return simulate(state, action.count, createRng(action.seed))
     case 'start':
-      return start(state, createRng(action.seed))
+      return start(state, createRng(action.seed), action.at ?? null)
     case 'setResult':
-      return setResult(state, action.partyId, action.winner, action.loserScore, createRng(action.seed))
+      return setResult(state, action.partyId, action.winner, action.loserScore, createRng(action.seed), action.at ?? null)
     case 'nextRound':
-      return nextRound(state, createRng(action.seed))
+      return nextRound(state, createRng(action.seed), action.at ?? null)
     case 'finish':
       return finish(state)
   }
@@ -191,14 +198,14 @@ function simulate(state: ContestState, count: number, rng: Rng): ContestState {
   return next
 }
 
-function start(state: ContestState, rng: Rng): ContestState {
+function start(state: ContestState, rng: Rng, at: string | null): ContestState {
   if (state.status !== 'READY') throw new ContestError('contest_not_ready')
   const startOrder = shuffle(
     state.teams.map((team) => team.id),
     rng
   )
   const started: ContestState = { ...state, status: 'START', startOrder, rounds: [] }
-  return { ...started, rounds: [generateRound(started, 1, rng)] }
+  return { ...started, rounds: [generateRound(started, 1, rng, at)] }
 }
 
 /**
@@ -207,7 +214,7 @@ function start(state: ContestState, rng: Rng): ContestState {
  * Si leur nombre est impair, une équipe est exemptée et gagne 13 à 6 : elle est tirée
  * au sort parmi celles qui ont eu le moins d'exemptions.
  */
-export function generateRound(state: ContestState, number: number, rng: Rng): Round {
+export function generateRound(state: ContestState, number: number, rng: Rng, drawnAt: string | null = null): Round {
   let order = teamRanking(state).map((rank) => rank.team.id)
   let bye: number | null = null
   if (order.length % 2 !== 0) {
@@ -227,7 +234,9 @@ export function generateRound(state: ContestState, number: number, rng: Rng): Ro
       teamB: order[i + 1] as number,
       winner: null,
       pointsA: null,
-      pointsB: null
+      pointsB: null,
+      drawnAt,
+      finishedAt: null
     })
   }
   return { number, parties, bye }
@@ -238,7 +247,8 @@ function setResult(
   partyId: string,
   winner: number,
   loserScore: number,
-  rng: Rng
+  rng: Rng,
+  at: string | null
 ): ContestState {
   if (state.status !== 'START') throw new ContestError('contest_not_in_progress')
   const current = state.rounds.at(-1)
@@ -253,7 +263,8 @@ function setResult(
     ...party,
     winner,
     pointsA: winner === party.teamA ? WINNER_POINTS : loserScore,
-    pointsB: winner === party.teamB ? WINNER_POINTS : loserScore
+    pointsB: winner === party.teamB ? WINNER_POINTS : loserScore,
+    finishedAt: at
   }
   const round: Round = {
     ...current,
@@ -262,7 +273,7 @@ function setResult(
   const updated: ContestState = { ...state, rounds: [...state.rounds.slice(0, -1), round] }
   // Anciens fichiers seulement : le tour suivant était tiré tout de suite.
   if (!state.autoNextRound || !isRoundComplete(updated)) return updated
-  return { ...updated, rounds: [...updated.rounds, generateRound(updated, round.number + 1, rng)] }
+  return { ...updated, rounds: [...updated.rounds, generateRound(updated, round.number + 1, rng, at)] }
 }
 
 /**
@@ -270,11 +281,11 @@ function setResult(
  * Rien n'est tiré d'avance : si le concours s'arrête là, l'exemption d'un tour jamais joué
  * ne donne pas une victoire de plus à une équipe.
  */
-function nextRound(state: ContestState, rng: Rng): ContestState {
+function nextRound(state: ContestState, rng: Rng, at: string | null): ContestState {
   if (state.status !== 'START') throw new ContestError('contest_not_in_progress')
   const last = state.rounds.at(-1)
   if (!last || !isRoundComplete(state)) throw new ContestError('contest_round_not_complete')
-  return { ...state, rounds: [...state.rounds, generateRound(state, last.number + 1, rng)] }
+  return { ...state, rounds: [...state.rounds, generateRound(state, last.number + 1, rng, at)] }
 }
 
 /**
@@ -310,6 +321,18 @@ export function canFinish(state: ContestState): boolean {
   if (state.status !== 'START') return false
   const last = state.rounds.at(-1)
   return state.autoNextRound || isRoundComplete(state) || (last?.parties.every((party) => party.winner === null) ?? true)
+}
+
+/**
+ * Durée d'une partie en minutes : du tirage de son tour à la saisie du résultat, ou jusqu'à
+ * maintenant si elle est en cours. Inconnue (null) pour les parties enregistrées sans heure.
+ */
+export function partyMinutes(party: Party, now: Date): number | null {
+  if (!party.drawnAt) return null
+  const end = party.finishedAt ? Date.parse(party.finishedAt) : party.winner === null ? now.getTime() : NaN
+  const start = Date.parse(party.drawnAt)
+  if (Number.isNaN(start) || Number.isNaN(end)) return null
+  return Math.max(0, Math.floor((end - start) / 60000))
 }
 
 /** Parties du tour en cours qui n'ont pas encore de résultat. */

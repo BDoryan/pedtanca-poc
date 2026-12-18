@@ -27,6 +27,13 @@ export function sideOf(party: Party, teamId: number): PartySide {
   return party.winner === teamId ? 'winner' : 'loser'
 }
 
+/** Durée lisible : « 42 min », « 1 h 05 ». */
+export function formatMinutes(minutes: number): string {
+  if (minutes < 1) return t('duration_under_minute')
+  if (minutes < 60) return t('duration_minutes', { minutes: String(minutes) })
+  return t('duration_hours', { hours: String(Math.floor(minutes / 60)), minutes: String(minutes % 60).padStart(2, '0') })
+}
+
 export function formatDifference(value: number): string {
   return value > 0 ? `+${value}` : String(value)
 }

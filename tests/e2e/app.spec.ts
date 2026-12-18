@@ -213,6 +213,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '06-saisie-score')
     await page.getByRole('dialog').getByRole('button', { name: '7', exact: true }).click()
     await expect(board.locator('.party-card').first().locator('.party-team.winner')).toHaveCount(1)
+    // Partie terminée : les points dans leur case, la durée en haut, plus de « contre ».
+    const finishedCard = board.locator('.party-card').first()
+    await expect(finishedCard.locator('.party-points')).toHaveText(['13 points', '7 points'])
+    await expect(finishedCard.locator('.party-time')).toHaveAttribute('aria-label', "Durée de la partie : moins d'1 min")
+    await expect(finishedCard.locator('.party-versus')).toHaveCount(0)
+    await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveText(/^En cours/)
 
     // Annuler puis rétablir.
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
