@@ -10,6 +10,8 @@ name: Build
 on:
   push:
     branches: ['**']
+    # La documentation seule ne publie pas de nouvelle version.
+    paths-ignore: ['README.md', 'docs/**']
   pull_request:
   workflow_dispatch:
 

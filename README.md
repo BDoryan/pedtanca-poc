@@ -1,46 +1,187 @@
+<div align="center">
+
+<img src="resources/icon.png" alt="Logo PedTanca" width="140" />
+
 # PedTanca
 
-Réécriture en TypeScript (Electron + React) de PetanqueManager, logiciel de gestion de concours de pétanque,
-désormais sous le nom PedTanca. Les identifiants internes (nom du paquet, dossier de données) restent ceux de
-PetanqueManager pour que les concours déjà enregistrés soient retrouvés.
-L'interface reprend la structure de l'ancienne version Java/JavaFX : barre latérale de 300 px, assistant de création
-en 4 étapes, barre d'outils du concours, gestion des équipes, tableau des tours, écrans publics.
-Le visuel suit la charte PedTanca (logo, bordeaux, brun chocolat et or, titres en Bevan, texte en Inter,
-icônes Font Awesome). Polices et icônes sont embarquées : rien n'est chargé depuis Internet.
+**Organisez vos concours de pétanque simplement : inscriptions, tirage des parties, scores et classement.**
 
-Le tableau des rencontres garde chaque tour sur une seule ligne, sous un en-tête « Tour numéro N ». On s'y déplace
-comme sur un diagramme :
-glisser avec la souris pour aller en X et en Y, Ctrl + molette pour zoomer, « Recentrer » pour revenir au début.
+[![Build](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml)
+[![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-poc?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-poc/releases/latest)
+[![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://bdoryan.github.io/pedtanca-poc/)
 
-## Périmètre de la v1
+[**Télécharger**](https://github.com/BDoryan/pedtanca-poc/releases/latest) · [**Ouvrir la version web**](https://bdoryan.github.io/pedtanca-poc/) · [Captures](#captures) · [Pour les développeurs](#pour-les-développeurs)
 
-- Parcours « nombre de parties non défini », composition « équipe formée » (tête-à-tête, doublette, triplette).
-  Les autres déroulements et compositions restent visibles, grisés, dans l'assistant.
-- Score fixe : le gagnant marque 13, le perdant de 0 à 12.
-- Simulation d'équipes, annuler / rétablir, écrans publics (parties lancées, classement) avec F11,
-  impression et PDF (rencontres, classement par équipes, classement par joueurs).
-- Les anciens fichiers `.pm` ne sont pas repris.
-- Retirés : import / export de concours, page des paramètres, journal de bord, crédits, licence, notation,
-  statistiques, recherche de licenciés, base de joueurs, rapport de bug, liens externes, extensions,
-  console développeur. Le logiciel fonctionne entièrement hors ligne.
+<img src="docs/captures/tableau.png" alt="Tableau des rencontres d'un concours en doublette" width="900" />
 
-## Commandes
+</div>
+
+---
+
+PedTanca est la nouvelle version de **PetanqueManager**, le logiciel de gestion de concours de pétanque.
+Elle reprend la même organisation des écrans pour que les habitués s'y retrouvent tout de suite, avec une
+interface plus lisible, pensée pour être utilisée au bord des terrains.
+
+Elle fonctionne **entièrement sans internet** : rien n'est envoyé en ligne, les concours restent sur votre appareil.
+
+## Ce que fait PedTanca
+
+- **Création en 4 étapes** : nom et discipline, déroulement, composition, formation (tête-à-tête, doublette, triplette).
+- **Inscription des équipes** au clavier, avec recherche par joueur ou par numéro d'équipe.
+  Une simulation inscrit des équipes fictives pour essayer.
+- **Tirage des parties** : à chaque tour, les équipes de même niveau se rencontrent.
+  Avec un nombre impair d'équipes, une équipe est exemptée (gagnée 13 à 6), jamais deux fois de suite la même.
+- **Saisie des scores** en deux clics : on choisit l'équipe gagnante, puis les points du perdant.
+- **Tirage manuel de chaque tour** : vous lancez le tour suivant quand les équipes sont prêtes,
+  et le concours se termine toujours avec le même nombre de parties pour chaque équipe.
+- **Tableau des rencontres** : chaque tour sur une ligne, à parcourir comme un plan (glisser pour se déplacer,
+  Ctrl + molette pour zoomer).
+- **Annuler / Rétablir** toutes les actions, à tout moment.
+- **Écrans publics** pour la buvette ou le panneau d'affichage : parties en cours et classement, en grand, en plein écran.
+- **Impression et PDF** : rencontres, classement par équipes, classement par joueurs.
+- **Mises à jour automatiques** depuis ce dépôt.
+
+## Installer
+
+### Sur ordinateur
+
+Téléchargez l'installeur de votre système sur la page de la **[dernière version](https://github.com/BDoryan/pedtanca-poc/releases/latest)** :
+
+| Système | Fichier à télécharger |
+| --- | --- |
+| **Windows** | `PedTanca-…-win-x64.exe` |
+| **macOS** (Apple Silicon : M1, M2…) | `PedTanca-…-mac-arm64.dmg` |
+| **macOS** (Intel) | `PedTanca-…-mac-x64.dmg` |
+| **Linux** (toutes distributions) | `PedTanca-…-linux-x86_64.AppImage` |
+| **Linux** (Debian, Ubuntu) | `PedTanca-…-linux-amd64.deb` |
+
+> [!NOTE]
+> Les installeurs ne sont pas signés. À la première ouverture, Windows affiche « Windows a protégé votre ordinateur » :
+> cliquez sur *Informations complémentaires* puis *Exécuter quand même*. Sur macOS, si l'ouverture est bloquée,
+> allez dans *Réglages Système* → *Confidentialité et sécurité* puis cliquez sur *Ouvrir quand même*.
+
+L'application se met ensuite à jour toute seule : la nouvelle version se télécharge en arrière-plan et
+s'installe à la fermeture, ou tout de suite avec « Redémarrer maintenant » en bas de la barre latérale.
+Sur macOS, l'application signale la nouvelle version et ouvre sa page de téléchargement.
+
+### Sur tablette ou dans le navigateur
+
+Ouvrez **[bdoryan.github.io/pedtanca-poc](https://bdoryan.github.io/pedtanca-poc/)**, puis :
+
+- **Chrome, Edge, Android** : bouton « Installer l'application » en bas de la barre latérale ;
+- **iPhone, iPad** : dans Safari, *Partager* → *Sur l'écran d'accueil*.
+
+Après une première ouverture avec internet, l'application fonctionne **hors ligne**.
+
+> [!IMPORTANT]
+> Dans la version web, les concours sont enregistrés dans le navigateur de l'appareil. Pensez à
+> « Télécharger une sauvegarde » (icône sur chaque concours) : vider les données du navigateur les efface,
+> et Safari les efface après 7 jours sans utilisation si l'application n'est pas sur l'écran d'accueil.
+> « Restaurer une sauvegarde » les retrouve, sur le même appareil ou sur un autre.
+
+L'affichage est prévu pour les écrans d'au moins 1024 pixels de large : ordinateur, ou tablette tenue à l'horizontale.
+
+## Captures
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/captures/accueil.png" alt="Accueil" /><br /><sub><b>Accueil</b> : actions rapides et avancement de chaque concours.</sub></td>
+    <td width="50%"><img src="docs/captures/equipes.png" alt="Page des équipes" /><br /><sub><b>Équipes</b> : inscriptions, recherche et parties en cours.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/captures/saisie-score.png" alt="Saisie du score" /><br /><sub><b>Score</b> : l'équipe gagnante marque 13, on choisit les points du perdant.</sub></td>
+    <td><img src="docs/captures/tour-termine.png" alt="Tour terminé" /><br /><sub><b>Fin de tour</b> : tirer le tour suivant ou terminer le concours.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/captures/ecran-public.png" alt="Écran public des parties en cours" width="70%" /><br /><sub><b>Écran public</b> : les parties en cours, lisibles de loin.</sub></td>
+  </tr>
+</table>
+
+## Déroulement d'un concours
+
+PedTanca gère aujourd'hui le **parcours avec nombre de parties non défini**, en **équipes formées**,
+avec un score fixe en 13 points.
+
+1. **Inscriptions** : au moins 4 équipes. L'ordre de départ est tiré au sort au lancement du concours.
+2. **Tours** : les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…).
+   S'il y a un nombre impair d'équipes, l'une d'elles est exemptée et gagne 13 à 6. Elle est tirée au sort
+   parmi celles qui ont été exemptées le moins souvent.
+3. **Fin de tour** : quand toutes les parties ont un résultat, vous choisissez de tirer le tour suivant
+   ou de terminer le concours. Rien n'est tiré d'avance, et un tour commencé doit être fini avant de terminer.
+4. **Classement** : points de parcours (une partie jouée ou une exemption = 1 point), puis victoires,
+   puis différence de points.
+
+Les autres déroulements et compositions de l'ancienne version reviendront dans de prochaines versions.
+
+---
+
+## Pour les développeurs
+
+TypeScript, Electron, React et Vite. Le même code sert l'application de bureau et la version web.
 
 ```bash
 npm install
-npm run dev          # application en mode développement
-npm test             # tests unitaires du moteur et du stockage (Vitest)
-npm run typecheck    # vérification des types
-npm run build        # compilation dans out/
-npm run test:e2e     # compile puis lance le parcours complet dans Electron (Playwright)
-npm run dist         # installeurs (electron-builder) dans dist/
+npm run dev           # application de bureau en développement
+npm run dev:web       # version web en développement
+npm test              # tests unitaires (Vitest)
+npm run typecheck     # vérification des types
+npm run test:e2e      # compile, puis parcours complets dans Electron et dans Chrome (Playwright)
+npm run dist          # installeurs dans dist/
 ```
 
-`PM_SCREENSHOTS=/un/dossier npm run test:e2e` enregistre une capture de chaque écran du parcours.
+`PM_SCREENSHOTS=/un/dossier npm run test:e2e` enregistre une capture de chaque écran des parcours.
 
-### Linux : bac à sable Chromium
+<details>
+<summary><b>Organisation du code</b></summary>
 
-Sur Ubuntu 23.10 et suivants, Electron s'arrête au démarrage avec
+| Dossier | Rôle |
+| --- | --- |
+| `src/engine` | Règles du concours, sans dépendance : inscriptions, tirage, tours, résultats, classement. |
+| `src/main` | Processus principal d'Electron : fenêtres, stockage, impression, mises à jour. |
+| `src/preload` | Pont sécurisé entre l'interface et le processus principal (`window.pm`). |
+| `src/renderer` | Interface React, commune au bureau et au web. |
+| `src/web` | Version web : fournit `window.pm` dans le navigateur (IndexedDB, onglets, service worker). |
+| `src/shared` | Libellés français, schémas de validation, contrat des échanges. |
+| `tests/engine` | Tests unitaires du moteur et du stockage. |
+| `tests/e2e`, `tests/web` | Parcours complets dans Electron et dans Chrome. |
+
+</details>
+
+<details>
+<summary><b>Données et historique</b></summary>
+
+Chaque concours est un fichier JSON : sa configuration et l'historique de ses actions (inscriptions, démarrage,
+résultats, tirages…). L'état est recalculé en rejouant cet historique : annuler retire la dernière action,
+rétablir la rejoue. Chaque tirage au sort garde sa graine, si bien qu'un historique rejoué donne toujours le même résultat.
+
+- **Bureau** : `~/.config/PetanqueManager/contests` (Linux), `%APPDATA%\PetanqueManager\contests` (Windows),
+  `~/Library/Application Support/PetanqueManager/contests` (macOS). Les écritures passent par un fichier temporaire
+  puis un renommage : un arrêt brutal ne corrompt jamais un concours.
+- **Web** : base IndexedDB du navigateur, modifiée sous un verrou partagé entre onglets.
+
+Les identifiants internes (nom du paquet, dossier de données) restent ceux de PetanqueManager pour que les concours
+déjà enregistrés soient retrouvés. Les fichiers de version 1 gardent leur tirage automatique pour être relus à l'identique.
+
+</details>
+
+<details>
+<summary><b>Intégration et publication continues</b></summary>
+
+`.github/workflows/build.yml` lance GitHub Actions à chaque envoi et sur chaque pull request :
+
+1. **Vérifications** : types, tests unitaires, parcours complets dans Electron et dans Chrome (captures jointes au lancement).
+2. **Installeurs** Linux, Windows et macOS, téléchargeables dans « Artifacts » pendant 30 jours.
+3. **Sur `main`** : publication d'une Release numérotée `<majeure>.<mineure>.<numéro du lancement>` avec les installeurs
+   et les fichiers `latest*.yml` lus par les applications installées, et mise en ligne de la version web sur GitHub Pages.
+
+Pour passer à `2.1.x` ou `3.0.x`, changer la version dans `package.json`.
+
+</details>
+
+<details>
+<summary><b>Linux : bac à sable de Chromium en développement</b></summary>
+
+Sur Ubuntu 23.10 et suivants, `npm run dev` peut s'arrêter avec
 « The SUID sandbox helper binary was found, but is not configured correctly ». Pour garder le bac à sable,
 après chaque `npm install` :
 
@@ -49,94 +190,18 @@ sudo chown root:root node_modules/electron/dist/chrome-sandbox
 sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
 ```
 
-Le paquet `.deb` produit par `npm run dist` règle ces droits à l'installation.
+Le paquet `.deb` règle ces droits à l'installation.
 
-## Intégration et livraison continues
+</details>
 
-Le fichier `.github/workflows/build.yml` lance GitHub Actions à chaque envoi (`git push`) et sur chaque pull request :
-
-1. **Vérifications** : types, tests unitaires, puis le parcours complet dans Electron.
-   Les captures d'écran du parcours sont jointes au lancement (« captures »).
-2. **Installeurs** : Linux (AppImage et `.deb`), Windows (`.exe`) et macOS (`.dmg` et `.zip`, Intel et Apple Silicon),
-   téléchargeables depuis la page du lancement, rubrique « Artifacts », pendant 30 jours.
-   Ils ne sont pas signés : Windows et macOS afficheront un avertissement à la première ouverture.
-3. **Publication** : chaque envoi sur `main` publie automatiquement une Release GitHub, numérotée
-   `<majeure>.<mineure>.<numéro du lancement>` (ex. `2.0.14`). Pour passer à `2.1.x` ou `3.0.x`,
-   changer la version dans `package.json`.
-
-## Mises à jour automatiques
-
-L'application installée consulte les Releases du dépôt (`electron-updater`) dix secondes après son ouverture,
-puis toutes les quatre heures, sans rien afficher si la connexion manque. Le pied de la barre latérale
-montre la version et permet de relancer la vérification.
-
-- **Windows, Linux (AppImage et `.deb`)** : la nouvelle version se télécharge en arrière-plan et s'installe
-  toute seule à la fermeture, ou tout de suite avec « Redémarrer maintenant ». Le `.deb` demande le mot de
-  passe administrateur au moment de l'installation.
-- **macOS** : sans signature Apple, macOS refuse d'installer une mise à jour ; l'application signale la nouvelle
-  version et « Télécharger » ouvre sa page.
-- En développement (`npm run dev`) et dans les tests, la mise à jour est désactivée.
-
-## Version web installable (PWA)
-
-La même application existe en version web, publiée sur GitHub Pages à chaque envoi sur `main` :
-https://bdoryan.github.io/pedtanca-poc/
-
-- **Installation** : bouton « Installer l'application » en bas de la barre latérale (Chrome, Edge, Android),
-  ou « Ajouter à l'écran d'accueil » dans Safari sur iPhone et iPad.
-- **Sans internet** : après une première ouverture en ligne, le service worker garde toute l'application
-  sur l'appareil. Une nouvelle version se télécharge dès qu'il y a du réseau et s'applique à l'ouverture suivante.
-- **Données** : les concours sont enregistrés dans le navigateur (IndexedDB), sur cet appareil seulement.
-  « Télécharger une sauvegarde » (sur chaque concours) et « Restaurer une sauvegarde » permettent de les
-  sauvegarder ou de les passer d'un appareil à l'autre. Vider les données du navigateur efface les concours ;
-  Safari les efface aussi au bout de 7 jours sans utilisation si l'application n'est pas sur l'écran d'accueil.
-- **Écrans publics et aperçus** : ils s'ouvrent dans des onglets, tenus à jour en direct ; F11 pour le plein écran.
-  L'impression passe par le navigateur, qui propose aussi « Enregistrer en PDF ».
-
-```bash
-npm run dev:web       # version web en développement
-npm run build:web     # compilation dans out/web
-npm run preview:web   # aperçu de la compilation
-```
-
-Le code propre à la version web est dans `src/web` : il fournit `window.pm` à la place du preload d'Electron.
-Première mise en ligne : dans les réglages du dépôt, *Pages* → *Build and deployment* → *Source* : **GitHub Actions**.
-
-## Organisation du code
-
-| Dossier | Rôle |
-| --- | --- |
-| `src/engine` | Règles du concours, sans dépendance : inscriptions, tirage, tours, résultats, classement. |
-| `src/main` | Processus principal : fenêtres, stockage des concours, impression, échanges avec l'interface. |
-| `src/preload` | Pont sécurisé entre l'interface et le processus principal (`window.pm`). |
-| `src/renderer` | Interface React. |
-| `src/shared` | Libellés français, schémas de validation, contrat des échanges. |
-| `tests/engine` | Tests unitaires. |
-| `tests/e2e` | Parcours complet dans Electron. |
-
-### Données
-
-Chaque concours est un fichier JSON dans le dossier de données de l'application
-(`~/.config/PetanqueManager/contests` sous Linux, `%APPDATA%\PetanqueManager\contests` sous Windows,
-`~/Library/Application Support/PetanqueManager/contests` sous macOS).
-
-Le fichier contient la configuration et l'historique des actions (inscriptions, démarrage, résultats…).
-L'état du concours est recalculé en rejouant cet historique : annuler retire la dernière action, rétablir la rejoue.
-Chaque tirage au sort conserve sa graine dans l'action, si bien qu'un historique rejoué donne toujours le même résultat.
-Les écritures passent par un fichier temporaire puis un renommage, pour qu'un arrêt brutal ne corrompe jamais un concours.
-
-### Règles du parcours
-
-- Le concours peut être lancé à partir de 4 équipes ; l'ordre de départ est tiré au sort.
-- À chaque tour, les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…).
-- Si le nombre d'équipes est impair, une équipe est exemptée et gagne 13 à 6. Elle est tirée au sort parmi
-  celles qui ont été exemptées le moins souvent.
-- Classement : points de parcours (un par partie jouée ou exemption), puis victoires, puis différence de points.
-- Le tour suivant est créé dès que toutes les parties du tour en cours ont un résultat.
-- « Terminer le concours » retire le dernier tour s'il n'a pas commencé.
-
-### Corrections par rapport à l'ancienne version
+<details>
+<summary><b>Par rapport à PetanqueManager (Java)</b></summary>
 
 - Tirage au sort équitable : l'ancien mélange ne plaçait jamais le dernier élément tiré.
 - L'équipe exemptée n'est plus aussi appariée dans le même tour, et ce n'est plus toujours la même.
-- Les données sont dans le dossier utilisateur et non plus à côté du programme. Aucune donnée n'est envoyée sur internet.
+- Le tour suivant n'est plus tiré d'avance : arrêter le concours ne donne plus de victoire en trop à une équipe exemptée.
+- Les données sont dans le dossier utilisateur et non plus à côté du programme.
+- Retirés : anciens fichiers `.pm`, page des paramètres, journal de bord, crédits, licence, statistiques,
+  base de joueurs, rapport de bug, extensions, console développeur, et tout ce qui dépendait de l'ancien site.
+
+</details>
