@@ -55,10 +55,36 @@ Téléchargez l'installeur de votre système sur la page de la **[dernière vers
 | **Linux** (toutes distributions) | `PedTanca-…-linux-x86_64.AppImage` |
 | **Linux** (Debian, Ubuntu) | `PedTanca-…-linux-amd64.deb` |
 
-> [!NOTE]
-> Les installeurs ne sont pas signés. À la première ouverture, Windows affiche « Windows a protégé votre ordinateur » :
+> [!WARNING]
+> **Windows ou macOS vont vous mettre en garde à l'installation : c'est normal.**
+>
+> À la première ouverture, Windows affiche « Windows a protégé votre ordinateur » (Microsoft Defender SmartScreen) :
 > cliquez sur *Informations complémentaires* puis *Exécuter quand même*. Sur macOS, si l'ouverture est bloquée,
 > allez dans *Réglages Système* → *Confidentialité et sécurité* puis cliquez sur *Ouvrir quand même*.
+
+<details>
+<summary><b>Pourquoi cet avertissement ?</b></summary>
+
+Windows et macOS font confiance aux logiciels **signés** : l'éditeur achète un certificat qui prouve son identité,
+et chaque installeur porte cette signature. Un logiciel non signé, ou encore peu téléchargé, est signalé par
+précaution, qu'il soit dangereux ou non. L'avertissement ne veut pas dire qu'un virus a été trouvé :
+il veut dire que Windows ne sait pas qui a publié le fichier.
+
+PedTanca est un projet personnel et gratuit. Je n'ai pas de certificat de signature : chez Microsoft comme chez Apple,
+c'est un abonnement payant, à renouveler chaque année (de l'ordre de 100 € par an chez Apple, et jusqu'à plusieurs
+centaines d'euros par an pour un certificat Windows reconnu), un coût que je ne peux pas assumer pour un logiciel
+distribué gratuitement.
+
+Pour vous rassurer :
+
+- le code source est entièrement public, dans ce dépôt ;
+- les installeurs ne sont pas fabriqués sur mon ordinateur, mais par GitHub Actions à partir de ce code
+  (voir l'onglet [Actions](https://github.com/BDoryan/pedtanca-poc/actions)) ;
+- l'application n'envoie aucune donnée de vos concours : elle consulte seulement ce dépôt pour savoir si une nouvelle
+  version existe, et « Signaler un problème » n'envoie que ce que vous y écrivez ;
+- vous pouvez aussi utiliser la [version web](https://bdoryan.github.io/pedtanca-poc/), qui ne demande aucune installation.
+
+</details>
 
 L'application se met ensuite à jour toute seule : la nouvelle version se télécharge en arrière-plan et
 s'installe à la fermeture, ou tout de suite avec « Redémarrer maintenant » en bas de la barre latérale.
