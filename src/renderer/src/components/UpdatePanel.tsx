@@ -123,6 +123,16 @@ export function UpdatePanel() {
           </button>
         )}
       </div>
+      <div className="app-credits">
+        {t('created_by')}{' '}
+        <button type="button" className="link" onClick={() => void window.pm.openLink('author')}>
+          Doryan Bessière
+        </button>
+        <span aria-hidden="true"> · </span>
+        <button type="button" className="link" onClick={() => void window.pm.openLink('repository')}>
+          GitHub
+        </button>
+      </div>
     </section>
   )
 }

@@ -3,7 +3,6 @@ import {
   faCircleInfo,
   faDisplay,
   faFlagCheckered,
-  faFlask,
   faHandPointer,
   faListOl,
   faMagnifyingGlass,
@@ -18,9 +17,7 @@ import {
   FORMATION_SIZE,
   isEditable,
   LABELS,
-  MAX_SIMULATED_TEAMS,
   MINIMUM_TEAMS,
-  newSeed,
   partiesInProgress,
   playerCount,
   replay,
@@ -28,7 +25,7 @@ import {
 } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
-import { DialogFrame, useDialogs } from '../lib/dialogs'
+import { useDialogs } from '../lib/dialogs'
 import { PartyCard } from './PartyCard'
 import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
@@ -41,46 +38,6 @@ function matches(search: string, teamId: number, players: string[]): boolean {
   if (query.length === 0) return true
   if (/^\d+$/.test(query) && Number(query) === teamId) return true
   return players.some((player) => player.toLowerCase().includes(query))
-}
-
-function SimulationDialog({ onSubmit, close }: { onSubmit: (count: number) => void; close: () => void }) {
-  const [value, setValue] = useState('')
-  const count = Number(value)
-  const valid = Number.isInteger(count) && count >= 1 && count <= MAX_SIMULATED_TEAMS
-  return (
-    <DialogFrame
-      type="warning"
-      title={t('simulate_dialog_title')}
-      messages={[t('simulate_dialog_message')]}
-      buttons={[
-        { label: t('cancel'), style: 'flat' },
-        { label: t('continue'), style: 'success' }
-      ]}
-      onDismiss={close}
-      onButton={(index) => {
-        if (index === 1 && !valid) return
-        close()
-        if (index === 1) onSubmit(count)
-      }}
-    >
-      <input
-        className="form-control lg"
-        type="number"
-        min={1}
-        max={MAX_SIMULATED_TEAMS}
-        placeholder={t('simulate_textfield')}
-        aria-label={t('simulate_textfield')}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && valid) {
-            close()
-            onSubmit(count)
-          }
-        }}
-      />
-    </DialogFrame>
-  )
 }
 
 function Stat({ value, label }: { value: number; label: string }) {
@@ -149,18 +106,6 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
       })
     ])
     firstField.current?.focus()
-  }
-
-  const simulate = () => {
-    dialogs.open((close) => (
-      <SimulationDialog
-        close={close}
-        onSubmit={async (count) => {
-          const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'simulate', count, seed: newSeed() }))
-          if (file) upsertContest(file)
-        }}
-      />
-    ))
   }
 
   const { finish } = useRoundActions(state)
@@ -274,17 +219,6 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                   ? t('start_hint_missing', { count: missingTeams, minimum: MINIMUM_TEAMS })
                   : t('start_hint_ready')}
               </p>
-
-              <div className="aside-action">
-                <div>
-                  <h3>{t('simulate_title')}</h3>
-                  <p className="text-muted">{t('simulate_hint')}</p>
-                </div>
-                <button type="button" className="btn outline-secondary" onClick={simulate}>
-                  <Icon icon={faFlask} />
-                  {t('simulate_teams')}
-                </button>
-              </div>
             </div>
           ) : (
             <div className="panel-section">

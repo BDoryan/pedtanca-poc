@@ -168,8 +168,6 @@
   "no_team_yet": "Aucune équipe inscrite pour l'instant.",
   "start_hint_missing": "Encore %count% équipe(s) à inscrire pour pouvoir démarrer le concours (%minimum% au minimum).",
   "start_hint_ready": "Le concours peut démarrer : cliquez sur « Démarrer le concours » en haut de l'écran.",
-  "simulate_title": "Simulation",
-  "simulate_hint": "Inscrit des équipes fictives pour essayer le logiciel.",
   "public_screens": "Écrans publics",
   "selected_team_party": "Partie de l'équipe n°%id%",
   "show_all_parties": "Toutes les parties",
@@ -236,5 +234,7 @@
   "install_app": "Installer l'application",
   "update_ready_caption_web": "Elle s'appliquera à la prochaine ouverture.",
   "print_launch_web": "Imprimer ou enregistrer en PDF",
-  "report_bug": "Signaler un problème"
+  "report_bug": "Signaler un problème",
+  "simulate_short": "Simulation",
+  "created_by": "Créé par"
 }

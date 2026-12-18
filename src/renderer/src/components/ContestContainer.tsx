@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   faHandshake,
   faPlay,
+  faFlask,
   faPrint,
   faRotateLeft,
   faRotateRight,
@@ -15,6 +16,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { ContestBoard } from './ContestBoard'
+import { useSimulation } from './Simulation'
 import { TeamsManagerPage } from './TeamsManagerPage'
 import { Icon } from './ui'
 
@@ -88,6 +90,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
   }
 
   const started = !isEditable(state.status)
+  const simulate = useSimulation(state)
 
   return (
     <div className="contest-container">
@@ -122,8 +125,6 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
 
         <span className="divider" aria-hidden="true" />
 
-        <span className="divider" aria-hidden="true" />
-
         <button
           type="button"
           className="tool"
@@ -153,6 +154,22 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
           <Icon icon={faPrint} size={19} />
           <span className="tool-label">{t('print_short')}</span>
         </button>
+
+        {!started && (
+          <>
+            <span className="divider" aria-hidden="true" />
+            <button
+              type="button"
+              className="tool"
+              title={t('simulate_teams')}
+              aria-label={t('simulate_teams')}
+              onClick={simulate}
+            >
+              <Icon icon={faFlask} size={19} />
+              <span className="tool-label">{t('simulate_short')}</span>
+            </button>
+          </>
+        )}
       </nav>
 
       <div className="contest-body">

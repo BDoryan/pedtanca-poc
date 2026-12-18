@@ -66,7 +66,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Mise à jour automatique : désactivée hors application installée, seule la version s'affiche.
     const updatePanel = page.getByRole('region', { name: 'Mise à jour de PedTanca' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
-    await expect(updatePanel.getByRole('button')).toHaveCount(1)
+    await expect(updatePanel.getByRole('button')).toHaveCount(3)
     // « Signaler un problème » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
     await app.evaluate(({ shell }) => {
       ;(globalThis as { openedUrls?: string[] }).openedUrls = []
@@ -82,6 +82,14 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     expect(report.searchParams.get('template')).toBe('bug.yml')
     expect(report.searchParams.get('version')).toMatch(/^\d+\.\d+\.\d+$/)
     expect(report.searchParams.get('system')).toContain('application de bureau')
+    // Pied : site du créateur et dépôt GitHub.
+    await updatePanel.getByRole('button', { name: 'Doryan Bessière' }).click()
+    await updatePanel.getByRole('button', { name: 'GitHub' }).click()
+    await expect.poll(openedUrls).toEqual([
+      report.toString(),
+      'https://www.doryanbessiere.fr',
+      'https://github.com/BDoryan/pedtanca-poc'
+    ])
     // États envoyés comme le ferait le module de mise à jour.
     const sendUpdate = (status: object) =>
       app.evaluate(({ BrowserWindow }, payload) => {

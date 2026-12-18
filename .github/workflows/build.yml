@@ -149,13 +149,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^version: //p' installeurs/latest-linux.yml)
-          # Brouillon d'abord : la version n'est visible des applications qu'une fois tous les fichiers envoyés.
-          gh release create "v$version" installeurs/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "PedTanca $version" \
-            --generate-notes \
-            --draft
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Relance après un essai interrompu : on complète la version déjà créée.
+            gh release upload "v$version" installeurs/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            # Brouillon d'abord : la version n'est visible des applications qu'une fois tous les fichiers envoyés.
+            gh release create "v$version" installeurs/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "PedTanca $version" \
+              --generate-notes \
+              --draft
+          fi
           gh release edit "v$version" --repo "$GITHUB_REPOSITORY" --draft=false --latest
 
   pages:

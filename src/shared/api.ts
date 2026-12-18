@@ -1,4 +1,5 @@
 import type { ContestAction, ContestConfiguration, ContestFile } from '../engine'
+import type { LinkTarget } from './links'
 
 /** Résultat d'un appel : les erreurs métier reviennent sous forme de clé de traduction. */
 export type Result<T> =
@@ -46,6 +47,8 @@ export interface PetanqueApi {
   installUpdate(): Promise<void>
   /** Ouvre le formulaire « Signaler un problème » du dépôt GitHub, version et appareil remplis. */
   reportBug(): Promise<void>
+  /** Ouvre le site du créateur ou le dépôt GitHub dans le navigateur. */
+  openLink(target: LinkTarget): Promise<void>
   onUpdateChanged(listener: (status: UpdateStatus) => void): () => void
   /** Version web : sauvegarde d'un concours dans un fichier, et restauration. */
   exportContest?(contestId: string): Promise<Result<null>>
@@ -72,5 +75,6 @@ export const IPC = {
   checkForUpdates: 'update:check',
   installUpdate: 'update:install',
   updateChanged: 'update:changed',
-  reportBug: 'bug:report'
+  reportBug: 'bug:report',
+  openLink: 'link:open'
 } as const

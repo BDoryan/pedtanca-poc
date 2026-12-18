@@ -1,6 +1,7 @@
 import { ContestError, type ContestFile } from '@engine/index'
 import type { PetanqueApi, Result } from '@shared/api'
 import { bugReportUrl } from '@shared/bugReport'
+import { LINKS } from '@shared/links'
 import { BrowserContestStore } from './storage'
 import { WebUpdater } from './updates'
 
@@ -131,6 +132,9 @@ export function createWebApi(): PetanqueApi {
     checkForUpdates: () => updater.check(true),
     installUpdate: async () => updater.install(),
     onUpdateChanged: (listener) => updater.subscribe(listener),
+    openLink: async (target) => {
+      window.open(LINKS[target], '_blank', 'noopener')
+    },
     reportBug: async () => {
       const installed = window.matchMedia('(display-mode: standalone)').matches ? 'installée' : 'navigateur'
       window.open(bugReportUrl({ version: __APP_VERSION__, system: `${describeBrowser()} · version web (${installed})` }), '_blank', 'noopener')
