@@ -18,6 +18,7 @@ import { LINKS } from '../shared/links'
 import { t } from '../shared/i18n'
 import { contestActionSchema } from '../shared/schema'
 import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
+import { flushLogs, logError, logInfo } from './logger'
 import { ContestStore } from './store'
 import { Updater } from './updater'
 
@@ -144,6 +145,7 @@ async function attempt<T>(task: () => Promise<T>): Promise<Result<T>> {
   } catch (error) {
     if (error instanceof ContestError) return { ok: false, error: { key: error.key, params: error.params } }
     console.error(error)
+    logError('Unexpected error in IPC handler', { error_name: error instanceof Error ? error.name : typeof error })
     const message = error instanceof Error ? error.message : String(error)
     return { ok: false, error: { key: 'unexpected_error', params: { message } } }
   }
@@ -160,6 +162,7 @@ function registerIpc(): void {
     attempt(async () => {
       const file = await store.create(z.string().max(200).parse(name), configurationSchema.parse(configuration))
       broadcast(IPC.contestChanged, file)
+      logInfo('Contest created', { contest_id: file.id, discipline: file.configuration.discipline })
       return file
     })
   )
@@ -275,9 +278,19 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc()
     createMainWindow()
     updater.start()
+    logInfo('Application started', { app_version: app.getVersion(), platform: process.platform })
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
     })
+  })
+
+  // Envoie les derniers logs à la fermeture, avec un délai court pour ne jamais bloquer la sortie.
+  let logsFlushed = false
+  app.on('before-quit', (event) => {
+    if (logsFlushed) return
+    logsFlushed = true
+    event.preventDefault()
+    void flushLogs().finally(() => app.quit())
   })
 
   app.on('window-all-closed', () => {

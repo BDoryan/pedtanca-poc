@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import posthog from 'posthog-js'
 import { faCheck, faChevronLeft, faChevronRight, faCircleInfo, faUser } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
@@ -117,6 +118,13 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
     setBusy(false)
     if (file) {
       upsertContest(file)
+      posthog.capture('contest_created', {
+        contest_id: file.id,
+        discipline: configuration.discipline,
+        course: configuration.course,
+        composition: configuration.composition,
+        formation: configuration.formation
+      })
       onCreated(file)
     }
   }

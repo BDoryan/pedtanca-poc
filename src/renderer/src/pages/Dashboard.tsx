@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import posthog from 'posthog-js'
 import { faDownload, faFileImport, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons'
 import { LABELS, replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
@@ -25,7 +26,10 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
     ])
     if (!confirmed) return
     const result = await window.pm.deleteContest(file.id)
-    if (dialogs.check(result) !== undefined) onDeleted()
+    if (dialogs.check(result) !== undefined) {
+      posthog.capture('contest_deleted', { contest_id: file.id, status: state.status })
+      onDeleted()
+    }
   }
 
   return (
@@ -61,7 +65,9 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
             aria-label={`${t('export_contest')} ${file.name}`}
             onClick={(event) => {
               event.stopPropagation()
-              void window.pm.exportContest?.(file.id).then((result) => dialogs.check(result))
+              void window.pm.exportContest?.(file.id).then((result) => {
+                if (dialogs.check(result) !== undefined) posthog.capture('contest_exported', { contest_id: file.id })
+              })
             }}
           >
             <Icon icon={faDownload} />
@@ -124,6 +130,7 @@ export function Dashboard() {
     const file = dialogs.check((await window.pm.importContest?.()) ?? { ok: true, value: null }, t('import_failed_title'))
     if (!file) return
     upsertContest(file)
+    posthog.capture('contest_imported', { contest_id: file.id })
     setView({ kind: 'contest', id: file.id })
   }
 

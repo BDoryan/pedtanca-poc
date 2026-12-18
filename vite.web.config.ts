@@ -24,6 +24,8 @@ function versionFile(): Plugin {
 export default defineConfig({
   root: resolve(import.meta.dirname, 'src/web'),
   base: './',
+  // Le .env se trouve à la racine du projet, pas dans src/web.
+  envDir: import.meta.dirname,
   define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: {

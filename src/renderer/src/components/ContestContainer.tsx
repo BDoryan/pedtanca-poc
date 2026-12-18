@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import posthog from 'posthog-js'
 import {
   faHandshake,
   faPlay,
@@ -63,6 +64,12 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
     const next = dialogs.check(await window.pm.dispatch(state.id, { type: 'start', seed: newSeed() }))
     if (next) {
       upsertContest(next)
+      posthog.capture('contest_started', {
+        contest_id: state.id,
+        team_count: state.teams.length,
+        had_rule_warnings: conditions.length > 0,
+        formation: state.configuration.formation
+      })
       setPanel('board')
     }
   }
@@ -86,7 +93,10 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
       ]
     )
     const kind = kinds[choice]
-    if (kind) await window.pm.openPrintPreview(state.id, kind)
+    if (kind) {
+      posthog.capture('contest_print_opened', { contest_id: state.id, print_kind: kind })
+      await window.pm.openPrintPreview(state.id, kind)
+    }
   }
 
   const started = !isEditable(state.status)

@@ -5,3 +5,6 @@ test-results/
 playwright-report/
 *.log
 *.tsbuildinfo
+.env
+.env.local
+.env

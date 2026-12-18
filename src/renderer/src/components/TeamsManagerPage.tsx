@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import posthog from 'posthog-js'
 import {
   faCircleInfo,
   faDisplay,
@@ -97,6 +98,11 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     const file = dialogs.check(result, t('contest_add_team_error'))
     if (!file) return
     upsertContest(file)
+    posthog.capture('team_added', {
+      contest_id: state.id,
+      team_count: replay(file).teams.length,
+      formation: state.configuration.formation
+    })
     const id = replay(file).teams.at(-1)?.id ?? state.nextTeamId
     setPlayers(['', '', ''])
     await dialogs.message('success', t('contest_add_team_success_title'), [
@@ -227,7 +233,10 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 <button
                   type="button"
                   className="btn outline-secondary"
-                  onClick={() => void window.pm.openPublicWindow(state.id, 'parties')}
+                  onClick={() => {
+                    posthog.capture('public_screen_opened', { contest_id: state.id, screen: 'parties' })
+                    void window.pm.openPublicWindow(state.id, 'parties')
+                  }}
                 >
                   <Icon icon={faDisplay} />
                   {t('contest_show_parties_started')}
@@ -235,7 +244,10 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 <button
                   type="button"
                   className="btn outline-secondary"
-                  onClick={() => void window.pm.openPublicWindow(state.id, 'ranking')}
+                  onClick={() => {
+                    posthog.capture('public_screen_opened', { contest_id: state.id, screen: 'ranking' })
+                    void window.pm.openPublicWindow(state.id, 'ranking')
+                  }}
                 >
                   <Icon icon={faListOl} />
                   {t('contest_show_ranking')}

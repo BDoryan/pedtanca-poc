@@ -1,3 +1,4 @@
+import posthog from 'posthog-js'
 import { faCircleCheck, faFlagCheckered, faShuffle } from '@fortawesome/free-solid-svg-icons'
 import { isRoundComplete, newSeed, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
@@ -11,14 +12,24 @@ export function useRoundActions(state: ContestState) {
 
   const drawNextRound = async () => {
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'nextRound', seed: newSeed() }))
-    if (file) upsertContest(file)
+    if (file) {
+      upsertContest(file)
+      posthog.capture('next_round_drawn', { contest_id: state.id, round_number: state.rounds.length + 1 })
+    }
   }
 
   const finish = async () => {
     const confirmed = await dialogs.confirm('danger', t('stop_are_you_sure_title'), [t('stop_are_you_sure_message')])
     if (!confirmed) return
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'finish' }))
-    if (file) upsertContest(file)
+    if (file) {
+      upsertContest(file)
+      posthog.capture('contest_finished', {
+        contest_id: state.id,
+        round_count: state.rounds.length,
+        team_count: state.teams.length
+      })
+    }
   }
 
   return { drawNextRound, finish }
