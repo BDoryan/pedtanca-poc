@@ -841,7 +841,6 @@ h3 {
   font-size: 20px;
 }
 .welcome-body {
-  max-width: 1120px;
   padding: 32px 48px 48px;
   display: flex;
   flex-direction: column;
@@ -2480,6 +2479,473 @@ button.party-team:hover {
 .sheet-ranking th:nth-child(n + 3) {
   width: 64pt;
   text-align: center;
+}
+
+/* ---------- Écrans étroits : tablettes et téléphones ---------- */
+
+.mobile-bar,
+.sidebar-backdrop,
+.label-short {
+  display: none;
+}
+
+/* Tablette (et fenêtre étroite) : la barre latérale devient un menu, les colonnes s'empilent. */
+@media (max-width: 1023px) {
+  .mobile-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--secondary);
+    color: #fff;
+    z-index: 20;
+  }
+  .mobile-menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-title);
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .mobile-brand img {
+    width: 40px;
+    height: 40px;
+  }
+  .dashboard-content {
+    inset: 56px 0 0;
+  }
+  .sidebar {
+    top: 56px;
+    width: min(320px, 88vw);
+    padding-top: 16px;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.2s ease,
+      visibility 0s 0.2s;
+    z-index: 30;
+  }
+  .sidebar .brand {
+    display: none;
+  }
+  .dashboard.menu-open .sidebar {
+    transform: none;
+    visibility: visible;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease;
+  }
+  .sidebar-backdrop {
+    display: block;
+    position: absolute;
+    inset: 56px 0 0;
+    z-index: 25;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .dashboard.menu-open .sidebar-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .welcome-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 24px;
+  }
+  .welcome-body {
+    padding: 24px;
+  }
+
+  /* Page des équipes : une seule colonne qui défile en entier, l'inscription d'abord. */
+  .teams-manager {
+    display: block;
+    overflow: auto;
+  }
+  .contest-header {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 24px;
+  }
+  .contest-heading {
+    flex: 1 1 100%;
+  }
+  .contest-title {
+    font-size: 26px;
+    white-space: normal;
+  }
+  .stats {
+    flex: 1 1 100%;
+    justify-content: space-around;
+  }
+  .teams-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .main-panel {
+    order: -1;
+    overflow: visible;
+    padding: 24px;
+  }
+  .teams-panel {
+    border-right: none;
+    border-top: 1px solid var(--border-color);
+  }
+  .team-list {
+    overflow: visible;
+  }
+
+  .wizard {
+    padding: 20px 16px;
+  }
+  .wizard-card {
+    padding: 24px 20px;
+  }
+
+  .public-header {
+    padding: 16px 20px;
+  }
+  .public-window .scroll-area {
+    overflow: auto;
+    padding: 20px;
+  }
+  .confrontation {
+    width: min(480px, 100%);
+  }
+
+  .board-toolbar {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+  }
+  .board-hint,
+  .board-toolbar .divider {
+    display: none;
+  }
+}
+
+/* Téléphone : tout sur une colonne, grands boutons sur toute la largeur. */
+@media (max-width: 640px) {
+  .welcome-hero,
+  .welcome-body {
+    padding: 18px 16px;
+  }
+  .welcome-intro h1 {
+    font-size: 30px;
+  }
+  .live-contest {
+    padding: 20px 18px;
+  }
+  .live-contest-name {
+    font-size: 24px;
+  }
+  .live-contest-actions .btn {
+    width: 100%;
+  }
+  .contest-row {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    min-height: 0;
+    padding: 14px 16px;
+  }
+  .contest-row-tag {
+    flex: 0 0 auto;
+    padding: 6px 14px;
+  }
+  .contest-row-open {
+    margin-left: auto;
+  }
+  .contest-row-main {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .contest-row-name {
+    white-space: normal;
+  }
+  .how-steps {
+    grid-template-columns: 1fr;
+  }
+
+  /* Barre du concours : icônes seules, sans séparateurs. */
+  .navbar {
+    gap: 4px;
+    padding: 0 8px;
+    justify-content: space-between;
+  }
+  .navbar .divider,
+  .segmented-label {
+    display: none;
+  }
+  .segmented button {
+    padding: 0 14px;
+  }
+  .tool {
+    padding: 0 10px;
+  }
+
+  .contest-header {
+    padding: 16px;
+  }
+  .contest-title {
+    font-size: 22px;
+  }
+  .stat {
+    min-width: 0;
+    padding: 0 10px;
+  }
+  .stat-value {
+    font-size: 24px;
+  }
+  .main-panel {
+    padding: 18px 16px;
+  }
+  .register-form {
+    padding: 18px 16px;
+  }
+  .aside-action {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .party-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .party-row > :not(.party-row-number):not(.party-team) {
+    justify-self: center;
+  }
+  .final-ranking {
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .board-toolbar {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+  .label-long {
+    display: none;
+  }
+  .label-short {
+    display: inline;
+  }
+  .start-button {
+    padding: 0 14px;
+  }
+
+  /* Fenêtres : presque toute la largeur ; les 13 scores sur deux lignes, en grand. */
+  .dialog-overlay {
+    padding: 10px;
+  }
+  .dialog {
+    max-height: 96vh;
+  }
+  .dialog .dialog-body {
+    padding: 16px;
+  }
+  .score-summary {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .score-versus {
+    justify-self: center;
+  }
+  .score-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  }
+  .score-button {
+    min-height: 52px;
+  }
+  .choice-tiles {
+    grid-template-columns: 1fr !important;
+  }
+  .choice-tile {
+    flex-direction: row;
+    gap: 14px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  .choice-tile-icon {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    margin: 0;
+    font-size: 20px;
+  }
+  .dialog-actions .btn {
+    flex: 1;
+  }
+
+  .wizard-question {
+    font-size: 24px;
+  }
+  .stepper li {
+    font-size: 13px;
+  }
+  .big-choices {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .big-choice {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-areas:
+      'visual title'
+      'visual caption';
+    align-items: center;
+    gap: 2px 12px;
+    min-height: 76px;
+    padding: 12px 52px 12px 16px;
+    text-align: left;
+  }
+  .big-choice-visual {
+    grid-area: visual;
+    justify-content: center;
+    gap: 4px;
+    font-size: 22px;
+  }
+  .big-choice-title {
+    grid-area: title;
+    align-self: end;
+    font-size: 20px;
+  }
+  .big-choice-caption {
+    grid-area: caption;
+    align-self: start;
+    font-size: 16px;
+  }
+  .discipline-pills legend {
+    float: none;
+    width: 100%;
+    margin: 0 0 2px;
+    text-align: center;
+  }
+  .big-choice:has(input:checked)::after {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .wizard-summary > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 12px 16px;
+  }
+  .wizard-summary dt {
+    grid-column: 1 / -1;
+  }
+  .wizard-summary dd {
+    font-size: 18px;
+  }
+  .wizard-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 12px;
+    white-space: normal;
+  }
+
+  .first-run {
+    place-items: start center;
+    padding: 12px;
+  }
+  .first-run-card {
+    gap: 20px;
+    padding: 24px 20px;
+  }
+  .first-run-head {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  .first-run-logo {
+    width: 84px;
+    height: 84px;
+  }
+  .first-run-head h1 {
+    font-size: 28px;
+  }
+  .first-run-lead {
+    font-size: 17px;
+  }
+  .first-run-points {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .first-run-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .public-header {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .public-header h1 {
+    font-size: 26px;
+  }
+  .public-header .public-subtitle {
+    font-size: 17px;
+  }
+  .public-header .clock {
+    font-size: 28px;
+  }
+  .confrontation .team-id {
+    font-size: 22px;
+  }
+  .confrontation .team-players {
+    font-size: 17px;
+  }
+  .ranking-table.big th {
+    font-size: 15px;
+  }
+  .ranking-table.big td {
+    padding: 0.5rem;
+    font-size: 17px;
+  }
+
+  .print-toolbar {
+    flex-wrap: wrap;
+  }
+  .print-sheet {
+    width: auto;
+    min-height: 0;
+    margin: 12px;
+    padding: 18px 14px;
+  }
+  .sheet-party {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .sheet-party-number {
+    grid-column: 1 / -1;
+  }
+  .sheet-lookup ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @page {

@@ -271,5 +271,7 @@
   "wizard_summary_teams": "Équipes",
   "wizard_summary_course": "Déroulement",
   "wizard_summary_course_text": "Vous lancez chaque tour, et vous arrêtez le concours quand vous voulez.",
-  "wizard_change": "Modifier"
+  "wizard_change": "Modifier",
+  "menu": "Menu",
+  "start_contest_short": "Démarrer"
 }

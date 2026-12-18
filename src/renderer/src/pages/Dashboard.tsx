@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { faDownload, faFileImport, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons'
+import { faBars, faDownload, faFileImport, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { LABELS, replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
@@ -121,6 +121,10 @@ export function Dashboard() {
     }
   }, [contests, loaded, view])
 
+  // Écrans étroits : la barre latérale devient un menu, refermé dès qu'on a choisi où aller.
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => setMenuOpen(false), [view])
+
   const create = () => setView({ kind: 'form', key: Date.now() })
 
   // Version web : restauration d'une sauvegarde, ouverte aussitôt.
@@ -132,8 +136,25 @@ export function Dashboard() {
   }
 
   return (
-    <div className="dashboard">
-      <aside className="sidebar">
+    <div className={`dashboard${menuOpen ? ' menu-open' : ''}`}>
+      <header className="mobile-bar">
+        <button
+          type="button"
+          className="mobile-menu-button"
+          aria-expanded={menuOpen}
+          aria-controls="sidebar"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <Icon icon={menuOpen ? faXmark : faBars} size={22} />
+          {t('menu')}
+        </button>
+        <button type="button" className="mobile-brand" onClick={() => setView({ kind: 'empty' })}>
+          <img src={IMAGES.logo} alt="" />
+          PedTanca
+        </button>
+      </header>
+      <div className="sidebar-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
+      <aside id="sidebar" className="sidebar">
         <div className="brand">
           <img className="logo" src={IMAGES.logo} alt="PedTanca" />
         </div>

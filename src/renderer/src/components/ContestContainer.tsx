@@ -108,7 +108,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
               onClick={() => setPanel('teams')}
             >
               <Icon icon={faUsers} />
-              {t('view_teams')}
+              <span className="segmented-label">{t('view_teams')}</span>
             </button>
             <button
               type="button"
@@ -117,13 +117,20 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
               onClick={() => setPanel('board')}
             >
               <Icon icon={faTableCellsLarge} />
-              {t('view_board')}
+              <span className="segmented-label">{t('view_board')}</span>
             </button>
           </div>
         ) : (
-          <button type="button" className="btn" disabled={state.status === 'WAITING'} onClick={() => void start()}>
+          <button
+            type="button"
+            className="btn start-button"
+            aria-label={t('start_contest')}
+            disabled={state.status === 'WAITING'}
+            onClick={() => void start()}
+          >
             <Icon icon={faPlay} />
-            {t('start_contest')}
+            <span className="label-long">{t('start_contest')}</span>
+            <span className="label-short">{t('start_contest_short')}</span>
           </button>
         )}
 
