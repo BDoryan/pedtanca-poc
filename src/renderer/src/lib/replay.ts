@@ -1,12 +1,13 @@
 import type { PostHog, PostHogConfig } from 'posthog-js/dist/module.no-external'
 import { deviceId, POSTHOG_HOST, sessionId } from '@shared/analytics'
+import { isInterfaceText } from '@shared/interface-text'
 
 /**
  * Enregistrement de l'écran (« replay » PostHog), seulement avec l'accord de la personne.
  *
- * Tout ce qui pourrait désigner quelqu'un est masqué avant l'envoi : chaque texte affiché devient des
- * étoiles et chaque saisie est cachée, si bien que les noms des joueurs, des équipes et des concours
- * n'apparaissent jamais. On voit seulement la mise en page, les clics et les déplacements.
+ * Tout ce qui pourrait désigner quelqu'un est masqué avant l'envoi : seuls les textes de l'interface
+ * (fr.json), les nombres et les dates restent lisibles. Les noms des joueurs, des équipes, des clubs et
+ * des concours, comme tout ce qui est saisi, deviennent des étoiles (voir @shared/interface-text).
  * Ni la console ni les requêtes réseau ne sont enregistrées.
  *
  * La bibliothèque n'est chargée qu'après l'accord : rien n'est téléchargé ni exécuté sinon.
@@ -45,9 +46,9 @@ function hidePath(): (value: string) => string {
 }
 
 /**
- * Attributs gardés tels quels (sauf l'adresse du dossier, voir hidePath) : ils ne servent qu'à la mise en page. Tous les autres (title, alt,
- * aria-label, placeholder, download…) peuvent contenir un nom et sont masqués, sauf s'ils ne valent
- * que « true », « false » ou un nombre.
+ * Attributs gardés tels quels (sauf l'adresse du dossier, voir hidePath) : ils ne servent qu'à la mise
+ * en page. Les autres (title, alt, aria-label, placeholder, download…) peuvent contenir un nom : ils
+ * suivent la même règle que les textes affichés.
  */
 const LAYOUT_ATTRIBUTES = new Set([
   // Feuilles de style recopiées par l'enregistrement (`_cssText`) et identifiants fixes des éléments.
@@ -59,11 +60,14 @@ const LAYOUT_ATTRIBUTES = new Set([
 ])
 
 function maskAttribute(name: string, value: string, hide: (text: string) => string): string {
-  if (LAYOUT_ATTRIBUTES.has(name.toLowerCase()) || /^(true|false|-?\d+(\.\d+)?)$/.test(value)) return hide(value)
-  return hideText(value)
+  if (LAYOUT_ATTRIBUTES.has(name.toLowerCase()) || /^(true|false)$/.test(value)) return hide(value)
+  return maskText(value)
 }
 
 const hideText = (text: string): string => text.replace(/\S/g, '*')
+
+/** Texte affiché : lisible s'il vient de l'interface, masqué sinon. */
+const maskText = (text: string): string => (isInterfaceText(text) ? text : hideText(text))
 
 function safeDecode(value: string): string {
   try {
@@ -116,7 +120,8 @@ function config(): Partial<PostHogConfig> {
     session_recording: {
       maskAllInputs: true,
       maskTextSelector: '*',
-      maskTextFn: hideText,
+      maskTextFn: maskText,
+      // Ce qui est saisi (noms, clubs…) reste toujours masqué.
       maskInputFn: hideText,
       recordHeaders: false,
       recordBody: false,

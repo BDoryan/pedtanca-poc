@@ -268,11 +268,13 @@ sans créer de profil de personne. Ces événements partent directement par `fet
 
 Avec le même accord, le logiciel (web et bureau) enregistre aussi l'écran pour les *replays* de PostHog
 (`src/renderer/src/lib/replay.ts`). La bibliothèque `posthog-js` est intégrée à l'application et ne se charge
-qu'après l'accord. Aucun script n'est téléchargé. Tous les textes, toutes les saisies et tous les attributs
-autres que ceux de mise en page sont remplacés par des étoiles. La console et les requêtes réseau ne sont pas
+qu'après l'accord. Aucun script n'est téléchargé. Seuls les textes de l'interface (`fr.json`, avec leurs
+variables), les nombres et les dates restent lisibles (`src/shared/interface-text.ts`). Tout le reste,
+notamment les noms des joueurs, des équipes, des clubs et des concours, ainsi que toutes les saisies, est
+remplacé par des étoiles, y compris dans les attributs comme `title` ou `aria-label`. La console et les requêtes réseau ne sont pas
 enregistrées. Sur ordinateur, l'adresse de la page, qui contient le dossier de l'utilisateur, devient
-`app://pedtanca/`. Le site de présentation n'est pas enregistré. Un accord donné avant l'arrivée des replays
-(version 2.4.0 ou antérieure) est redemandé.
+`app://pedtanca/`. Le site de présentation n'est pas enregistré. Un accord donné sur un texte plus ancien
+(version 2.5 ou antérieure) est redemandé.
 
 Les versions web et bureau utilisent la clé publique du projet PedTanca (`phc_…`) définie dans `POSTHOG_KEY`.
 Pour utiliser un autre projet européen, définissez `VITE_POSTHOG_KEY` dans un fichier `.env.local` à la racine
