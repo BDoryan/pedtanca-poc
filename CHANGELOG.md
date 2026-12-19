@@ -13,7 +13,7 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
-## [2.5.0] — non publiée
+## [2.5.0] — 19 décembre 2026
 
 ### Ajouté
 
