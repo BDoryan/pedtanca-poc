@@ -14,11 +14,12 @@ export const CONSENT_KEY = 'pedtanca:analytics'
 const ID_KEY = 'pedtanca:analytics-id'
 const SESSION_KEY = 'pedtanca:analytics-session'
 /**
- * Version du texte d'accord. Un accord donné sur un texte plus ancien (sans les enregistrements de l'écran)
- * ne vaut plus : la question est posée de nouveau. Un refus reste un refus.
+ * Version du texte d'accord. Un accord donné sur un texte plus ancien ne vaut plus : la question est posée
+ * de nouveau. Un refus reste un refus.
+ * 2 : enregistrement de l'écran, tous les textes cachés (2.5) ; 3 : seuls les noms et les saisies cachés (2.6).
  */
 const TERMS_KEY = 'pedtanca:analytics-terms'
-const TERMS = '2'
+const TERMS = '3'
 /** Une session se termine après 30 minutes sans activité, comme dans PostHog. */
 const SESSION_TIMEOUT = 30 * 60 * 1000
 

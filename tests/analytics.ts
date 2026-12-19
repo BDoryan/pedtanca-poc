@@ -94,6 +94,9 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
   // Sans accord, la bibliothèque d'enregistrement n'est même pas chargée.
   expect(configs()).toHaveLength(0)
 
+  // Noms comme en affiche un concours : ils ne doivent jamais apparaître dans l'enregistrement.
+  await page.evaluate(`document.body.insertAdjacentHTML('beforeend',
+    '<section title="Jean Dupont"><h3>Challenge Marcel Pagnol</h3><p>Équipe des Boulistes</p><input value="Pétanque Club de Lyon"></section>')`)
   await banner.getByRole('button', { name: 'Accepter' }).click()
   await expect(banner).toHaveCount(0)
   // L'ouverture envoie deux événements : la page vue (« Web analytics ») et « app_opened ».
@@ -141,7 +144,7 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
     }
   })
 
-  // L'écran est enregistré dans la même session, sans aucun texte lisible ni adresse du dossier.
+  // L'écran est enregistré dans la même session : textes de l'interface lisibles, noms et adresse du dossier masqués.
   // PostHog n'envoie rien tant que personne n'a bougé depuis le début de l'enregistrement :
   // on bouge la souris jusqu'au premier envoi, comme le ferait quelqu'un devant l'écran.
   let step = 0
@@ -160,12 +163,14 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
     expect(recording.properties.$session_id).toBe(opened.postDataJSON().properties.$session_id)
     expect(recording.properties.distinct_id).toBe(id)
     const content = JSON.stringify(recording)
-    for (const text of ['Bonjour', 'PedTanca', 'Tableau de bord', 'Mise à jour', ...hidden]) expect(content).not.toContain(text)
+    for (const text of ['Jean', 'Dupont', 'Marcel', 'Pagnol', 'Boulistes', 'Lyon', ...hidden]) expect(content).not.toContain(text)
     // Ni console ni requêtes réseau, même si le projet PostHog les demande.
     expect(content).not.toContain('rrweb/console')
     expect(content).not.toContain('rrweb/network')
   }
-  expect(JSON.stringify(recordings())).toContain('*****')
+  const snapshotText = JSON.stringify(recordings())
+  expect(snapshotText).toContain('Créer un concours')
+  expect(snapshotText).toContain('********* ****** ******')
 
   // Au démarrage suivant, l'accord et l'identifiant doivent être conservés.
   await page.reload()
@@ -191,10 +196,11 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
   expect(await deviceId()).toBeNull()
   expect(events()).toHaveLength(4)
 
-  // Un accord donné avant l'enregistrement de l'écran ne vaut plus : la question revient.
+  // Un accord donné sur un texte plus ancien (2.4 : sans enregistrement ; 2.5 : tous les textes cachés)
+  // ne vaut plus : la question revient.
   await page.evaluate(() => {
     localStorage.setItem('pedtanca:analytics', 'granted')
-    localStorage.removeItem('pedtanca:analytics-terms')
+    localStorage.setItem('pedtanca:analytics-terms', '2')
   })
   await page.reload()
   await expect(banner).toBeVisible()

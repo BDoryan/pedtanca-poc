@@ -9,6 +9,6 @@ export default defineConfig({
     }
   },
   test: {
-    include: ['tests/engine/**/*.test.ts']
+    include: ['tests/engine/**/*.test.ts', 'tests/unit/**/*.test.ts']
   }
 })

@@ -13,6 +13,15 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [2.6.0] — 19 décembre 2026
+
+### Modifié
+
+- Enregistrement de l'écran : les textes du logiciel (boutons, titres, explications) restent lisibles,
+  pour mieux comprendre où l'on hésite. Les noms des joueurs, des équipes, des clubs et des concours,
+  comme tout ce que vous tapez, sont toujours remplacés par des étoiles.
+- La question des statistiques le dit désormais. Si vous aviez déjà accepté, PedTanca vous la repose une fois.
+
 ## [2.5.1] — 19 décembre 2026
 
 ### Corrigé
