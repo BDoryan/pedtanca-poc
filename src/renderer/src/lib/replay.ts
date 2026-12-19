@@ -73,11 +73,15 @@ function safeDecode(value: string): string {
   }
 }
 
-/** Applique `hide` à toutes les chaînes d'une valeur (propriétés d'événement, données d'enregistrement). */
+/**
+ * Applique `hide` à toutes les chaînes d'une valeur (propriétés d'événement, données d'enregistrement).
+ * Seuls les objets simples sont recopiés : une date (l'heure de l'événement) doit rester une date,
+ * sans quoi PostHog refuse l'envoi.
+ */
 function scrub<T>(value: T, hide: (text: string) => string): T {
   if (typeof value === 'string') return hide(value) as T
   if (Array.isArray(value)) return value.map((item) => scrub(item, hide)) as T
-  if (value && typeof value === 'object') {
+  if (value && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value))) {
     const result: Record<string, unknown> = {}
     for (const [key, item] of Object.entries(value)) result[key] = scrub(item, hide)
     return result as T
@@ -121,7 +125,8 @@ function config(): Partial<PostHogConfig> {
       maskAttributeFn: (name, value) => maskAttribute(name, value, hide),
       maskCapturedNetworkRequestFn: (request) => ({ ...request, name: hide(request.name) })
     },
-    before_send: (event) => (event ? scrub(event, hide) : event)
+    // Sur le web, l'adresse ne contient rien de personnel : les événements partent tels quels.
+    before_send: (event) => (event && window.pm.platform !== 'web' ? scrub(event, hide) : event)
   }
 }
 
