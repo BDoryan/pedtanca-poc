@@ -49,6 +49,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
   vite: {
+    // La clé PostHog peut être remplacée (ou vidée) à la compilation, comme pour le logiciel.
+    envPrefix: ['PUBLIC_', 'VITE_POSTHOG_'],
     plugins: [appServer],
     server: { fs: { allow: ['.', '../docs/captures', '../docs/wiki/images', '../src/renderer/src/assets', '../src/web/public'] } }
   },

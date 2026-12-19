@@ -6,6 +6,7 @@ import logo from '../../../src/renderer/src/assets/logo.png'
 import favicon from '../../../src/web/public/favicon.png'
 import Icon from '../components/Icon.astro'
 import Metadata from '../components/Metadata.astro'
+import Statistics from '../components/Statistics.astro'
 import { application, repository, url } from '../links'
 import { sections, sectionNames, type Section } from '../editorial'
 
@@ -101,10 +102,12 @@ if (label) crumbs.push({ name: label, href: path })
           <a href={url('a-propos/')}>À propos</a>
           <a href={repository}>Code source</a>
           <a href={url('faq/#contact')}>Signaler un problème</a>
+          <button type="button" class="footer-link" id="consent-reopen" hidden>Statistiques anonymes</button>
         </nav>
       </div>
       <div class="wrap credit">Créé par <a href="https://www.doryanbessiere.fr">Doryan Bessiere</a></div>
     </footer>
+    <Statistics />
     <script>
       const menu = document.querySelector<HTMLButtonElement>('.toggle')!
       const bar = menu.closest('header')!
@@ -167,7 +170,9 @@ if (label) crumbs.push({ name: label, href: path })
   footer nav { display: flex; flex-direction: column; align-items: start; gap: .5rem; }
   footer strong { color: var(--gold-subtle); margin-bottom: .35rem; }
   .credit { border-top: 1px solid #ffffff36; padding-block: 1.2rem; font-size: .9rem; }
-  .credit a, footer a:hover, .crumbs a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .footer-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .footer-link[hidden] { display: none; }
+  .credit a, footer a:hover, .footer-link:hover, .crumbs a:hover { text-decoration: underline; text-underline-offset: .25em; }
   @media (max-width: 68rem) {
     .brand { font-size: 1.45rem; }
     .brand img { width: 3.6rem; height: auto; }

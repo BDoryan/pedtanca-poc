@@ -1,0 +1,148 @@
+---
+import fr from '../../../src/shared/i18n/fr.json'
+import Icon from './Icon.astro'
+---
+<!--
+  Statistiques anonymes du site : le même accord que dans le logiciel (même origine, même stockage).
+  Le bandeau reste caché tant que le script n'a pas vérifié qu'aucun choix n'est enregistré.
+-->
+<section class="consent" id="consent" aria-labelledby="consent-title" hidden>
+  <span class="consent-icon"><Icon name="cookie" size={26} /></span>
+  <div>
+    <h2 id="consent-title">{fr.analytics_title}</h2>
+    <p>
+      {fr.analytics_question}{' '}
+      <button type="button" class="consent-more" aria-haspopup="dialog">{fr.analytics_more}</button>
+    </p>
+    <p class="consent-current" hidden></p>
+  </div>
+  <div class="consent-actions">
+    <button type="button" class="button outline" data-consent="denied">{fr.analytics_decline}</button>
+    <button type="button" class="button" data-consent="granted">{fr.analytics_accept}</button>
+  </div>
+</section>
+
+<dialog id="consent-details" aria-labelledby="consent-details-title">
+  <h2 id="consent-details-title">{fr.analytics_details_title}</h2>
+  <p>{fr.analytics_data}</p>
+  <p>{fr.analytics_privacy}</p>
+  <p>{fr.analytics_choice}</p>
+  <form method="dialog"><button class="button">{fr.close}</button></form>
+</dialog>
+
+<script>
+  import { analyticsKey, getConsent, pageProperties, saveConsent, sendEvent, type Consent } from '../../../src/shared/analytics'
+
+  const key = analyticsKey(import.meta.env.VITE_POSTHOG_KEY)
+  const banner = document.querySelector<HTMLElement>('#consent')!
+  const details = document.querySelector<HTMLDialogElement>('#consent-details')!
+  const current = banner.querySelector<HTMLElement>('.consent-current')!
+  const reopen = document.querySelector<HTMLButtonElement>('#consent-reopen')
+
+  /** Une page vue par page du site, avec le site d'où vient la personne s'il est extérieur. */
+  function pageview() {
+    const properties = { ...pageProperties(new URL(location.href)), platform: 'site' }
+    const referrer = document.referrer ? new URL(document.referrer) : null
+    if (referrer && referrer.host !== location.host) {
+      Object.assign(properties, { $referrer: referrer.origin + '/', $referring_domain: referrer.host })
+    }
+    sendEvent(key, '$pageview', properties)
+  }
+
+  function show() {
+    const consent = getConsent()
+    current.hidden = consent === null
+    current.textContent = consent === 'granted' ? 'Votre choix actuel : accepté.' : 'Votre choix actuel : refusé.'
+    banner.hidden = false
+  }
+
+  if (key !== '') {
+    if (reopen) {
+      reopen.hidden = false
+      reopen.addEventListener('click', show)
+    }
+    const consent = getConsent()
+    if (consent === 'granted') pageview()
+    if (consent === null) show()
+    banner.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const choice = button.dataset.consent as Consent
+        const before = getConsent()
+        saveConsent(choice)
+        banner.hidden = true
+        if (choice === 'granted' && before !== 'granted') pageview()
+      })
+    })
+    banner.querySelector('.consent-more')!.addEventListener('click', () => details.showModal())
+    details.addEventListener('click', (event) => {
+      if (event.target === details) details.close()
+    })
+  }
+</script>
+
+<style>
+  .consent {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.1rem clamp(1.25rem, 3.3vw, 3rem);
+    padding-bottom: max(1.1rem, env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 18px #452a1e10;
+  }
+  .consent[hidden] { display: none; }
+  .consent-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--gold-subtle);
+    color: var(--brown);
+  }
+  .consent h2 { font-family: inherit; font-size: 1.2rem; font-weight: 700; letter-spacing: 0; }
+  .consent p { margin-top: .2rem; font-size: .97rem; line-height: 1.5; }
+  .consent .consent-current { font-weight: 600; color: var(--brown); }
+  .consent-more {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--wine);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+  }
+  .consent-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+  .consent-actions .button { min-width: 8rem; min-height: 3rem; padding: .6rem 1.1rem; }
+  dialog {
+    width: min(92%, 34rem);
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radius-lg);
+    color: var(--brown);
+    background: var(--paper);
+  }
+  dialog::backdrop { background: #212529b5; }
+  dialog h2 { font-size: 1.4rem; margin-bottom: .75rem; }
+  dialog p { margin-bottom: .75rem; line-height: 1.55; }
+  dialog form { display: flex; justify-content: flex-end; margin-top: 1rem; }
+  dialog .button { min-height: 3rem; }
+  @media (max-width: 40rem) {
+    .consent {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: .75rem;
+      padding: 1rem;
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .consent-icon { align-self: start; width: 40px; height: 40px; }
+    .consent h2 { font-size: 1.07rem; }
+    .consent-actions { grid-column: 1 / -1; }
+  }
+</style>
