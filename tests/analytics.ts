@@ -142,9 +142,14 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
   })
 
   // L'écran est enregistré dans la même session, sans aucun texte lisible ni adresse du dossier.
-  await page.mouse.move(200, 200)
-  await page.mouse.click(5, 5)
-  await expect.poll(() => recordings().length, { timeout: 20_000 }).toBeGreaterThan(0)
+  // PostHog n'envoie rien tant que personne n'a bougé depuis le début de l'enregistrement :
+  // on bouge la souris jusqu'au premier envoi, comme le ferait quelqu'un devant l'écran.
+  let step = 0
+  await expect(async () => {
+    step += 1
+    await page.mouse.move(400 + (step % 5) * 40, 500)
+    expect(recordings().length).toBeGreaterThan(0)
+  }).toPass({ intervals: [500], timeout: 30_000 })
   for (const recording of recordings()) {
     expect(recording.event).toBe('$snapshot')
     expect(recording.properties.$session_id).toBe(opened.postDataJSON().properties.$session_id)
