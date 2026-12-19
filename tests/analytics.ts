@@ -17,7 +17,7 @@ const REMOTE_CONFIG = {
   capturePerformance: { network_timing: true, web_vitals: true }
 }
 
-type Snapshot = { event: string; properties: { $session_id: string; distinct_id: string; $snapshot_data: unknown[] } }
+type Snapshot = { event: string; timestamp: unknown; properties: { $session_id: string; distinct_id: string; $snapshot_data: unknown[] } }
 
 /** Lit les enregistrements de l'écran envoyés (compressés ou non). */
 function snapshots(requests: Request[]): Snapshot[] {
@@ -152,6 +152,11 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
   }).toPass({ intervals: [500], timeout: 30_000 })
   for (const recording of recordings()) {
     expect(recording.event).toBe('$snapshot')
+    // Format attendu par PostHog (sinon l'envoi est refusé) : heure en texte, données en liste d'événements.
+    expect(recording.timestamp).toEqual(expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/))
+    expect(recording.properties.$snapshot_data).toEqual(
+      expect.arrayContaining([expect.objectContaining({ type: expect.any(Number), timestamp: expect.any(Number) })])
+    )
     expect(recording.properties.$session_id).toBe(opened.postDataJSON().properties.$session_id)
     expect(recording.properties.distinct_id).toBe(id)
     const content = JSON.stringify(recording)
