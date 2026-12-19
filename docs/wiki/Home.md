@@ -5,7 +5,7 @@
 
 PedTanca vous accompagne tout au long de votre concours de pétanque, des inscriptions jusqu'au classement final. Le logiciel est gratuit, fonctionne hors connexion et s'adresse aux organisateurs de concours et aux bénévoles des clubs.
 
-[**Ouvrir PedTanca en ligne**](https://bdoryan.github.io/pedtanca-poc/) · [**Télécharger PedTanca**](https://github.com/BDoryan/pedtanca-poc/releases/latest)
+[**Ouvrir PedTanca en ligne**](https://www.pedtanca.fr/app/) · [**Découvrir PedTanca**](https://www.pedtanca.fr/)
 
 ![Tableau des rencontres de PedTanca](images/tableau.png)
 

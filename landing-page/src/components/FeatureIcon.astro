@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro'
+
+interface Props { name: 'inscriptions' | 'tirage' | 'scores' | 'classement' }
+const { name } = Astro.props
+---
+<span class="feature-icon">
+  <Icon name={name} size={30} />
+</span>
+<style>
+  .feature-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    color: var(--wine);
+    background: var(--wine-subtle);
+    border-radius: var(--radius-lg);
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from '../components/Icon.astro'
+import { application, download, url } from '../links'
+const platforms = [
+  ['Windows', 'Pour Windows 64 bits, choisissez le fichier qui se termine par', 'win-x64.exe', 'Ouvrez le fichier et suivez les étapes de l’assistant.'],
+  ['macOS', 'Pour un Mac avec puce Apple, choisissez', 'mac-arm64.dmg', 'Sur un Mac Intel, prenez mac-x64.dmg. Ouvrez le fichier et glissez PedTanca dans Applications.'],
+  ['Linux', 'Pour une distribution 64 bits, choisissez', 'linux-x86_64.AppImage', 'Autorisez son exécution dans les propriétés du fichier. Sous Debian ou Ubuntu, vous pouvez aussi utiliser linux-amd64.deb.']
+]
+---
+<Site label="Télécharger" title="Télécharger PedTanca pour Windows, macOS et Linux"
+  description="Trouvez le fichier d’installation de PedTanca adapté à votre ordinateur ou lancez directement sa version web gratuite.">
+  <header class="wrap page-heading">
+    <h1>Télécharger PedTanca</h1>
+    <p class="lead">Vous pouvez organiser tout votre concours dans le navigateur. Ouvrez le logiciel une première fois avec Internet pour le retrouver hors connexion.</p>
+    <a class="button" href={application}><Icon name="screen" />Ouvrir PedTanca en ligne</a>
+  </header>
+  <section class="band">
+    <div class="wrap section">
+      <h2>Installer le logiciel sur ordinateur</h2>
+      <p class="lead">Sur la page de la dernière version, repérez la rubrique « Assets ». Le numéro de version précède le nom de votre système dans chaque fichier.</p>
+      <div class="systems">
+        {platforms.map(([system, intro, file, instructions]) => (
+          <div>
+            <h3>{system}</h3>
+            <p>{intro} <code>{file}</code>.</p>
+            <p>{instructions}</p>
+          </div>
+        ))}
+      </div>
+      <a href={download} class="button outline"><Icon name="download" />Voir les fichiers sur GitHub</a>
+      <p>Les installeurs Windows et macOS ne sont pas signés. Si un avertissement apparaît, vérifiez l’origine du fichier ou utilisez la version web.</p>
+      <p>Les données du navigateur et celles du logiciel de bureau sont conservées séparément. <a class="link" href={url('guides/sauvegarde/')}>Consulter le guide des sauvegardes</a></p>
+    </div>
+  </section>
+</Site>
+<style>
+  p { max-width: 50rem; margin-top: 1rem; }
+  .button { margin-top: 1.75rem; }
+  .systems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 2.5rem 0 1rem; }
+  .systems > div { padding-top: 1.4rem; border-top: 3px solid var(--gold); }
+  code { overflow-wrap: anywhere; color: var(--wine); }
+  @media (max-width: 48rem) { .systems { grid-template-columns: 1fr; } }
+</style>

@@ -7,7 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 /**
  * Version web installable (PWA) de PedTanca, publiée sur GitHub Pages.
  * Même interface et même moteur que l'application de bureau ; src/web remplace le preload d'Electron.
- * Les chemins sont relatifs : le site marche aussi bien à la racine que dans /pedtanca-poc/.
+ * Les chemins sont relatifs : le site marche aussi bien dans /app/ que dans /pedtanca-poc/app/.
  */
 const version: string = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')).version
 
@@ -35,7 +35,7 @@ export default defineConfig({
   },
   server: { fs: { allow: [import.meta.dirname] } },
   build: {
-    outDir: resolve(import.meta.dirname, 'out/web'),
+    outDir: resolve(import.meta.dirname, 'out/web/app'),
     emptyOutDir: true
   },
   plugins: [

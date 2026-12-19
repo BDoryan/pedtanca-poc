@@ -3,7 +3,7 @@ titre: Afficher les rencontres à la buvette
 description: Gardez les commandes sur votre ordinateur et réservez un deuxième écran aux parties en cours ou au classement.
 date: 2026-12-17
 rubrique: Vie du club
-couverture: ../../assets/ecran-public.webp
+couverture: ../../assets/aplats/ecran-public.webp
 ---
 
 « On joue contre qui ? » Au lancement d’un tour, la question arrive souvent de plusieurs tables à la fois. Un écran près de la buvette permet à chaque équipe de retrouver ses adversaires pendant que vous vous occupez du concours.
@@ -12,7 +12,7 @@ couverture: ../../assets/ecran-public.webp
 
 Branchez le téléviseur ou le vidéoprojecteur sur l’ordinateur. Dans les réglages d’affichage, choisissez le mode **Étendre**. Vous pourrez ainsi déplacer une fenêtre sur le grand écran et garder le logiciel de gestion devant vous.
 
-Pour faire un essai avant l’arrivée des joueurs, préparez [un concours avec des équipes fictives](/blog/premier-concours/).
+Pour faire un essai avant l’arrivée des joueurs, préparez [un concours avec des équipes fictives](../../blog/premier-concours/).
 
 ## Montrer les parties en cours
 

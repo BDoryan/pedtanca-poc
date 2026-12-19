@@ -8,7 +8,7 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop') {
     requests.push(route.request())
     return route.fulfill({ json: { status: 1 } })
   })
-  if (platform === 'web') await page.goto('./')
+  if (platform === 'web') await page.goto('./app/')
 
   const welcome = page.getByRole('dialog', { name: 'Bienvenue !' })
   const banner = page.getByRole('region', { name: 'Aidez-nous à améliorer PedTanca' })

@@ -3,7 +3,7 @@ titre: Même nombre de victoires, qui passe devant ?
 description: Deux doublettes ont gagné deux parties sur trois. Voici comment vérifier leur classement, feuille de scores en main.
 date: 2026-12-18
 rubrique: Classement
-couverture: ../../assets/classement.webp
+couverture: ../../assets/aplats/classement.webp
 ---
 
 À la remise des prix, une équipe vous demande pourquoi elle termine derrière une autre qui a gagné autant de parties. Prenons les scores de deux doublettes pour refaire le calcul ensemble.

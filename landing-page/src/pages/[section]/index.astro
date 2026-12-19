@@ -1,0 +1,28 @@
+---
+import Site from '../../layouts/Site.astro'
+import Articles from '../../components/Articles.astro'
+import { entries, sections, sectionNames, type Section } from '../../editorial'
+
+export function getStaticPaths() {
+  return sectionNames.map(section => ({ params: { section }, props: { section } }))
+}
+
+interface Props { section: Section }
+const { section } = Astro.props
+const { title, description, label } = sections[section]
+const posts = await entries(section)
+---
+<Site title={title + (section === 'blog' ? ' — Conseils pour les clubs' : section === 'guides' ? ' — Guides PedTanca' : '')}
+  description={description} label={label}>
+  <header class="wrap page-heading">
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+  </header>
+  <div class="wrap library">
+    {posts.length ? <Articles posts={posts} /> : <p>Aucune publication pour le moment.</p>}
+  </div>
+</Site>
+
+<style>
+  .library { padding-bottom: 5rem; }
+</style>

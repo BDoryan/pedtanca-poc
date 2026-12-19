@@ -36,7 +36,7 @@ sudo apt install ./PedTanca-VERSION-linux-amd64.deb
 
 ## Dans le navigateur ou sur une tablette
 
-1. Ouvrez [la version web de PedTanca](https://bdoryan.github.io/pedtanca-poc/) avec une connexion internet.
+1. Ouvrez [la version web de PedTanca](https://www.pedtanca.fr/app/) avec une connexion internet.
 2. Sur Chrome ou Edge, si le bouton **Installer l'application** apparaît en bas du menu, cliquez dessus et suivez les indications du navigateur.
 3. Sur iPhone ou iPad, ouvrez la page dans Safari, utilisez **Partager**, puis **Sur l'écran d'accueil**.
 4. Vous pourrez ensuite lancer PedTanca depuis son icône. Vous pouvez aussi continuer à l'utiliser dans votre navigateur.

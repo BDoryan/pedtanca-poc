@@ -1,0 +1,28 @@
+---
+import Site from '../layouts/Site.astro'
+import Questions from '../components/Questions.astro'
+import { url } from '../links'
+---
+<Site label="FAQ" title="Questions fréquentes et dépannage — PedTanca"
+  description="Retrouvez les réponses aux questions des clubs sur les inscriptions, les scores, la connexion et les sauvegardes de PedTanca.">
+  <header class="wrap page-heading">
+    <h1>Questions fréquentes</h1>
+    <p class="lead">Un bouton grisé, une doublette introuvable ou un score à rectifier ? Retrouvez les réponses aux questions de la table de marque.</p>
+  </header>
+  <div class="wrap help">
+    <div><Questions /></div>
+    <aside id="contact">
+      <h2>Besoin d’aide ?</h2>
+      <p>Dans PedTanca, choisissez « Un problème ? Une idée ? ». Précisez la version du logiciel et les étapes qui ont conduit au problème. Utilisez des numéros d’équipes pour préserver les noms des joueurs.</p>
+      <a class="link" href="https://docs.google.com/forms/d/e/1FAIpQLSc7lOq_-fQID9kS62XIkSnegugh0rUUv0bsEJkVR2HCy-5HYA/viewform">Ouvrir le formulaire</a>
+      <a class="link" href={url('guides/')}>Consulter les guides</a>
+    </aside>
+  </div>
+</Site>
+<style>
+  .help { display: grid; grid-template-columns: 2fr 1fr; gap: 5%; align-items: start; padding-bottom: 5rem; }
+  aside { padding: 2rem; background: var(--cream); border-radius: var(--radius-lg); border: 1px solid var(--line); }
+  h2 { font-size: 1.6rem; }
+  p, .link { display: block; margin-top: 1rem; }
+  @media (max-width: 52rem) { .help { grid-template-columns: 1fr; gap: 2rem; } }
+</style>

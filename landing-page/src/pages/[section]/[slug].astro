@@ -1,0 +1,105 @@
+---
+import { render } from 'astro:content'
+import { Image } from 'astro:assets'
+import Site from '../../layouts/Site.astro'
+import { entries, sections, sectionNames, dateFr, type Entry } from '../../editorial'
+import { application, url } from '../../links'
+
+export async function getStaticPaths() {
+  const groups = await Promise.all(sectionNames.map(section => entries(section, { preview: true })))
+  return groups.flat().map(post => ({
+    params: { section: post.collection, slug: post.id }, props: { post }
+  }))
+}
+
+interface Props { post: Entry }
+const { post } = Astro.props
+const { titre, description, rubrique, couverture, brouillon } = post.data
+const date = 'date' in post.data ? post.data.date : undefined
+const capture = 'capture' in post.data ? post.data.capture : undefined
+const { Content, headings } = await render(post)
+const topics = headings.filter(heading => heading.depth === 2)
+const section = post.collection
+---
+<Site title={titre + ' — PedTanca'} description={description} section={section} label={titre}
+  image={couverture} date={date} draft={brouillon}>
+  <article>
+    <header class:list={['wrap page-heading', { split: couverture }]}>
+      <div>
+        <div class="eyebrow">
+          {brouillon && <strong>Brouillon local</strong>}
+          {rubrique}
+          {date && <time datetime={date.toISOString()}>{dateFr.format(date)}</time>}
+        </div>
+        <h1>{titre}</h1>
+        <p class="lead">{description}</p>
+      </div>
+      {couverture && <Image src={couverture} alt="" widths={[480, 764]} sizes="(max-width: 816px) 90vw, 42vw" priority />}
+    </header>
+    <div class="band">
+      <div class="wrap reading">
+        <aside>
+          {topics.length > 1 && (
+            <nav aria-label="Sommaire">
+              <strong>Sur cette page</strong>
+              {topics.map(({ slug, text }) => <a href={'#' + slug}>{text}</a>)}
+            </nav>
+          )}
+          <a class="button" href={application}>Ouvrir PedTanca en ligne</a>
+        </aside>
+        <div class="prose">
+          {capture && (
+            <figure>
+              <a href={capture.image.src} aria-label={'Agrandir la capture · ' + capture.legende}>
+                <img src={capture.image.src} alt={capture.legende} width={capture.image.width} height={capture.image.height} />
+              </a>
+              <figcaption>{capture.legende} · <a href={capture.image.src}>Agrandir</a></figcaption>
+            </figure>
+          )}
+          <Content />
+          <a class="link" href={url(section + '/')}>{section === 'blog' ? 'Tous les articles' : 'Retour à la rubrique ' + sections[section].label}</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</Site>
+
+<style>
+  h1 { font-size: clamp(2rem, 3.45vw, 3.35rem); }
+  .eyebrow { flex-wrap: wrap; }
+  time { font-weight: 500; color: var(--body); }
+  .reading {
+    max-width: 68rem;
+    padding-block: clamp(2.5rem, 5vw, 5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+  .band { background: var(--paper); }
+  aside { grid-column: 2; grid-row: 1; position: sticky; top: 2rem; align-self: start; }
+  nav { display: grid; border-top: 3px solid var(--gold); padding-block: 1rem 2rem; gap: .75rem; }
+  nav strong { font: 1.18rem var(--display); }
+  nav a:hover { text-decoration: underline; }
+  aside .button { font-size: 1rem; text-align: center; }
+  .prose { grid-column: 1; grid-row: 1; font-size: 1.125rem; line-height: 1.8; overflow-wrap: anywhere; }
+  .prose :global(h2) { font-size: clamp(1.5rem, 3vw, 1.95rem); margin: 2.4rem 0 1rem; }
+  .prose :global(h3) { margin-top: 2rem; }
+  .prose :global(p) { margin-top: 1.2rem; }
+  .prose :global(> :first-child) { margin-top: 0; }
+  .prose :global(li + li) { margin-top: .65rem; }
+  .prose :global(li::marker) { font-weight: 750; color: var(--wine); }
+  .prose :global(blockquote) { margin: 2rem 0; background: var(--cream); padding: 1.25rem; border-left: 4px solid var(--gold); }
+  .prose :global(blockquote p) { margin: 0; }
+  .prose :global(img) { height: auto; margin: 1.5rem auto; }
+  .prose :global(a) { text-decoration: underline; text-underline-offset: .25em; color: var(--wine); }
+  .prose .link { display: inline-block; margin-top: 2.25rem; }
+  figure img { border: 1px solid var(--line); margin: 0 auto .5rem; cursor: zoom-in; }
+  figure { margin-bottom: 2rem; }
+  figcaption { color: var(--body); font-size: .92rem; }
+  @media (max-width: 58rem) {
+    .reading { display: block; max-width: 42rem; }
+    aside { position: static; margin-bottom: 2rem; }
+    nav { padding-bottom: 1rem; }
+    .prose { font-size: 1.065rem; }
+  }
+</style>

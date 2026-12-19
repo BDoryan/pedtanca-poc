@@ -1,45 +1,42 @@
 ---
 import { Image } from 'astro:assets'
-import type { CollectionEntry } from 'astro:content'
-import { dateFr } from '../blog'
-import fallback from '../assets/essai.webp'
+import { dateFr, hrefFor, type Entry } from '../editorial'
+import fallback from '../assets/aplats/boules.webp'
 
-interface Props { posts: CollectionEntry<'blog'>[] }
-const { posts } = Astro.props
+interface Props { posts: Entry[], heading?: 'h2' | 'h3' }
+const { posts, heading: Heading = 'h2' } = Astro.props
 ---
 <div class="articles">
-  {posts.map(({ id, data }) => (
+  {posts.map(post => (
     <article>
-      <a href={'/blog/' + id + '/'}>
-        <div class="cover">
-          <Image src={data.couverture ?? fallback} alt="" widths={[480, 800]}
-            sizes="(max-width: 760px) 90vw, 26vw" width={800} />
-        </div>
+      <a href={hrefFor(post)}>
+        <Image src={post.data.couverture ?? fallback} alt="" widths={[400, 764]}
+          sizes="(max-width: 640px) 90vw, (max-width: 960px) 43vw, 28vw" width={764} />
         <div class="meta">
-          <strong>{data.rubrique}</strong>
-          <time datetime={data.date.toISOString()}>{dateFr.format(data.date)}</time>
+          <strong>{post.data.rubrique}</strong>
+          {'date' in post.data && <time datetime={post.data.date.toISOString()}>{dateFr.format(post.data.date)}</time>}
         </div>
-        <h3>{data.titre}</h3>
-        <p>{data.description}</p>
+        <Heading class="title">{post.data.titre}</Heading>
+        <p>{post.data.description}</p>
       </a>
     </article>
   ))}
 </div>
 <style>
-  .articles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6rem clamp(1.25rem, 2.5vw, 2.25rem); }
+  .articles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.8rem clamp(1.25rem, 2.5vw, 2.25rem); }
   a { display: block; }
-  .cover { border-radius: .75rem; overflow: hidden; }
-  img { aspect-ratio: 1.65; width: 100%; height: auto; object-fit: cover; }
-  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; font-size: .875rem; margin: 1.25rem 0 .65rem; }
+  img { border-radius: var(--radius-lg); border: 1px solid var(--line); aspect-ratio: 1.6; width: 100%; height: auto; object-fit: cover; }
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; font-size: .9rem; margin: 1.25rem 0 .65rem; }
   strong { color: var(--wine); }
-  time { color: #705c4e; }
+  time { color: var(--body); }
   p { margin-top: .65rem; }
-  a:hover h3 { color: var(--wine); text-decoration: underline; text-underline-offset: .2em; }
-  @media (prefers-reduced-motion: no-preference) {
-    img { transition: transform .35s ease; }
-    a:hover img { transform: scale(1.035); }
+  .title { font-size: clamp(1.2rem, 1.55vw, 1.45rem); line-height: 1.32; }
+  a:hover .title { color: var(--wine); text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 60rem) {
+    .articles { grid-template-columns: 1fr 1fr; }
+    .articles:has(:nth-child(3):last-child) { grid-template-columns: 1fr 1fr 1fr; }
   }
-  @media (max-width: 47.5rem) {
-    .articles { grid-template-columns: 1fr; }
+  @media (max-width: 45rem) {
+    .articles, .articles:has(:nth-child(3):last-child) { grid-template-columns: 1fr; }
   }
 </style>
