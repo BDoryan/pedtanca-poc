@@ -15,6 +15,8 @@ import { deviceId, POSTHOG_HOST, sessionId } from '@shared/analytics'
 let loading: Promise<PostHog | null> | null = null
 let instance: PostHog | null = null
 let wanted = false
+/** Vrai tant que l'enregistrement n'a pas été arrêté par un refus. */
+let recording = true
 
 /**
  * Sur ordinateur, l'adresse réelle de la page contient le dossier de l'utilisateur (souvent son nom) :
@@ -141,9 +143,15 @@ async function load(key: string): Promise<PostHog | null> {
 /** Démarre ou arrête l'enregistrement selon l'accord ; ne bloque jamais l'application. */
 export function setReplay(key: string, enabled: boolean): void {
   wanted = enabled
-  if (enabled && !loading) loading = load(key)
+  // Premier démarrage : PostHog lance l'enregistrement de lui-même une fois ses réglages lus.
+  // Le relancer trop tôt à la main le bloque parfois ; on ne le fait donc qu'après un refus.
+  if (enabled && !loading) {
+    loading = load(key)
+    return
+  }
   void loading?.then((posthog) => {
-    if (!posthog) return
+    if (!posthog || wanted === recording) return
+    recording = wanted
     if (wanted) posthog.startSessionRecording()
     else posthog.stopSessionRecording()
   })
