@@ -172,7 +172,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
         <span className="party-row-number">
           {t('party_number', { number })}
           <TerrainBadge party={party} />
-          <PartyTime party={party} compact />
+          <PartyTime party={party} />
         </span>
         {row(party.teamA, party.pointsA)}
         {separator ?? <span aria-hidden="true" />}
@@ -229,25 +229,17 @@ function useMinutes(party: Party): number | null {
 }
 
 /**
- * « En cours · 25 min » pendant la partie, « ⏱ 42 min » une fois terminée.
- * En version compacte (liste des parties en cours), seulement le chronomètre.
+ * Durée de la partie : pastille jaune tant qu'elle se joue, chronomètre discret une fois terminée.
+ * La couleur suffit à distinguer les deux ; le texte complet est lu par les lecteurs d'écran.
  */
-function PartyTime({ party, compact = false }: { party: Party; compact?: boolean }) {
+function PartyTime({ party }: { party: Party }) {
   const minutes = useMinutes(party)
-  if (isWaitingForTerrain(party)) return null
-  if (party.winner === null && !compact) {
-    return (
-      <span className="party-time running" title={minutes === null ? undefined : t('party_running_for', { duration: formatMinutes(minutes) })}>
-        {t('party_in_progress')}
-        {minutes !== null && ` · ${formatMinutes(minutes)}`}
-      </span>
-    )
-  }
-  if (minutes === null) return null
+  if (isWaitingForTerrain(party) || minutes === null) return null
+  const running = party.winner === null
   const duration = formatMinutes(minutes)
-  const label = t(party.winner === null ? 'party_running_for' : 'party_duration', { duration })
+  const label = t(running ? 'party_running_for' : 'party_duration', { duration })
   return (
-    <span className="party-time" title={label} aria-label={label}>
+    <span className={`party-time${running ? ' running' : ''}`} title={label} aria-label={label}>
       <Icon icon={faStopwatch} />
       {duration}
     </span>
