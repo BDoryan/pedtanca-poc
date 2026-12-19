@@ -13,6 +13,13 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [2.2.2] — non publiée
+
+### Modifié
+
+- Cartes des parties : « En cours » n'est plus écrit à côté de la durée. La couleur suffit :
+  pastille jaune tant que la partie se joue, chronomètre gris une fois terminée.
+
 ## [2.2.1] — 19 décembre 2026
 
 ### Corrigé

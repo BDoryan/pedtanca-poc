@@ -218,7 +218,10 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // En-tête d'une partie : terrain et durée ne se chevauchent pas, et aucun texte ne passe à la ligne.
     const head = board.locator('.party-card').first().locator('.party-head')
     await expect(head.locator('.terrain-badge')).toHaveText('Terrain 1')
-    await expect(head.locator('.party-time')).toContainText('En cours')
+    // Statut repéré par la couleur : la durée seule, « En cours » n'est plus écrit.
+    await expect(head.locator('.party-time')).toHaveClass(/running/)
+    await expect(head.locator('.party-time')).toHaveText("moins d'1 min")
+    await expect(head.locator('.party-time')).toHaveAttribute('aria-label', "En cours depuis moins d'1 min")
     const badge = (await head.locator('.terrain-badge').boundingBox())!
     const time = (await head.locator('.party-time').boundingBox())!
     const apart = time.y >= badge.y + badge.height || time.x >= badge.x + badge.width
@@ -250,7 +253,8 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(finishedCard.locator('.party-points')).toHaveText(['13 points', '7 points'])
     await expect(finishedCard.locator('.party-time')).toHaveAttribute('aria-label', "Durée de la partie : moins d'1 min")
     await expect(finishedCard.locator('.party-versus')).toHaveCount(0)
-    await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveText(/^En cours/)
+    await expect(finishedCard.locator('.party-time')).not.toHaveClass(/running/)
+    await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveClass(/running/)
 
     // Annuler puis rétablir.
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
@@ -318,6 +322,10 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
       .locator('.party-team')
       .evaluateAll((teams) => teams.map((team) => Math.round(team.getBoundingClientRect().top)))
     expect(new Set(sides).size).toBe(1)
+    // La durée tient dans la colonne « Partie N », sans toucher la première équipe.
+    const rowTime = (await mainPanel.locator('.party-row').first().locator('.party-time').boundingBox())!
+    const rowTeam = (await mainPanel.locator('.party-row').first().locator('.party-team').first().boundingBox())!
+    expect(rowTime.x + rowTime.width).toBeLessThanOrEqual(rowTeam.x)
     await shot(page, '07c-equipes-en-cours')
     const playing = await mainPanel.locator('.party-row').first().locator('.party-team-name').first().innerText()
     const playingId = playing.replace(/\D/g, '')
