@@ -100,15 +100,32 @@ function operatingSystem(): string {
   return 'other'
 }
 
-let opened = false
-
-/** Envoie un événement si la personne l'a accepté ; ne bloque jamais l'application. */
-export function track(event: AnalyticsEvent, properties: Record<string, string | number | boolean> = {}): void {
-  if (!analyticsAvailable || getConsent() !== 'granted') return
-  if (event === 'app_opened') {
-    if (opened) return
-    opened = true
+/** Identifiant de session au format UUID v7 (horodaté), comme ceux de PostHog : un par ouverture. */
+function sessionId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  let time = Date.now()
+  for (let index = 5; index >= 0; index -= 1) {
+    bytes[index] = time % 256
+    time = Math.floor(time / 256)
   }
+  bytes[6] = (bytes[6]! & 0x0f) | 0x70
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+const SESSION_ID = sessionId()
+
+/**
+ * Adresse envoyée avec la page vue : celle du site pour la version web (sans le « #… »), une adresse
+ * fixe pour l'application installée, dont l'adresse réelle contiendrait le dossier de l'utilisateur.
+ */
+function pageUrl(): URL {
+  if (window.pm.platform === 'web') return new URL(window.location.pathname, window.location.origin)
+  return new URL('app://pedtanca/')
+}
+
+function send(event: string, properties: Record<string, string | number | boolean>): void {
   const body = {
     api_key: KEY,
     event,
@@ -119,6 +136,7 @@ export function track(event: AnalyticsEvent, properties: Record<string, string |
       app_version: __APP_VERSION__,
       platform: window.pm.platform,
       os: operatingSystem(),
+      $session_id: SESSION_ID,
       $process_person_profile: false
     }
   }
@@ -131,4 +149,21 @@ export function track(event: AnalyticsEvent, properties: Record<string, string |
   }).catch(() => {
     // Hors ligne ou service indisponible : l'événement est simplement perdu.
   })
+}
+
+let opened = false
+
+/**
+ * Envoie un événement si la personne l'a accepté ; ne bloque jamais l'application.
+ * L'ouverture envoie aussi une page vue (« $pageview »), lue par l'onglet « Web analytics » de PostHog.
+ */
+export function track(event: AnalyticsEvent, properties: Record<string, string | number | boolean> = {}): void {
+  if (!analyticsAvailable || getConsent() !== 'granted') return
+  if (event === 'app_opened') {
+    if (opened) return
+    opened = true
+    const url = pageUrl()
+    send('$pageview', { $current_url: url.href, $host: url.host, $pathname: url.pathname })
+  }
+  send(event, properties)
 }
