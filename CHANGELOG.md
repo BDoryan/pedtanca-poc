@@ -13,6 +13,19 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [2.5.0] — non publiée
+
+### Ajouté
+
+- Si vous acceptez les statistiques, PedTanca enregistre aussi l'écran du logiciel, pour voir où l'on hésite.
+  Tous les textes et toutes les saisies y sont remplacés par des étoiles : on voit la mise en page et les clics,
+  jamais les noms des joueurs, des équipes ou des concours. Rien n'est enregistré sans votre accord.
+
+### Modifié
+
+- La question des statistiques mentionne l'enregistrement de l'écran. Si vous aviez déjà accepté, PedTanca
+  vous la repose une fois, avec ce nouveau texte. Un refus déjà donné reste valable.
+
 ## [2.4.0] — 19 décembre 2026
 
 ### Ajouté

@@ -58,7 +58,8 @@ test('PostHog respecte le consentement sur ordinateur', async () => {
   try {
     const { app, page } = await launch(userData)
     try {
-      await checkAnalytics(page, 'desktop')
+      // L'adresse réelle de la page contient le dossier de l'application : elle ne doit jamais être envoyée.
+      await checkAnalytics(page, 'desktop', ['file:', join(import.meta.dirname, '../../out')])
     } finally {
       await app.close()
     }
