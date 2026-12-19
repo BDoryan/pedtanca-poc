@@ -1,12 +1,62 @@
+import { gunzipSync } from 'node:zlib'
 import { expect, type Page, type Request } from '@playwright/test'
 import { loadEnv } from 'vite'
 
-/** Vérifie le contrat des deux versions sans envoyer les événements de test à PostHog. */
-export async function checkAnalytics(page: Page, platform: 'web' | 'desktop') {
-  const requests: Request[] = []
+/** Réglages du projet PostHog tels que la bibliothèque les lit : enregistrement de l'écran activé. */
+const REMOTE_CONFIG = {
+  analytics: { endpoint: '/i/v0/e/' },
+  supportedCompression: ['gzip', 'gzip-js'],
+  sessionRecording: {
+    endpoint: '/s/',
+    recorderVersion: 'v2',
+    scriptConfig: { script: 'posthog-recorder' },
+    // Activés côté projet : l'application doit les ignorer.
+    consoleLogRecordingEnabled: true,
+    networkPayloadCapture: { recordHeaders: true, recordBody: true }
+  },
+  capturePerformance: { network_timing: true, web_vitals: true }
+}
+
+type Snapshot = { event: string; properties: { $session_id: string; distinct_id: string; $snapshot_data: unknown[] } }
+
+/** Lit les enregistrements de l'écran envoyés (compressés ou non). */
+function snapshots(requests: Request[]): Snapshot[] {
+  return requests.flatMap((request) => {
+    const body = request.postDataBuffer()
+    if (!body) return []
+    let text: string
+    try {
+      text = gunzipSync(body).toString()
+    } catch {
+      text = body.toString()
+    }
+    const data = JSON.parse(text) as Snapshot | Snapshot[] | { batch: Snapshot[] }
+    return Array.isArray(data) ? data : 'batch' in data ? data.batch : [data]
+  })
+}
+
+/**
+ * Vérifie le contrat des deux versions sans envoyer les événements de test à PostHog.
+ * `hidden` : textes qui ne doivent jamais apparaître dans l'enregistrement (ex. le dossier de l'application).
+ */
+export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hidden: string[] = []) {
+  const all: Request[] = []
   await page.route('https://*.posthog.com/**', (route) => {
-    requests.push(route.request())
+    all.push(route.request())
+    if (route.request().url().includes('/array/')) return route.fulfill({ json: REMOTE_CONFIG })
     return route.fulfill({ json: { status: 1 } })
+  })
+  // Événements d'usage (une requête chacun) et enregistrements de l'écran, envoyés séparément.
+  const events = () => all.filter((request) => request.url() === 'https://eu.i.posthog.com/i/v0/e/')
+  const recordings = () => snapshots(all.filter((request) => new URL(request.url()).pathname === '/s/'))
+  const configs = () => all.filter((request) => request.url().includes('/array/'))
+  // Sous Playwright, le navigateur se signale comme automatisé (et « Headless ») : PostHog ignorerait
+  // l'enregistrement. On le fait passer pour un navigateur ordinaire.
+  await page.addInitScript(() => {
+    const agent = navigator.userAgent.replace('HeadlessChrome', 'Chrome')
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
+    Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => agent })
+    Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined })
   })
   if (platform === 'web') await page.goto('./app/')
 
@@ -24,7 +74,7 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop') {
     await expect(banner).toHaveCount(0)
     await expect(toggle).toHaveCount(0)
     expect(await deviceId()).toBeNull()
-    expect(requests).toHaveLength(0)
+    expect(events()).toHaveLength(0)
     return
   }
 
@@ -40,15 +90,17 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop') {
   await expect(welcome).toHaveCount(0)
   await expect(banner.getByRole('button', { name: 'Refuser' })).toBeVisible()
   expect(await deviceId()).toBeNull()
-  expect(requests).toHaveLength(0)
+  expect(events()).toHaveLength(0)
+  // Sans accord, la bibliothèque d'enregistrement n'est même pas chargée.
+  expect(configs()).toHaveLength(0)
 
   await banner.getByRole('button', { name: 'Accepter' }).click()
   await expect(banner).toHaveCount(0)
   // L'ouverture envoie deux événements : la page vue (« Web analytics ») et « app_opened ».
-  await expect.poll(() => requests.length).toBe(2)
+  await expect.poll(() => events().length).toBe(2)
   const sent = (from: number, event: string) =>
-    requests.slice(from).find((request) => request.postDataJSON().event === event)!
-  for (const request of requests) {
+    events().slice(from).find((request) => request.postDataJSON().event === event)!
+  for (const request of events()) {
     expect(request.url()).toBe('https://eu.i.posthog.com/i/v0/e/')
     expect(request.method()).toBe('POST')
   }
@@ -89,9 +141,25 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop') {
     }
   })
 
+  // L'écran est enregistré dans la même session, sans aucun texte lisible ni adresse du dossier.
+  await page.mouse.move(200, 200)
+  await page.mouse.click(5, 5)
+  await expect.poll(() => recordings().length, { timeout: 20_000 }).toBeGreaterThan(0)
+  for (const recording of recordings()) {
+    expect(recording.event).toBe('$snapshot')
+    expect(recording.properties.$session_id).toBe(opened.postDataJSON().properties.$session_id)
+    expect(recording.properties.distinct_id).toBe(id)
+    const content = JSON.stringify(recording)
+    for (const text of ['Bonjour', 'PedTanca', 'Tableau de bord', 'Mise à jour', ...hidden]) expect(content).not.toContain(text)
+    // Ni console ni requêtes réseau, même si le projet PostHog les demande.
+    expect(content).not.toContain('rrweb/console')
+    expect(content).not.toContain('rrweb/network')
+  }
+  expect(JSON.stringify(recordings())).toContain('*****')
+
   // Au démarrage suivant, l'accord et l'identifiant doivent être conservés.
   await page.reload()
-  await expect.poll(() => requests.length).toBe(4)
+  await expect.poll(() => events().length).toBe(4)
   await expect(banner).toHaveCount(0)
   expect(sent(2, 'app_opened').postDataJSON()).toMatchObject({ event: 'app_opened', distinct_id: id })
   expect(sent(2, '$pageview').postDataJSON()).toMatchObject({ event: '$pageview', distinct_id: id })
@@ -99,10 +167,28 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop') {
   await toggle.uncheck()
   await expect(banner).toHaveCount(0)
   expect(await deviceId()).toBeNull()
+  // Refus : l'enregistrement s'arrête (seul ce qui était déjà en attente peut encore partir).
+  await page.waitForTimeout(3_000)
+  const recorded = recordings().length
+  await page.mouse.move(300, 300)
+  await page.mouse.click(10, 10)
+  await page.waitForTimeout(4_000)
+  expect(recordings()).toHaveLength(recorded)
   await page.reload()
   await expect(toggle).toBeVisible()
   await expect(toggle).not.toBeChecked()
   await expect(banner).toHaveCount(0)
   expect(await deviceId()).toBeNull()
-  expect(requests).toHaveLength(4)
+  expect(events()).toHaveLength(4)
+
+  // Un accord donné avant l'enregistrement de l'écran ne vaut plus : la question revient.
+  await page.evaluate(() => {
+    localStorage.setItem('pedtanca:analytics', 'granted')
+    localStorage.removeItem('pedtanca:analytics-terms')
+  })
+  await page.reload()
+  await expect(banner).toBeVisible()
+  await expect(toggle).toHaveCount(0)
+  expect(events()).toHaveLength(4)
+  await banner.getByRole('button', { name: 'Refuser' }).click()
 }

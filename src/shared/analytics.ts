@@ -8,11 +8,17 @@
  * une valeur vide désactive les statistiques, y compris pour un fork.
  */
 const POSTHOG_KEY = 'phc_mgVRFVtzKKU8pwnMaLSM3Bwioujd9TPCq4QNp6KKXYmM'
-const POSTHOG_HOST = 'https://eu.i.posthog.com'
+export const POSTHOG_HOST = 'https://eu.i.posthog.com'
 
 export const CONSENT_KEY = 'pedtanca:analytics'
 const ID_KEY = 'pedtanca:analytics-id'
 const SESSION_KEY = 'pedtanca:analytics-session'
+/**
+ * Version du texte d'accord. Un accord donné sur un texte plus ancien (sans les enregistrements de l'écran)
+ * ne vaut plus : la question est posée de nouveau. Un refus reste un refus.
+ */
+const TERMS_KEY = 'pedtanca:analytics-terms'
+const TERMS = '2'
 /** Une session se termine après 30 minutes sans activité, comme dans PostHog. */
 const SESSION_TIMEOUT = 30 * 60 * 1000
 
@@ -46,11 +52,13 @@ const session = () => sessionStorage
 
 export function getConsent(): Consent | null {
   const value = read(local, CONSENT_KEY)
-  return value === 'granted' || value === 'denied' ? value : null
+  if (value === 'granted') return read(local, TERMS_KEY) === TERMS ? 'granted' : null
+  return value === 'denied' ? value : null
 }
 
 export function saveConsent(consent: Consent): void {
   write(local, CONSENT_KEY, consent)
+  write(local, TERMS_KEY, consent === 'granted' ? TERMS : null)
   // Refus : l'identifiant anonyme de l'appareil et la session sont oubliés.
   if (consent === 'denied') {
     write(local, ID_KEY, null)
@@ -59,7 +67,7 @@ export function saveConsent(consent: Consent): void {
 }
 
 /** Identifiant tiré au hasard, propre à cet appareil : il ne dit rien de la personne. */
-function deviceId(): string {
+export function deviceId(): string {
   const existing = read(local, ID_KEY)
   if (existing) return existing
   const id = crypto.randomUUID()
@@ -81,10 +89,19 @@ function uuidV7(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
-/** Session de navigation : conservée d'une page à l'autre, renouvelée après 30 minutes d'inactivité. */
+/**
+ * Session de navigation : conservée d'une page à l'autre, renouvelée après 30 minutes d'inactivité.
+ * Pendant un enregistrement de l'écran, c'est la session de l'enregistrement (`replay`) qui compte,
+ * pour que les événements apparaissent dans le même replay.
+ */
 let fallbackSession: { id: string; last: number } | null = null
-function sessionId(): string {
+export function sessionId(replay?: string): string {
   const now = Date.now()
+  if (replay) {
+    fallbackSession = { id: replay, last: now }
+    write(session, SESSION_KEY, JSON.stringify(fallbackSession))
+    return replay
+  }
   let current = fallbackSession
   try {
     const stored = JSON.parse(read(session, SESSION_KEY) ?? 'null') as { id?: unknown; last?: unknown } | null
@@ -117,7 +134,7 @@ export function pageProperties(url: URL): Properties {
 }
 
 /** Envoie un événement ; à n'appeler qu'avec l'accord de la personne. Ne bloque jamais la page. */
-export function sendEvent(key: string, event: string, properties: Properties): void {
+export function sendEvent(key: string, event: string, properties: Properties, session?: string): void {
   const body = {
     api_key: key,
     event,
@@ -126,7 +143,7 @@ export function sendEvent(key: string, event: string, properties: Properties): v
     properties: {
       ...properties,
       os: operatingSystem(),
-      $session_id: sessionId(),
+      $session_id: sessionId(session),
       $process_person_profile: false
     }
   }

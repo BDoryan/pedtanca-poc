@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { analyticsKey, CONSENT_KEY, getConsent, pageProperties, saveConsent, sendEvent, type Consent, type Properties } from '@shared/analytics'
+import { replaySession, setReplay } from './replay'
 
 /**
  * Statistiques d'usage anonymes du logiciel (voir @shared/analytics), envoyées seulement si la personne
@@ -29,6 +30,9 @@ const listeners = new Set<() => void>()
 
 export function setConsent(consent: Consent): void {
   saveConsent(consent)
+  // L'enregistrement suit le choix ; il démarre de lui-même à l'ouverture (« app_opened »).
+  if (consent === 'denied') setReplay(KEY, false)
+  else if (opened) setReplay(KEY, true)
   for (const listener of listeners) listener()
 }
 
@@ -59,20 +63,22 @@ function pageUrl(): URL {
 }
 
 function send(event: string, properties: Properties): void {
-  sendEvent(KEY, event, { ...properties, app_version: __APP_VERSION__, platform: window.pm.platform })
+  sendEvent(KEY, event, { ...properties, app_version: __APP_VERSION__, platform: window.pm.platform }, replaySession())
 }
 
 let opened = false
 
 /**
  * Envoie un événement si la personne l'a accepté ; ne bloque jamais l'application.
- * L'ouverture envoie aussi une page vue (« $pageview »), lue par l'onglet « Web analytics » de PostHog.
+ * L'ouverture envoie aussi une page vue (« $pageview »), lue par l'onglet « Web analytics » de PostHog,
+ * et lance l'enregistrement de l'écran (voir replay.ts).
  */
 export function track(event: AnalyticsEvent, properties: Properties = {}): void {
   if (!analyticsAvailable || getConsent() !== 'granted') return
   if (event === 'app_opened') {
     if (opened) return
     opened = true
+    setReplay(KEY, true)
     send('$pageview', pageProperties(pageUrl()))
   }
   send(event, properties)

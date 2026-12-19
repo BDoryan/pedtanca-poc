@@ -8,7 +8,8 @@ test('vitrine : bandeau des statistiques, page vue sur chaque page, choix commun
   test.skip(override === '', 'Statistiques désactivées')
   const requests: Request[] = []
   await page.route('https://*.posthog.com/**', (route) => {
-    requests.push(route.request())
+    // Seuls les événements comptent ici : l'enregistrement de l'écran est vérifié dans analytics.ts.
+    if (route.request().url() === 'https://eu.i.posthog.com/i/v0/e/') requests.push(route.request())
     return route.fulfill({ json: { status: 1 } })
   })
   const events = () => requests.map((request) => request.postDataJSON())
