@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Version web (PWA), servie dans /pedtanca-poc/ comme sur GitHub Pages :
+ * Version web (PWA) installée sous /app/.
  * concours enregistrés dans le navigateur, écran public dans un onglet, sauvegarde,
  * puis fonctionnement sans internet grâce au service worker.
  */
@@ -25,11 +25,11 @@ interface ServiceWorkerNavigator {
 test.use({ viewport: { width: 1440, height: 900 } })
 
 test('version web : concours hors ligne, écran public, sauvegarde et restauration', async ({ page, context }, testInfo) => {
-  await page.goto('./')
+  await page.goto('./app/')
   await page.getByRole('dialog', { name: 'Bienvenue !' }).getByRole('button', { name: 'Commencer' }).click()
   await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
-  const manifest = await page.request.get('manifest.webmanifest')
-  expect((await manifest.json()).name).toBe('PedTanca')
+  const manifest = await page.request.get('./app/manifest.webmanifest')
+  expect(await manifest.json()).toMatchObject({ name: 'PedTanca', start_url: './', scope: './', id: './' })
   // Le service worker garde l'application sur l'appareil.
   await page.evaluate(() => (navigator as unknown as ServiceWorkerNavigator).serviceWorker.ready.then(() => undefined))
 

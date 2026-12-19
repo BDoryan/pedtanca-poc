@@ -17,7 +17,7 @@ test('bandeau sur mobile : refus en un clic et mémorisé', async ({ page }) => 
     requests.push(route.request().url())
     return route.abort()
   })
-  await page.goto('./')
+  await page.goto('./app/')
   await page.getByRole('button', { name: 'Commencer' }).click()
   const banner = page.getByRole('region', { name: 'Aidez-nous à améliorer PedTanca' })
   const refuse = banner.getByRole('button', { name: 'Refuser' })

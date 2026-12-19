@@ -8,10 +8,10 @@
 
 [![Build](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml)
 [![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-poc?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-poc/releases/latest)
-[![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://bdoryan.github.io/pedtanca-poc/)
+[![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://www.pedtanca.fr/app/)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-DDA200)](LICENSE)
 
-[**Télécharger**](https://github.com/BDoryan/pedtanca-poc/releases/latest) · [**Ouvrir la version web**](https://bdoryan.github.io/pedtanca-poc/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
+[**Découvrir PedTanca**](https://www.pedtanca.fr/) · [**Ouvrir la version web**](https://www.pedtanca.fr/app/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
 
 <img src="docs/captures/tableau.png" alt="Tableau des rencontres d'un concours en doublette" width="900" />
 
@@ -90,7 +90,7 @@ Pour vous rassurer :
 - l'application n'envoie aucune donnée de vos concours : elle consulte ce dépôt pour savoir si une nouvelle version
   existe, n'envoie des statistiques anonymes que si vous l'avez accepté, et « Un problème ? Une idée ? » n'envoie que
   ce que vous y écrivez ;
-- vous pouvez aussi utiliser la [version web](https://bdoryan.github.io/pedtanca-poc/), qui ne demande aucune installation.
+- vous pouvez aussi utiliser la [version web](https://www.pedtanca.fr/app/), qui ne demande aucune installation.
 
 </details>
 
@@ -100,7 +100,7 @@ Sur macOS, l'application signale la nouvelle version et ouvre sa page de téléc
 
 ### Sur tablette ou dans le navigateur
 
-Ouvrez **[bdoryan.github.io/pedtanca-poc](https://bdoryan.github.io/pedtanca-poc/)**, puis :
+Ouvrez **[www.pedtanca.fr/app/](https://www.pedtanca.fr/app/)**, puis :
 
 - **Chrome, Edge, Android** : bouton « Installer l'application » en bas de la barre latérale ;
 - **iPhone, iPad** : dans Safari, *Partager* → *Sur l'écran d'accueil*.
@@ -154,9 +154,11 @@ Les autres déroulements et compositions de l'ancienne version reviendront dans 
 TypeScript, Electron, React et Vite. Le même code sert l'application de bureau et la version web.
 
 ```bash
-npm install
+npm ci
+npm ci --prefix landing-page
 npm run dev           # application de bureau en développement
-npm run dev:web       # version web en développement
+npm run dev:web       # site à la racine, application web dans /app/
+npm run build:web     # site et application web dans out/web/
 npm test              # tests unitaires (Vitest)
 npm run typecheck     # vérification des types
 npm run test:e2e      # compile, puis parcours complets dans Electron et dans Chrome (Playwright)
@@ -164,6 +166,8 @@ npm run dist          # installeurs dans dist/
 ```
 
 `PM_SCREENSHOTS=/un/dossier npm run test:e2e` enregistre une capture de chaque écran des parcours.
+
+Le [site de présentation](landing-page/README.md) est généré par Astro. Chaque [article du blog](landing-page/src/content/blog/), [guide](landing-page/src/content/guides/) ou [fiche de fonctionnalité](landing-page/src/content/fonctionnalites/) est un fichier Markdown.
 
 <details>
 <summary><b>Organisation du code</b></summary>

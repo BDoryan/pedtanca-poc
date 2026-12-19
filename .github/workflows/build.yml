@@ -66,8 +66,13 @@ jobs:
       - name: Compilation
         run: npm run build
 
-      - name: Compilation de la version web
-        run: npm run build:web
+      - name: Compilation de la vitrine et de l’application web
+        run: |
+          npm ci --prefix landing-page
+          npm run build:web
+
+      - name: Vérification des pages Astro
+        run: npm --prefix landing-page run check
 
       - name: Navigateur de test et bibliothèques système
         run: npx playwright install --with-deps chromium
@@ -207,8 +212,10 @@ jobs:
       - name: Installation des dépendances
         run: npm ci
 
-      - name: Compilation de la version web
-        run: npm run build:web
+      - name: Compilation de la vitrine et de l’application web
+        run: |
+          npm ci --prefix landing-page
+          npm run build:web
 
       # Un nom par essai : une relance du lancement ne trouve pas plusieurs sites du même nom.
       - name: Envoi du site

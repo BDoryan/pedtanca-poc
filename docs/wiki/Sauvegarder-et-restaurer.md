@@ -1,5 +1,7 @@
 Vos concours sont enregistrés automatiquement sur votre appareil. Une copie de sauvegarde vous permet de les conserver après une suppression accidentelle ou de les déplacer vers un autre appareil.
 
+Si vous utilisiez PedTanca sur un autre domaine, le navigateur conserve vos concours séparément. Exportez chaque concours depuis l’ancienne installation encore accessible et restaurez les fichiers sur [www.pedtanca.fr/app/](https://www.pedtanca.fr/app/).
+
 ## Version web — Télécharger une sauvegarde
 
 1. Dans **Mes concours**, retrouvez votre concours.
@@ -13,7 +15,7 @@ Vous pouvez effectuer cette opération à tout moment, y compris au milieu d'un 
 
 ## Version web — Restaurer une sauvegarde
 
-1. Ouvrez [PedTanca](https://bdoryan.github.io/pedtanca-poc/) sur l'appareil souhaité.
+1. Ouvrez [PedTanca](https://www.pedtanca.fr/app/) sur l'appareil souhaité.
 2. Cliquez sur **Restaurer une sauvegarde** dans le menu latéral.
 3. Sélectionnez votre fichier JSON de sauvegarde.
 4. Le concours restauré s'ouvre automatiquement avec ses équipes, son avancement et son historique.

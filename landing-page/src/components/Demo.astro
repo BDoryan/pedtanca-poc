@@ -14,7 +14,7 @@ const steps = [
 ]
 ---
 <button type="button" class="button outline" id="open-demo" aria-haspopup="dialog">
-  <Icon name="play" />Voir la démo
+  Découvrir le logiciel
 </button>
 <dialog id="demo" aria-label="Découvrir PedTanca">
   <form method="dialog">
@@ -26,7 +26,7 @@ const steps = [
       <figure hidden={index !== 0}>
         <img src={image.src} width={image.width} height={image.height} alt={title} loading="lazy" />
         <figcaption>
-          <h3>{title}</h3>
+          <h2>{title}</h2>
           <p>{text}</p>
         </figcaption>
       </figure>
@@ -36,7 +36,7 @@ const steps = [
     <button type="button" id="previous" class="button outline" disabled>Précédent</button>
     <span>1 / {steps.length}</span>
     <button type="button" id="next" class="button">Suivant</button>
-    <a class="button" href={application} hidden>Essayer en ligne</a>
+    <a class="button" href={application} hidden>Ouvrir en ligne</a>
   </div>
 </dialog>
 
@@ -76,19 +76,20 @@ const steps = [
   dialog {
     padding: 0;
     border: 0;
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     color: var(--brown);
     background: var(--paper);
     width: min(94%, 60rem, 132vh);
     max-height: 95dvh;
   }
-  dialog::backdrop { background: #22130dbd; }
+  dialog { text-align: left; }
+  dialog::backdrop { background: #212529b5; }
   dialog [hidden] { display: none; }
   form, .controls { display: flex; align-items: center; justify-content: space-between; padding: .7rem 1.25rem; }
   form button { display: grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; }
-  img { width: 100%; height: auto; max-height: 56dvh; object-fit: contain; background: #eee6d4; }
+  img { width: 100%; height: auto; max-height: 56dvh; object-fit: contain; background: var(--cream); }
   figcaption { padding: 1rem 1.25rem .25rem; }
-  figcaption h3 { margin-bottom: .35rem; }
+  figcaption h2 { font-size: 1.4rem; margin-bottom: .35rem; }
   .controls { padding-bottom: 1.25rem; }
   .controls .button { font-size: 1rem; min-height: 2.75rem; padding: .55rem .85rem; }
   .controls :disabled { opacity: .45; cursor: default; }

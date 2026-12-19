@@ -8,6 +8,7 @@ Installez Git et Node.js 22.12 ou supérieur, puis exécutez les commandes suiva
 git clone https://github.com/BDoryan/pedtanca-poc.git
 cd pedtanca-poc
 npm ci
+npm ci --prefix landing-page
 ```
 
 Pour lancer l'application de bureau en développement :
@@ -22,7 +23,7 @@ Pour lancer la version navigateur :
 npm run dev:web
 ```
 
-Ouvrez l'adresse locale affichée dans le terminal.
+Ouvrez l'adresse locale affichée dans le terminal. La racine présente le site et le blog. Le bouton **Ouvrir PedTanca** lance le logiciel dans `/app/`.
 
 ## Comprendre l'organisation du projet
 

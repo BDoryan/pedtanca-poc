@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets'
+import Site from '../layouts/Site.astro'
+import club from '../assets/aplats/concours.webp'
+import paper from '../assets/aplats/papier.webp'
+import { url, repository } from '../links'
+---
+<Site label="À propos" title="De PetanqueManager à PedTanca — L’histoire du projet" image={club}
+  description="Découvrez comment un outil conçu pour un club de pétanque est devenu PedTanca, un logiciel gratuit et libre pour les organisateurs de concours.">
+  <header class="wrap split page-heading">
+    <div>
+      <span class="eyebrow">À propos de PedTanca</span>
+      <h1>Une histoire de club</h1>
+      <p class="lead">Avant de s’appeler PedTanca, le logiciel s’appelait PetanqueManager. Doryan Bessiere l’a créé pour le club de pétanque dont il est membre.</p>
+    </div>
+    <Image src={club} alt="Un concours sur la place d’un village" priority />
+  </header>
+  <section class="band">
+    <div class="wrap split section">
+      <Image src={paper} alt="Un organisateur passe de sa feuille de rencontres à l’ordinateur" />
+      <div>
+        <h2>Retrouver ses habitudes</h2>
+        <p>Après plusieurs années sans maintenance de la première version, Doryan a repris le projet. Il a réécrit le logiciel en gardant les repères des habitués. Les équipes se retrouvent par numéro, les rencontres se lisent par tour et les résultats se saisissent depuis le tableau.</p>
+        <p>Cette nouvelle version peut aussi s’ouvrir dans un navigateur. Les anciens fichiers Java au format <code>.pm</code> restent incompatibles avec PedTanca.</p>
+        <a class="link" href={url('fonctionnalites/')}>Découvrir les fonctionnalités</a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section split">
+    <div>
+      <h2>Un projet libre</h2>
+      <p>PedTanca est un projet étudiant distribué sous licence GNU GPL 3 ou ultérieure. Les clubs peuvent l’utiliser gratuitement et les développeurs peuvent étudier son fonctionnement et contribuer au code.</p>
+      <a class="link" href={repository}>Découvrir le projet sur GitHub</a>
+    </div>
+    <div>
+      <h2>Vos concours restent au club</h2>
+      <p>Chaque appareil conserve ses propres inscriptions et résultats. Le partage facultatif de statistiques d’utilisation ne contient aucun nom de concours ou de joueur. Sur le web, gardez une copie de vos concours avant de changer de navigateur.</p>
+      <a class="link" href={url('guides/sauvegarde/')}>Apprendre à faire une sauvegarde</a>
+    </div>
+  </section>
+</Site>

@@ -1,0 +1,52 @@
+---
+import { application, url } from '../links'
+import screenshot from '../../../docs/wiki/images/tableau.png'
+
+interface Props {
+  title: string
+  description: string
+  image?: ImageMetadata
+  crumbs: { name: string, href: string }[]
+  date?: Date
+  draft?: boolean
+}
+
+const { title, description, image = screenshot, crumbs, date, draft } = Astro.props
+const absolute = (path: string) => new URL(path, Astro.site).href
+const canonical = absolute(crumbs.at(-1)!.href)
+const preview = draft || import.meta.env.DEV || ['127.0.0.1', 'localhost'].includes(Astro.site!.hostname)
+const schema = [
+  ...(crumbs.length > 1 ? [{
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map(({ name, href }, i) => ({
+      '@type': 'ListItem', name, position: i + 1, item: absolute(href)
+    }))
+  }] : []),
+  ...(date ? [{
+    '@type': 'Article', headline: crumbs.at(-1)?.name, datePublished: date.toISOString(),
+    author: { '@type': 'Organization', name: 'PedTanca', url: absolute(url('a-propos/')) },
+    image: absolute(image.src), description, mainEntityOfPage: canonical
+  }] : []),
+  ...(crumbs.length === 1 ? [{
+    '@type': 'SoftwareApplication', name: 'PedTanca', description, mainEntityOfPage: canonical,
+    applicationCategory: 'SportsApplication', operatingSystem: 'Windows, macOS, Linux, Web',
+    url: absolute(application), image: absolute(image.src),
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }
+  }] : [])
+]
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+{preview && <meta name="robots" content="noindex" />}
+<link rel="canonical" href={canonical} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:site_name" content="PedTanca" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={date ? 'article' : 'website'} />
+<meta property="og:image" content={absolute(image.src)} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" is:inline set:html={JSON.stringify({
+  '@context': 'https://schema.org', '@graph': schema
+}).replaceAll('<', '\\u003c')} />

@@ -5,8 +5,8 @@
   "engines": { "node": ">=22.12" },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
+    "build": "astro build && npm --prefix .. run build:pwa",
+    "preview": "vite preview --config preview.config.mjs",
     "check": "astro check"
   },
   "dependencies": {

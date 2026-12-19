@@ -1,7 +1,7 @@
 {
   "name": "petanquemanager",
   "productName": "PetanqueManager",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "private": true,
   "description": "Gestion de concours de pétanque (réécriture TypeScript / Electron)",
   "author": "Doryan BESSIERE",
@@ -24,9 +24,10 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && npm run build:web && playwright test",
     "dist": "npm run build && electron-builder",
-    "dev:web": "vite --config vite.web.config.ts",
-    "build:web": "vite build --config vite.web.config.ts",
-    "preview:web": "vite preview --config vite.web.config.ts"
+    "dev:web": "npm --prefix landing-page run dev --",
+    "build:web": "npm --prefix landing-page run build",
+    "build:pwa": "vite build --config vite.web.config.ts",
+    "preview:web": "npm --prefix landing-page run preview --"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

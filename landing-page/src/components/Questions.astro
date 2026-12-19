@@ -1,0 +1,41 @@
+---
+const questions = [
+  ['PedTanca est-il gratuit ?', 'Oui. PedTanca est un logiciel libre que votre club peut utiliser sans abonnement, sans compte et sans installation.'],
+  ['Quels concours peut-on organiser ?', 'PedTanca gère le tête-à-tête, la doublette et la triplette en équipes formées. Les parties se jouent en 13 points. Vous décidez du nombre de tours au fil du concours. Les poules et la mêlée ne sont pas proposées.'],
+  ['Peut-on jouer sans connexion Internet ?', 'Oui. Chargez la version web une première fois avec Internet sur l’appareil du club. Avant de partir, coupez le Wi-Fi et vérifiez que le logiciel se rouvre dans le même navigateur.'],
+  ['Où sont conservés les résultats ?', 'Sur votre appareil. Dans la version web, les concours sont liés au profil du navigateur. Faites une sauvegarde avant de changer d’appareil ou de vider les données du navigateur.'],
+  ['Quel écran utiliser au club ?', 'Privilégiez un ordinateur ou une tablette à l’horizontale avec au moins 1 024 pixels de largeur. Vous pouvez lire les guides sur votre téléphone pendant que le concours tourne sur l’ordinateur.'],
+  ['Pourquoi le bouton de démarrage reste-t-il grisé ?', 'Il faut au moins quatre équipes inscrites. Un nombre impair est autorisé. À chaque tour, une équipe est alors exemptée et reçoit une victoire de 13 à 6.'],
+  ['Pourquoi un nom de joueur est-il refusé ?', 'Vérifiez si ce nom existe déjà dans le concours, même avec des majuscules différentes. En cas d’homonymie, ajoutez une précision comme le nom du club.'],
+  ['Une erreur de score peut-elle être corrigée ?', 'Utilisez Annuler juste après la saisie et enregistrez le bon résultat. Si vous avez déjà saisi d’autres scores, notez-les avant de revenir en arrière pour pouvoir les ressaisir.'],
+  ['Pourquoi le tour suivant ne démarre-t-il pas ?', 'Chaque partie du tour doit avoir un résultat. Comparez le compteur au nombre de rencontres, saisissez les scores manquants, puis cliquez sur Tirer le tour suivant dans le panneau de fin de tour.'],
+  ['Pourquoi mon classement affiche-t-il un nombre négatif ?', 'La colonne des points indique la différence entre les points marqués et les points encaissés. Après une défaite 8 à 13, cette différence vaut −5.'],
+  ['Les joueurs peuvent-ils consulter les résultats sur leur téléphone ?', 'Les rencontres et le classement restent sur l’appareil de l’organisateur. Pour les partager sur place, utilisez une fenêtre publique sur un second écran ou imprimez le classement.'],
+  ['Comment retrouver un concours disparu ?', 'Revenez sur l’appareil et le profil de navigateur utilisés à la création. Si les données du navigateur ont été effacées, vous pouvez récupérer votre copie avec Restaurer une sauvegarde.']
+]
+const { limit = questions.length } = Astro.props
+---
+{questions.slice(0, limit).map(([question, answer]) => (
+  <details>
+    <summary>{question}</summary>
+    <p>{answer}</p>
+  </details>
+))}
+<style>
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.12rem;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 0;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--wine); font-size: 1.5rem; font-weight: 500; line-height: 1; }
+  details[open] summary::after { content: '−'; }
+  details p { padding-bottom: 1.5rem; }
+</style>

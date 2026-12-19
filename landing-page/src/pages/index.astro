@@ -4,212 +4,207 @@ import Site from '../layouts/Site.astro'
 import Articles from '../components/Articles.astro'
 import Demo from '../components/Demo.astro'
 import Icon from '../components/Icon.astro'
-import { articles } from '../blog'
-import { application, download, repository } from '../links'
-import court from '../assets/boulodrome.webp'
-import drawings from '../assets/illustrations.webp'
+import FeatureIcon from '../components/FeatureIcon.astro'
+import Questions from '../components/Questions.astro'
+import { entries } from '../editorial'
+import { application, url } from '../links'
+import volunteers from '../assets/aplats/benevoles.webp'
+import draw from '../../../docs/wiki/images/tableau.png'
+import completed from '../../../docs/captures/tour-termine.png'
+import ranking from '../../../docs/wiki/images/ecran-public.png'
 
-const recent = (await articles()).slice(0, 3)
+const recent = (await entries('blog')).slice(0, 3)
+const formats = (await entries('guides')).filter(post => post.data.rubrique === 'Formation')
 const features = [
-  ['Inscriptions', 'Enregistrez les joueurs en tête-à-tête, doublette ou triplette.'],
-  ['Tirage des parties', 'Lancez chaque tour quand les équipes sont prêtes.'],
-  ['Saisie des scores', 'Sélectionnez le gagnant et les points de son adversaire.'],
-  ['Classement', 'Affichez les résultats en direct ou imprimez le classement.']
-]
+  ['inscriptions', 'Inscriptions', 'Retrouvez chaque équipe par son numéro ou le nom d’un joueur.'],
+  ['tirage', 'Tirage des parties', 'Lancez chaque tour quand les équipes sont prêtes.'],
+  ['scores', 'Saisie des scores', 'Sélectionnez le gagnant et les points de son adversaire.'],
+  ['classement', 'Classement', 'Suivez les résultats en direct, par équipe ou par joueur.']
+] as const
 ---
 <Site title="PedTanca — Logiciel gratuit de gestion de concours de pétanque"
-  description="Organisez vos concours de pétanque avec PedTanca. Inscriptions, tirages, scores et classements sur ordinateur ou tablette, même hors ligne.">
+  description="Organisez vos concours de pétanque avec PedTanca. Inscriptions, tirages, scores et classements en ligne, gratuitement et sans installation.">
   <section class="hero">
-    <Image class="court" src={court} alt="" widths={[750, 1050, 1536]} sizes="(max-width: 760px) 118vw, 68vw" quality={87} priority />
-    <div class="wrap">
-      <h1>Vos concours<br />de pétanque,<br /><span>simplifiés.<svg viewBox="0 0 360 20" fill="currentColor" aria-hidden="true" preserveAspectRatio="none">
-        <path d="M2 14C55 4 194-6 329 6l30 6-14 1 11 3C228 6 120 10 5 19l11-3Z" />
-      </svg></span></h1>
-      <p class="lead">PedTanca vous accompagne de l’inscription des équipes au classement final, même sans Internet.</p>
-      <div class="actions">
-        <a class="button" href={application}><Icon name="screen" />Ouvrir l’application</a>
-        <Demo />
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Vos concours de pétanque, <span>simplifiés.</span></h1>
+        <p class="lead">Avec PedTanca, gérez les inscriptions, les tirages et le classement de votre club au bord du terrain.</p>
+        <div class="actions">
+          <a class="button" href={application}><Icon name="screen" />Ouvrir PedTanca en ligne</a>
+          <Demo />
+        </div>
+        <ul class="benefits">
+          {['Gratuit', 'Sans compte', 'Sans installation'].map(label => (
+            <li><Icon name="check" />{label}</li>
+          ))}
+        </ul>
       </div>
-      <ul class="benefits">
-        {['100 % gratuit', 'Sans compte', 'Hors ligne'].map(label => (
-          <li><Icon name="check" />{label}</li>
-        ))}
-      </ul>
+      <figure class="preview">
+        <img src={draw.src} width={draw.width} height={draw.height} alt="PedTanca, tableau des rencontres d’un concours de pétanque" fetchpriority="high" />
+        <figcaption>Le tableau des rencontres dans PedTanca</figcaption>
+      </figure>
     </div>
   </section>
   <section id="fonctionnalites" aria-label="Fonctionnalités">
     <div class="wrap features">
-      {features.map(([title, detail], i) => (
-        <div>
-          <div class="art" aria-hidden="true">
-            <Image src={drawings} width={760} alt="" style={`transform: translateX(${i % 2 ? -75 : -25}%); top: ${i < 2 ? 0 : -100}%`} />
-          </div>
+      {features.map(([id, title, detail]) => (
+        <a href={url('fonctionnalites/' + id + '/')}>
+          <FeatureIcon name={id} />
           <h2>{title}</h2>
           <p>{detail}</p>
-        </div>
+        </a>
       ))}
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap section tour">
+      <div class="split">
+        <div>
+          <span class="eyebrow">À la table de marque</span>
+          <h2>Un tour, une ligne, toutes les rencontres</h2>
+          <p class="lead">Le premier tirage se fait au hasard. Pour la suite, PedTanca rapproche les équipes selon leur classement. Vous voyez les parties qui restent à jouer avant de relancer un tour.</p>
+          <a class="link" href={url('guides/organiser-un-concours/')}>Organiser un concours de A à Z</a>
+        </div>
+        <a href={url('fonctionnalites/tirage/')}>
+          <img src={completed.src} width={completed.width} height={completed.height} loading="lazy" alt="Voir la fin d’un tour et les commandes disponibles" />
+        </a>
+      </div>
+      <div class="split">
+        <div>
+          <span class="eyebrow">Au bord des terrains</span>
+          <h2>Les joueurs savent contre qui jouer</h2>
+          <p class="lead">Branchez un deuxième écran pour afficher les rencontres en grand. Dès que vous saisissez un score, la partie disparaît de l’affichage public.</p>
+          <p>Sans écran supplémentaire, vous pouvez <a class="link" href={url('fonctionnalites/impression/')}>imprimer les rencontres</a> dès le tirage.</p>
+          <a class="link" href={url('fonctionnalites/affichage-public/')}>Découvrir les écrans publics</a>
+        </div>
+        <a href={url('fonctionnalites/affichage-public/')}>
+          <img src={ranking.src} width={ranking.width} height={ranking.height} loading="lazy" alt="Voir l’affichage des parties en cours destiné au public" />
+        </a>
+      </div>
+      <a class="button outline" href={url('fonctionnalites/')}>Toutes les fonctionnalités</a>
+    </div>
+  </section>
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>À chacun son concours</h2>
+      <a href={url('guides/')} class="link">Tous les guides</a>
+    </div>
+    <Articles posts={formats} heading="h3" />
+    <div class="resources">
+      <strong>Avant le jour J</strong>
+      <a class="link" href={url('guides/hors-ligne/')}>Préparer l’accès hors ligne</a>
+      <a class="link" href={url('guides/sauvegarde/')}>Sauvegarder ses concours</a>
+    </div>
+  </section>
+  <section class="story">
+    <div class="wrap split">
+      <Image src={volunteers} alt="Deux bénévoles accueillent un joueur à la table des inscriptions" />
+      <div>
+        <span class="eyebrow">L’histoire de PedTanca</span>
+        <h2>Né dans un club de pétanque</h2>
+        <p class="lead">Doryan Bessiere a créé PetanqueManager pour son propre club. Aujourd’hui, PedTanca reprend le flambeau avec un logiciel libre que chaque bénévole peut ouvrir dans son navigateur.</p>
+        <a class="link" href={url('a-propos/')}>Découvrir le projet</a>
+      </div>
     </div>
   </section>
   {recent.length > 0 && (
     <section class="wrap section">
-      <div class="blog-heading">
+      <div class="section-head">
         <h2>Le blog de PedTanca</h2>
-        <a href="/blog/" class="link">Tous les articles</a>
+        <a href={url('blog/')} class="link">Tous les articles</a>
       </div>
-      <Articles posts={recent} />
+      <Articles posts={recent} heading="h3" />
     </section>
   )}
-  <section id="faq" class="section">
+  <section id="faq" class="section band">
     <div class="wrap">
-      <h2>Questions fréquentes</h2>
       <div>
-        <details>
-          <summary>PedTanca est-il vraiment gratuit ?</summary>
-          <p>Oui. Vous pouvez l’utiliser sans abonnement et sans créer de compte. C’est un logiciel libre créé par Doryan Bessiere pour son club. Son <a class="link" href={repository}>code source</a> est public.</p>
-        </details>
-        <details>
-          <summary>Peut-on organiser un concours sans Internet ?</summary>
-          <p>Oui. <a class="link" href={download}>Téléchargez le logiciel</a> pour Windows, macOS ou Linux avant de partir. Si vous préférez la <a class="link" href={application}>version web</a>, ouvrez-la une première fois avec Internet sur l’appareil que vous utiliserez au club.</p>
-        </details>
-        <details>
-          <summary>Quels concours peut-on organiser ?</summary>
-          <p>À partir de quatre équipes déjà formées, en tête-à-tête, doublette ou triplette. Les parties se jouent en 13 points. À la fin de chaque tour, vous décidez d’en lancer un autre ou de terminer le concours.</p>
-        </details>
-        <details>
-          <summary>Quel matériel faut-il prévoir ?</summary>
-          <p>Un ordinateur ou une tablette à l’horizontale avec un écran d’au moins 1 024 pixels de large. Pour afficher les rencontres au public, vous pouvez brancher un deuxième écran sur l’ordinateur.</p>
-        </details>
-        <details>
-          <summary>Où sont enregistrés mes concours ?</summary>
-          <p>Vos concours restent sur votre appareil. Sur la version web, utilisez « Télécharger une sauvegarde » dans « Mes concours » avant de vider les données du navigateur ou de changer d’appareil. Vous pourrez ensuite utiliser « Restaurer une sauvegarde ».</p>
-        </details>
+        <h2>Questions fréquentes</h2>
+        <a class="link" href={url('faq/')}>Toutes les réponses</a>
       </div>
+      <div><Questions limit={4} /></div>
     </div>
   </section>
 </Site>
 
 <style>
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: #fff5df;
-  }
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    opacity: .14;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.85'/%3E%3C/svg%3E");
-  }
-  .court {
-    width: 68%;
-    height: 100%;
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    right: 0;
-    object-fit: cover;
-    object-position: 70% 80%;
-    mask-image: linear-gradient(90deg, transparent 3%, #000 29%);
-  }
-  .hero .wrap { padding-block: clamp(3rem, 5vw, 5rem); }
-  h1 { font-size: clamp(3.2rem, 5.05vw, 4.65rem); line-height: 1.08; letter-spacing: -.035em; }
-  h1 span { color: var(--wine); position: relative; }
-  h1 svg { position: absolute; width: 100%; height: .27em; left: 0; bottom: -.06em; color: var(--gold); }
-  .lead { max-width: min(41%, 30rem); margin-block: 2rem 1.7rem; }
+  .hero { background: var(--paper); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; padding-block: clamp(3rem, 6vw, 6rem); }
+  h1 { font-size: clamp(2.4rem, 4.2vw, 3.85rem); line-height: 1.14; letter-spacing: -.025em; }
+  h1 span { color: var(--wine); }
+  .hero .lead { max-width: 31rem; margin-block: 1.6rem 1.7rem; }
+  .preview { margin: 0; min-width: 0; }
+  .preview img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .preview figcaption { margin-top: .65rem; font-size: .85rem; color: var(--body); text-align: center; }
   .actions, .benefits, .benefits li { display: flex; align-items: center; }
-  .actions { gap: 1rem; }
-  .benefits { list-style: none; gap: 1.35rem; padding: 0; margin: 1.5rem 0 0; }
+  .actions { gap: .65rem; flex-wrap: wrap; }
+  .actions > :global(.button) { font-size: 1.02rem; padding-inline: 1.15rem; }
+  .benefits { list-style: none; flex-wrap: wrap; gap: .85rem; padding: 0; margin: 1.5rem 0 0; }
   .benefits li { gap: .45rem; font-size: .94rem; font-weight: 580; }
-  .benefits svg { width: 1.15rem; color: var(--wine); }
-
-  #fonctionnalites { border-block: 1px solid var(--line); }
+  .benefits :global(svg) { width: 1.15rem; color: var(--wine); }
+  #fonctionnalites { border-block: 1px solid var(--line); background: var(--paper); }
   .features { display: grid; grid-template-columns: repeat(4, 1fr); padding: 2.8rem 0; text-align: center; }
-  .features > div { position: relative; padding-inline: clamp(.85rem, 1.6vw, 1.55rem); }
-  .features > div + div::before {
+  .features a { position: relative; padding-inline: clamp(.85rem, 1.6vw, 1.55rem); }
+  .features a + a::before {
     content: "";
     position: absolute;
     inset: 8% auto 8% 0;
-    border-left: 1px dashed #cfbfa6;
+    border-left: 1px solid var(--line);
   }
-  .art { position: relative; margin: 0 auto 1rem; height: 4.65rem; width: 7.5rem; overflow: hidden; mix-blend-mode: multiply; }
-  .art img { position: absolute; max-width: none; left: 50%; width: auto; height: 200%; }
-  .features h2 { font-size: clamp(1.15rem, 1.55vw, 1.4rem); margin-bottom: .5rem; }
+  .features h2 { font-size: clamp(1.15rem, 1.55vw, 1.4rem); margin: .6rem 0 .5rem; }
+  .features a:is(:hover, :focus-visible) h2 { color: var(--wine); text-decoration: underline; text-underline-offset: .2em; }
   .features p { max-width: 17rem; margin-inline: auto; line-height: 1.55; }
-  .blog-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
-  #faq { background: var(--cream); border-top: 1px solid var(--line); }
+  .tour { display: grid; gap: clamp(3rem, 5vw, 5rem); }
+  .tour > .button { justify-self: center; }
+  .tour img { border: 1px solid var(--line); }
+  .tour p .link { display: inline; }
+  .tour .split:first-child { grid-template-columns: 2fr 3fr; }
+  .tour .split:nth-child(2) { grid-template-columns: 3fr 2fr; }
+  .tour .split:nth-child(2) > a { order: -1; }
+  .story { background: var(--brown); color: var(--paper); }
+  .story img { border-radius: 0; }
+  .story .split { gap: 4%; }
+  .story .split > div { padding-block: 2.5rem; }
+  .story p { color: var(--paper); }
+  .story .link, .story .eyebrow { color: var(--gold-subtle); }
+  .resources { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   #faq .wrap { display: grid; grid-template-columns: 1fr 1.8fr; gap: 2rem; }
-  details { border-bottom: 1px solid #d6c5a5; }
-  summary {
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 1.12rem;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.25rem 0;
+  #faq .link { display: inline-block; margin-top: 1.3rem; }
+  @media (max-width: 80rem) {
+    .actions > :global(.button) { font-size: .97rem; padding-inline: .95rem; }
+    .actions > a :global(svg) { display: none; }
+    .benefits { gap: .65rem; }
   }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; color: var(--wine); font-size: 1.5rem; font-weight: 500; line-height: 1; }
-  details[open] summary::after { content: '−'; }
-  details p { padding-bottom: 1.5rem; }
-
-  @media (min-width: 94rem) {
-    .hero .wrap { padding-block: min(6vw, 7rem); }
-    .court { width: calc(50% + 17rem); }
-  }
-  @media (max-width: 74rem) {
-    .hero .button, .actions :global(.button) { font-size: 1rem; padding-inline: 1rem; }
-    .court { width: 63%; mask-image: linear-gradient(90deg, transparent 4%, #000 30%); }
-    .lead { max-width: 45%; }
-  }
-  @media (max-width: 62rem) {
+  @media (max-width: 65rem) {
     .features { grid-template-columns: 1fr 1fr; gap: 2.5rem 0; }
-    .features > div:nth-child(3)::before { display: none; }
+    .features a:nth-child(3)::before { display: none; }
     #faq .wrap { grid-template-columns: 1fr; gap: 1.25rem; }
-    .court { width: 58%; mask-image: linear-gradient(90deg, transparent, #000 40%); }
-    .lead { max-width: 50%; }
-    .benefits { gap: .9rem; }
-    .benefits li { font-size: .875rem; gap: .3rem; }
-    .actions { gap: .65rem; }
-    .actions :global(.button) { padding-inline: .8rem; gap: .45rem; }
   }
-  @media (max-width: 47.5rem) {
-    .hero { display: flex; flex-direction: column-reverse; text-align: center; }
-    .hero .wrap { padding-block: 2.8rem 0; }
-    h1 { font-size: clamp(2.35rem, 9.5vw, 3.65rem); }
-    .court {
-      position: relative;
-      max-width: none;
-      width: 120%;
-      margin: -1rem 0 0 -20%;
-      height: auto;
-      mask-image: linear-gradient(transparent, #000 23%);
-    }
-    .lead { margin: 1.65rem auto 1.25rem; max-width: 29rem; }
+  @media (max-width: 56rem) {
+    .hero-grid { grid-template-columns: 1fr; text-align: center; padding-block: 2.8rem 2rem; }
+    h1 { font-size: clamp(2.1rem, 8.6vw, 3.65rem); }
+    .hero .lead { margin: 1.65rem auto 1.25rem; max-width: 29rem; }
     .benefits, .actions { justify-content: center; }
-    .benefits { margin-top: 1rem; flex-wrap: wrap; gap: .3rem .9rem; }
-    .actions :global(.button) { min-height: 3.15rem; font-size: .95rem; }
+    .benefits { margin-top: 1rem; flex-wrap: wrap; gap: .35rem .85rem; }
+    .actions > :global(.button) { min-height: 3.15rem; font-size: 1rem; }
+    .tour .split:first-child, .tour .split:nth-child(2), .story .split { grid-template-columns: 1fr; gap: 1.5rem; }
+    .tour .split:nth-child(2) > a { order: 0; }
+    .story .split { padding-block: 2.7rem; }
+    .story .split > div { padding: 0; }
+    .story img { border-radius: .75rem; }
     .features { padding: 2rem 0; }
-    .features > div { padding: 0 .65rem; }
-    .art { width: 6rem; height: 3.75rem; }
+    .features a { padding: 0 .65rem; }
     .features h2 { font-size: 1.08rem; }
   }
-  @media (max-width: 27rem) {
-    .actions :global(.button) { padding-inline: .65rem; gap: .35rem; }
-    .actions :global(svg) { width: 1.1rem; }
-    .benefits { gap: .25rem .65rem; }
-    .benefits li { font-size: .82rem; }
-    .benefits svg { width: 1rem; }
+  @media (max-width: 30rem) {
+    .actions { flex-direction: column; }
+    .actions > :global(.button) { width: 100%; }
+    .benefits { gap: .35rem .6rem; }
+    .benefits :global(svg) { width: 1rem; }
+    .resources { display: grid; }
   }
   @media (max-width: 23rem) {
-    .actions { flex-direction: column; }
-    .actions :global(.button) { width: 100%; }
     .features { grid-template-columns: 1fr; }
-    .features > div::before { display: none; }
+    .features a::before { display: none; }
   }
 </style>

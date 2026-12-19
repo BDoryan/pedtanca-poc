@@ -3,14 +3,14 @@ titre: Un premier concours avec huit doublettes
 description: Faites un essai avant le jour du concours. Avec huit équipes fictives et deux tours, vous aurez déjà testé les gestes essentiels.
 date: 2026-12-19
 rubrique: Prise en main
-couverture: ../../assets/essai.webp
+couverture: ../../assets/aplats/essai.webp
 ---
 
 Vous allez tenir la table de marque pour la première fois samedi. Le meilleur moment pour découvrir le logiciel, c’est la veille, quand personne ne fait encore la queue pour s’inscrire.
 
 ## Préparer une partie d’essai
 
-Ouvrez [PedTanca](https://bdoryan.github.io/pedtanca-poc/) sur l’ordinateur du club. Choisissez **Créer un concours** et appelez-le « Essai du vendredi ». Ce nom bien distinct vous évitera de le confondre avec le vrai concours.
+Ouvrez [PedTanca](../../app/) sur l’ordinateur du club. Choisissez **Créer un concours** et appelez-le « Essai du vendredi ». Ce nom bien distinct vous évitera de le confondre avec le vrai concours.
 
 1. Choisissez **Doublette** et vérifiez le récapitulatif.
 2. Cliquez sur **Créer le concours** pour arriver aux inscriptions.
