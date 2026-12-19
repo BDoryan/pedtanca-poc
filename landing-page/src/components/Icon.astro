@@ -1,7 +1,7 @@
 ---
 import {
   faDownload, faDisplay, faCirclePlay, faCircleCheck, faBars, faXmark,
-  faUserPlus, faShuffle, faHandPointer, faTrophy
+  faUserPlus, faShuffle, faHandPointer, faTrophy, faCookieBite
 } from '@fortawesome/free-solid-svg-icons'
 
 const icons = {
@@ -14,7 +14,8 @@ const icons = {
   inscriptions: faUserPlus,
   tirage: faShuffle,
   scores: faHandPointer,
-  classement: faTrophy
+  classement: faTrophy,
+  cookie: faCookieBite
 }
 
 interface Props { name: keyof typeof icons; size?: number }

@@ -13,6 +13,16 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [2.4.0] — non publiée
+
+### Ajouté
+
+- Le site www.pedtanca.fr demande lui aussi, dans un bandeau en bas de page, si vous acceptez les
+  statistiques anonymes. Avec votre accord, les pages consultées sont comptées pour savoir ce qui intéresse
+  les visiteurs. Rien n'est envoyé tant que vous n'avez pas répondu.
+- Un seul choix pour le site et pour PedTanca en ligne : accepté ou refusé sur l'un, il vaut aussi sur l'autre.
+  Le lien « Statistiques anonymes », en bas de chaque page du site, permet de changer d'avis.
+
 ## [2.3.0] — 19 décembre 2026
 
 ### Ajouté
