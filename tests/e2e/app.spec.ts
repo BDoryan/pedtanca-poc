@@ -186,6 +186,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.locator('.stat').filter({ hasText: 'Joueurs' }).locator('.stat-value')).toHaveText('10')
     await shot(page, '04-equipes')
 
+    // Terrains : 12 terrains, chaque partie en reçoit un au tirage.
+    await page.locator('.stat').filter({ hasText: 'Terrains' }).click()
+    await page.getByRole('dialog').getByLabel('Nombre de terrains').fill('12')
+    await page.getByRole('dialog').getByRole('button', { name: 'Valider' }).click()
+    await expect(page.locator('.stat').filter({ hasText: 'Terrains' }).locator('.stat-value')).toHaveText('12')
+
     // Démarrage avec un nombre impair : avertissement puis tableau.
     await page.getByRole('button', { name: 'Démarrer le concours' }).click()
     await expect(page.getByRole('dialog')).toContainText("nombre d'équipes pair")
@@ -209,6 +215,17 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const header = (await board.locator('.round-header').first().boundingBox())!
     const firstCard = (await board.locator('.party-card').first().boundingBox())!
     expect(header.y + header.height).toBeLessThanOrEqual(firstCard.y)
+    // En-tête d'une partie : terrain et durée ne se chevauchent pas, et aucun texte ne passe à la ligne.
+    const head = board.locator('.party-card').first().locator('.party-head')
+    await expect(head.locator('.terrain-badge')).toHaveText('Terrain 1')
+    await expect(head.locator('.party-time')).toContainText('En cours')
+    const badge = (await head.locator('.terrain-badge').boundingBox())!
+    const time = (await head.locator('.party-time').boundingBox())!
+    const apart = time.y >= badge.y + badge.height || time.x >= badge.x + badge.width
+    expect(apart).toBe(true)
+    for (const part of ['.party-head-main', '.terrain-badge', '.party-time']) {
+      expect((await head.locator(part).boundingBox())!.height).toBeLessThan(34)
+    }
     await shot(page, '05-tableau-tour1')
 
     // Résultat d'une partie : 13 à 7.
@@ -347,7 +364,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await fitWindows(app)
     await expect(sheetWindow.getByRole('heading', { level: 1 })).toHaveText(/^Tour numéro \d+$/)
     await expect(sheetWindow.locator('.sheet-party')).toHaveCount(2)
-    await expect(sheetWindow.locator('.sheet-party').first()).toContainText(/Partie \d+Équipe n°\d+.+contreÉquipe n°\d+/)
+    await expect(sheetWindow.locator('.sheet-party').first()).toContainText(/Partie \d+Terrain \d+Équipe n°\d+.+contreÉquipe n°\d+/)
     await expect(sheetWindow.locator('.sheet-lookup li')).toHaveCount(4)
     await expect(sheetWindow.locator('.sheet-bye')).toContainText('exemptée ce tour-ci')
     await shot(sheetWindow, '09b-feuille-rencontres')

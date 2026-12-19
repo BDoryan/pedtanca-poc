@@ -13,6 +13,18 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [2.2.1] — 19 décembre 2026
+
+### Corrigé
+
+- Tableau : sur une carte de partie, le terrain et la durée ne se chevauchent plus. La durée (« En cours · … »)
+  s'affiche sous « Partie N » et son terrain, et aucun texte n'est coupé sur deux lignes.
+
+### Technique
+
+- Statistiques (seulement si vous les avez acceptées) : l'ouverture de PedTanca compte aussi comme une
+  « page vue », pour que la fréquentation apparaisse dans PostHog. Aucune nouvelle information personnelle n'est envoyée.
+
 ## [2.2.0] — 19 décembre 2026
 
 ### Modifié

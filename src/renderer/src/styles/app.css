@@ -2001,7 +2001,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  white-space: nowrap;
 }
 /* Terrain : pastille dorée, bien visible ; en attente : grisée avec un sablier. */
 .terrain-badge {
@@ -2021,15 +2021,22 @@ h3 {
   color: var(--secondary-color);
   box-shadow: inset 0 0 0 1px var(--border-color);
 }
+/* Avec un terrain, la durée passe dessous, à gauche : toutes les cartes gardent la même disposition.
+   Sans terrain, elle reste à droite (et passe dessous si la place manque, sans chevauchement). */
 .party-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
   padding: 0 2px 4px;
   font-size: 15px;
   font-weight: 700;
   color: var(--secondary);
+}
+.party-head:has(.terrain-badge) {
+  flex-direction: column;
+  align-items: flex-start;
 }
 /* Durée : en cours (pastille jaune) ou terminée (chronomètre, discret). */
 .party-time {
